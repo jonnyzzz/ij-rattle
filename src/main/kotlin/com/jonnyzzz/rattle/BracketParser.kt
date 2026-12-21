@@ -61,7 +61,7 @@ class BracketParser(private val block: IElementType) : PsiParser {
     }
 
     private fun reportUnclosed(builder: PsiBuilder, bracket: Open) {
-        if (bracket.closer != AnttTokens.RBRACKET) builder.error("'${bracket.closer.debugName}' expected")
+        if (bracket.closer != AnttTokens.RBRACKET) builder.error("'${CLOSER_TEXT[bracket.closer]}' expected")
     }
 
     private fun startsAttribute(builder: PsiBuilder): Boolean {
@@ -81,6 +81,11 @@ class BracketParser(private val block: IElementType) : PsiParser {
             AnttTokens.LINSTANCE to AnttTokens.RINSTANCE,
             AnttTokens.HOLE_OPEN to AnttTokens.HOLE_CLOSE,
         )
-        val CLOSERS: Set<IElementType> = PAIRS.values.toSet()
+        val CLOSER_TEXT: Map<IElementType, String> = mapOf(
+            RattleTokens.RBRACE to "}", RattleTokens.RPAREN to ")", RattleTokens.RBRACKET to "]",
+            AnttTokens.RBRACE to "}", AnttTokens.RPAREN to ")", AnttTokens.RBRACKET to "]",
+            AnttTokens.RINSTANCE to "⦄", AnttTokens.HOLE_CLOSE to "!}",
+        )
+        val CLOSERS: Set<IElementType> = CLOSER_TEXT.keys
     }
 }

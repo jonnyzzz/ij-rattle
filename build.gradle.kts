@@ -51,17 +51,19 @@ intellijPlatform {
     }
 
     pluginVerification {
-        // One of these, or all of them: ./gradlew verifyPlugin -PverifyIde=AndroidStudio-2026.2.3.6
+        // All of these, or one: ./gradlew verifyPlugin -PverifyIde=AndroidStudio-2026.2.3.6
+        val verifiedIdes = mapOf(
+            "IntellijIdea-2026.2.3" to (IntelliJPlatformType.IntellijIdea to "2026.2.3"),
+            "IntellijIdea-2026.3.2" to (IntelliJPlatformType.IntellijIdea to "2026.3.2"),
+            "AndroidStudio-2026.2.3.6" to (IntelliJPlatformType.AndroidStudio to "2026.2.3.6"),
+        )
         val verifyIde = providers.gradleProperty("verifyIde").orNull
+        require(verifyIde == null || verifyIde in verifiedIdes) { "verifyIde is none of ${verifiedIdes.keys}" }
         ides {
-            for ((type, version) in listOf(
-                IntelliJPlatformType.IntellijIdea to "2026.2.3",
-                IntelliJPlatformType.IntellijIdea to "2026.3.2",
-                IntelliJPlatformType.AndroidStudio to "2026.2.3.6",
-            )) {
-                if (verifyIde == null || verifyIde == "$type-$version") create(type, version) {
+            for ((name, ide) in verifiedIdes) {
+                if (verifyIde == null || verifyIde == name) create(ide.first, ide.second) {
                     // Android Studio has only installers
-                    useInstaller = type == IntelliJPlatformType.AndroidStudio
+                    useInstaller = ide.first == IntelliJPlatformType.AndroidStudio
                 }
             }
         }
