@@ -55,7 +55,7 @@ class AnttParsing(private val b: PsiBuilder) {
     private fun atImport(): Boolean {
         if (!at(T.KEYWORD)) return false
         val ahead = Ahead()
-        while (ahead.type === T.KEYWORD && ahead.text in MARKS) ahead.next()
+        ahead.skipMarks()
         return ahead.type === T.KEYWORD && (ahead.text == "from" || ahead.text == "use")
     }
 
@@ -85,13 +85,19 @@ class AnttParsing(private val b: PsiBuilder) {
                 raw++
             }
         }
+
+        /** No declaration has many, and each of a thousand lines with a `pub` alone would read all the others. */
+        fun skipMarks() {
+            var count = 0
+            while (type === T.KEYWORD && text in MARKS && count++ < MAX_MARKS) next()
+        }
     }
 
     /** Whether a declaration starts at this token, which has to be the first on its line. */
     private fun startsDeclaration(): Boolean {
         if (b.tokenType !== T.KEYWORD && !atDeclaredName(b.tokenType) || lineColumn() < 0) return false
         val ahead = Ahead()
-        while (ahead.type === T.KEYWORD && ahead.text in MARKS) ahead.next()
+        ahead.skipMarks()
         if (ahead.type === T.KEYWORD) return ahead.text in DECLARATIONS
 
         // `name other {level} :`
@@ -369,6 +375,7 @@ class AnttParsing(private val b: PsiBuilder) {
 
         /** Far more than code has, but looking ahead to the end of a file from each of its lines would take forever. */
         const val MAX_AHEAD = 1000
+        private const val MAX_MARKS = 20
 
         val MARKS = setOf("pub", "abbrev", "axiom", "unfoldable", "instance", "pattern")
         val DECLARATIONS = setOf(

@@ -74,7 +74,7 @@ class PerformanceTest : BasePlatformTestCase() {
     /** Each took quadratic time once, or is close to what did. */
     fun testRepeatedCode() {
         val seeds = listOf(
-            AnttLanguage to listOf("«", "a ", "a\n", "a.", "a {\n", "a : A\n", "(a ", "(a : A) → ", "let x = a in ", "λ x. ", "f x = x\n", "from a use b\n"),
+            AnttLanguage to listOf("-- a\n", "pub ", "pub\n", "1_0_", "«", "a ", "a\n", "a.", "a {\n", "a : A\n", "(a ", "(a : A) → ", "let x = a in ", "λ x. ", "f x = x\n", "from a use b\n"),
             RattleLanguage to listOf("a ", "a.", "#[", "#[a] ", "pub(", "pub ", "let x = a; ", "match x { a => ", "a => b, ", "fn f(x: u8) { x }\n", "|a", "r#\""),
         )
         for ((language, texts) in seeds) for (seed in texts) {
@@ -101,6 +101,22 @@ class PerformanceTest : BasePlatformTestCase() {
                     name.reference.resolve()
                     if (extension == "antt") AnttScope.variable(name)
                 }
+            }
+        }
+    }
+
+    /** Each name of a list once went over all the names in front of it. */
+    fun testLongImports() {
+        myFixture.addFileToProject("lib/antt-project.json", """{"name": "lib"}""")
+        var file = 0
+        checkGrowth("a list of imports", 1500, 30_000) { n ->
+            val i = file++
+            myFixture.addFileToProject("lib/src/Deep$i.antt", (0..n).joinToString("") { "pub n$it : A\n" })
+            myFixture.addFileToProject("lib/src/All$i.antt", "pub from lib.Deep$i use ${(0..n).joinToString { "n$it" }}\n")
+            val text = "from lib.All$i use ${(0..n).joinToString { "n$it" }}\nf : A\nf = n0 n$n\n"
+            for (name in PsiTreeUtil.findChildrenOfType(myFixture.configureByText("i$i.antt", text), ReferenceElement::class.java)) {
+                val target = name.reference.resolve()?.containingFile?.name
+                if (name.text.startsWith("n")) assertEquals("Deep$i.antt", target)
             }
         }
     }

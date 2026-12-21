@@ -135,6 +135,25 @@ class FeaturesTest : BasePlatformTestCase() {
         assertEquals("Deep.antt", myFixture.file.findReferenceAt(myFixture.caretOffset)!!.resolve()!!.containingFile.name)
     }
 
+    /** Each module passes on all of the next two layers' names, so there are millions of ways to the last one. */
+    fun testReexportsByManyWays() {
+        myFixture.addFileToProject("lib/antt-project.json", """{"name": "lib"}""")
+        for (layer in 0..7) for (i in 0..5) {
+            myFixture.addFileToProject("lib/src/M${layer}x$i.antt", (0..5).joinToString("") { "pub from lib.M${layer + 1}x$it use *\n" })
+        }
+        // Each passes on the other's names
+        myFixture.addFileToProject("lib/src/M8x0.antt", "pub from lib.M8x1 use *\n")
+        myFixture.addFileToProject("lib/src/M8x1.antt", "pub from lib.M8x0 use *\npub last : A\n")
+        for ((name, file) in listOf("last" to "M8x1.antt", "missing" to null)) {
+            myFixture.configureByText("a.antt", "from lib.M0x0 use $name\nf : A\nf = <caret>$name")
+            val start = System.nanoTime()
+            val target = myFixture.file.findReferenceAt(myFixture.caretOffset)!!.resolve()!!.containingFile.name
+            val time = (System.nanoTime() - start) / 1_000_000
+            assertEquals(file ?: "a.antt", target)
+            assertTrue("'$name' takes $time ms", time < 5_000)
+        }
+    }
+
     private fun complete(name: String, text: String): List<String> {
         myFixture.configureByText(name, text)
         myFixture.completeBasic()

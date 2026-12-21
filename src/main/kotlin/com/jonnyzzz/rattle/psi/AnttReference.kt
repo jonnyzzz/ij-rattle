@@ -1,5 +1,6 @@
 package com.jonnyzzz.rattle.psi
 
+import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementResolveResult
@@ -189,18 +190,48 @@ object AnttScope {
         CachedValueProvider.Result.create(imports, file)
     }
 
-    private fun isFrom(import: PsiElement) = import.node.getChildren(null).any { it.elementType === AnttTokens.KEYWORD && it.text == "from" }
+    /** What a line imports, read once, since a line may have a thousand names. */
+    private class Import(line: PsiElement) {
+        val isFrom: Boolean
+        val isPublic = line.node.firstChildNode.text == "pub"
+        /** The module that it names. */
+        val path = mutableListOf<String>()
+        /** The names behind the `use` of a `from` line. */
+        val items = LinkedHashSet<PsiElement>()
+        val isGlob: Boolean
 
-    private fun isItem(element: PsiElement): Boolean {
-        if (!isFrom(element.parent)) return false
-        return generateSequence(element.prevSibling) { it.prevSibling }.any { it.elementType === AnttTokens.KEYWORD && it.text == "use" }
+        init {
+            var from = false
+            var use = false
+            for (child in generateSequence(line.firstChild) { it.nextSibling }) {
+                if (child.elementType === AnttTokens.KEYWORD) {
+                    if (child.text == "from") from = true
+                    if (child.text == "use") use = true
+                }
+                if (child.elementType !== AnttElements.REFERENCE) continue
+                if (from && use) items.add(child) else path.add(child.text)
+            }
+            isFrom = from
+            isGlob = (items.lastOrNull()?.text ?: path.lastOrNull()) == "*" || items.any { it.text == "*" }
+        }
+
+        /** By the names that they get here. */
+        val byName: Map<String, PsiElement> by lazy {
+            buildMap { for (item in items) putIfAbsent(alias(item)?.name ?: item.text, item) }
+        }
     }
 
-    /** The path of the module that it names. */
-    private fun importPath(import: PsiElement): List<String> =
-        import.children.filter { it.elementType === AnttElements.REFERENCE && !isItem(it) }.map { it.text }
+    private fun import(line: PsiElement): Import = CachedValuesManager.getCachedValue(line) {
+        CachedValueProvider.Result.create(Import(line), line.containingFile)
+    }
 
-    private fun isGlob(import: PsiElement) = import.children.any { it.elementType === AnttElements.REFERENCE && it.text == "*" }
+    private fun isFrom(import: PsiElement) = import(import).isFrom
+
+    private fun isItem(element: PsiElement): Boolean = element in import(element.parent).items
+
+    private fun importPath(import: PsiElement): List<String> = import(import).path
+
+    private fun isGlob(import: PsiElement) = import(import).isGlob
 
     /** Each name of a `from` line's list, with the name that it gets here. */
     fun importedNames(file: PsiElement): List<Pair<String, PsiElement>> = CachedValuesManager.getCachedValue(file) {
@@ -255,24 +286,26 @@ object AnttScope {
     // Other modules
 
     private fun item(module: List<String>, item: PsiElement, name: String = item.text): List<PsiElement> {
-        moduleFiles(module, item).flatMap { exported(it, name, 0) }.distinct().ifNotEmpty { return it }
+        moduleFiles(module, item).flatMap { exported(it, name) }.distinct().ifNotEmpty { return it }
         // `from lib.Data use Nat.List` may also name a type's constructor, and what is generated has its code's name
         return generated(module, name, item)
     }
 
-    /** What a module declares or passes on as [name]. */
-    fun exported(file: PsiElement, name: String, depth: Int = 0): List<PsiElement> {
+    /** What a module declares or passes on as [name]. Modules may pass on each other's names, so each is [asked] once for a name. */
+    fun exported(file: PsiElement, name: String, asked: MutableSet<Pair<PsiElement, String>> = mutableSetOf()): List<PsiElement> {
+        if (!asked.add(file to name)) return emptyList()
         named(file)[name].orEmpty().filter { matches(name, it.name) }.ifNotEmpty { return it }
-        if (depth > MAX_IMPORTS) return emptyList()
-        for (import in imports(file)) {
-            if (import.node.firstChildNode.text != "pub") continue
-            if (isFrom(import)) {
-                val item = import.children.firstOrNull { it.elementType === AnttElements.REFERENCE && isItem(it) && (alias(it)?.name ?: it.text) == name }
-                if (item == null && !isGlob(import)) continue
-                moduleFiles(importPath(import), import).flatMap { exported(it, item?.text ?: name, depth + 1) }.ifNotEmpty { return it }
+        for (line in imports(file)) {
+            ProgressManager.checkCanceled()
+            val import = import(line)
+            if (!import.isPublic) continue
+            if (import.isFrom) {
+                val item = import.byName[name]
+                if (item == null && !import.isGlob) continue
+                moduleFiles(import.path, line).flatMap { exported(it, item?.text ?: name, asked) }.ifNotEmpty { return it }
             } else {
-                val last = import.children.lastOrNull { it.elementType === AnttElements.REFERENCE } ?: continue
-                if ((alias(last)?.name ?: last.text) == name) moduleFiles(importPath(import), import).ifNotEmpty { return it }
+                val last = line.children.lastOrNull { it.elementType === AnttElements.REFERENCE } ?: continue
+                if ((alias(last)?.name ?: last.text) == name) moduleFiles(import.path, line).ifNotEmpty { return it }
             }
         }
         return emptyList()
@@ -428,6 +461,5 @@ object AnttScope {
         else -> emptyList()
     }
 
-    private const val MAX_IMPORTS = 8
     private const val MAX_PATH = 50
 }
