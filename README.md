@@ -20,7 +20,7 @@ or [work with me](https://jonnyzzz.com/services).
 - Go to Class and Go to Symbol, the structure view and breadcrumbs
 - Quick documentation, with a function's contract or a definition's type
 - Completion of names, keywords and attributes, and of AnTT's symbols: type `\to` for `→` or `\==` for `≡`
-- Errors for unpaired brackets, bracket matching, folding, and line and block comments
+- Indents for new lines, errors for unpaired brackets, bracket matching, folding, and line and block comments
 
 The plugin finds names by scopes and imports, and doesn't infer types. So a method call may offer several targets, and
 names that only a build generates may lead nowhere. In a `.rt` file, the comment actions always use Rattle's `//`, even
@@ -68,10 +68,11 @@ To install the ZIP, use **Settings | Plugins | ⚙ | Install Plugin from Disk...
 All that the build downloads has a fixed version and a checksum: the dependencies and the IDEs in
 [verification-metadata.xml](gradle/verification-metadata.xml), Gradle in
 [gradle-wrapper.properties](gradle/wrapper/gradle-wrapper.properties), and the actions in the workflows by their commits.
-After changing a version, add the new checksums, and review what changed:
+After changing a version, add the new checksums, and review what changed. This needs an empty Gradle home, since Gradle
+leaves out what it has read before:
 
 ```shell
-./gradlew --write-verification-metadata sha256 check buildPlugin verifyPlugin
+GRADLE_USER_HOME=$(mktemp -d) ./gradlew --write-verification-metadata sha256 check buildPlugin verifyPlugin
 ```
 
 This adds the JetBrains Runtime and Android Studio only for the current operating system. Take those for others from the
