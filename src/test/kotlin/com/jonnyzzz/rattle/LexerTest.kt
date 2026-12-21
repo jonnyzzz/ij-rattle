@@ -2,8 +2,10 @@ package com.jonnyzzz.rattle
 
 import com.intellij.lexer.Lexer
 import com.intellij.psi.TokenType
+import com.jonnyzzz.rattle.antt.AnttDeclarations
 import com.jonnyzzz.rattle.antt.AnttLexer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LexerTest {
@@ -18,6 +20,32 @@ class LexerTest {
     private fun rattle(text: String, vararg expected: String) = assertEquals(expected.toList(), tokens(RattleLexer(), text))
     private fun antt(text: String, vararg expected: String) =
         assertEquals(expected.map { "AnTT:$it" }, tokens(AnttLexer(), text))
+
+    @Test
+    fun declarationAfterModifiers() {
+        val text = "pub\nunfoldable\nf : A"
+        assertEquals(listOf("f"), AnttDeclarations.find(text).map { it.name })
+    }
+
+    @Test
+    fun longNumber() {
+        val number = "1" + "_0".repeat(20_000)
+        antt(number, "NUMBER $number")
+    }
+
+    @Test
+    fun commentLinesAreScannedOnce() {
+        val source = "-- comment\n".repeat(500) + "f : A"
+        val text = object : CharSequence by source {
+            var reads = 0
+            override fun get(index: Int): Char {
+                reads++
+                return source[index]
+            }
+        }
+        assertEquals("f", AnttDeclarations.find(text).single().name)
+        assertTrue("Read ${text.reads} characters", text.reads < source.length * 20)
+    }
 
     @Test
     fun clauseHoldsAntt() = rattle(

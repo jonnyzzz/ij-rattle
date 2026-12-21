@@ -53,9 +53,10 @@ class AnttParsing(private val b: PsiBuilder) {
     }
 
     private fun atImport(): Boolean {
-        var i = 0
-        while (b.lookAhead(i) === T.KEYWORD && textAhead(i) in MARKS) i++
-        return b.lookAhead(i) === T.KEYWORD && (textAhead(i) == "from" || textAhead(i) == "use")
+        if (!at(T.KEYWORD)) return false
+        val ahead = Ahead()
+        while (ahead.type === T.KEYWORD && ahead.text in MARKS) ahead.next()
+        return ahead.type === T.KEYWORD && (ahead.text == "from" || ahead.text == "use")
     }
 
     private fun textAhead(count: Int): String {

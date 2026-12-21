@@ -21,7 +21,7 @@ internal object AnttScanner {
     private val SIGNS = setOf("→", "×", ":", "=", "↦", "|", "_")
 
     private val NUMBER = Regex(
-        "0x[0-9a-fA-F]+(?:_[0-9a-fA-F]+)*|0o[0-7]+(?:_[0-7]+)*|0b[01]+(?:_[01]+)*|[0-9]+(?:_[0-9]+)*"
+        "0x[0-9a-fA-F]+(?:_[0-9a-fA-F]+)*+|0o[0-7]+(?:_[0-7]+)*+|0b[01]+(?:_[01]+)*+|[0-9]+(?:_[0-9]+)*+"
     )
 
     /** What may stand on a line before a word that is only a keyword at the start of a declaration. */

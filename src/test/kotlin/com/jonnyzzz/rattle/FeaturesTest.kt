@@ -2,7 +2,9 @@ package com.jonnyzzz.rattle
 
 import com.intellij.ide.util.gotoByName.GotoSymbolModel2
 import com.intellij.psi.impl.PsiManagerEx
+import com.intellij.psi.search.LocalSearchScope
 import com.intellij.psi.search.searches.ReferencesSearch
+import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.jonnyzzz.rattle.psi.NamedElement
 
@@ -18,6 +20,53 @@ class FeaturesTest : BasePlatformTestCase() {
         rename("a.rt", "fn f(x<caret>: u8)\n    ensures { x ≡ 1 }\n{ x }\nfn g(x: u8) { x }", "y", "fn f(y: u8)\n    ensures { y ≡ 1 }\n{ y }\nfn g(x: u8) { x }")
         rename("a.antt", "map-<caret>id : A\nmap-id = b\n\nc : A\nc = map-id", "map-one", "map-one : A\nmap-one = b\n\nc : A\nc = map-one")
         rename("a.antt", "f : A → A\nf <caret>x = g x\nf' : A → A\nf' x = x", "y", "f : A → A\nf y = g y\nf' : A → A\nf' x = x")
+    }
+
+    fun testRenameWithFieldLabel() {
+        rename("a.rt", "struct P { x: u8 } fn f(<caret>x: u8) { P { x: x } }", "y",
+            "struct P { x: u8 } fn f(y: u8) { P { x: y } }")
+    }
+
+    fun testRenameAlias() {
+        myFixture.addFileToProject("Ops.antt", "pub one : A")
+        rename("a.antt", "from Ops use one as <caret>two\nf : A\nf = two", "three",
+            "from Ops use one as three\nf : A\nf = three")
+    }
+
+    fun testOperatorEquation() {
+        val file = myFixture.configureByText("a.antt", "◌⊕◌ : A → A → A\na ⊕ b = a")
+        val name = PsiTreeUtil.findChildrenOfType(file, NamedElement::class.java).first()
+        assertEquals(listOf("⊕"), ReferencesSearch.search(name).findAll().map { it.element.text })
+    }
+
+    fun testLocalOperatorSearch() {
+        val file = myFixture.configureByText("a.antt", "◌⊕◌ : A → A → A\nf : A\nf = a ⊕ b\ng : A\ng = c ⊕ d")
+        val name = PsiTreeUtil.findChildrenOfType(file, NamedElement::class.java).first()
+        val scope = LocalSearchScope(file.children.last())
+        assertEquals(listOf(file.text.lastIndexOf('⊕')), ReferencesSearch.search(name, scope).findAll().map { it.element.textOffset })
+    }
+
+    fun testRenameModuleAlias() {
+        myFixture.addFileToProject("Ops.antt", "pub one : A")
+        rename("a.antt", "use Ops as <caret>Other\nf : A\nf = Other.one", "Lib",
+            "use Ops as Lib\nf : A\nf = Lib.one")
+    }
+
+    fun testGlobOperator() {
+        val file = myFixture.addFileToProject("Ops.antt", "pub ◌⊕◌ : A → A → A")
+        myFixture.addFileToProject("Use.antt", "from Ops use   *\nf : A\nf = a ⊕ b")
+        val name = PsiTreeUtil.findChildrenOfType(file, NamedElement::class.java).single()
+        assertEquals(listOf("⊕"), ReferencesSearch.search(name).findAll().map { it.element.text })
+    }
+
+    fun testLoopScope() {
+        rename("a.rt", "fn f(<caret>x: A) { for x in x { g(x) } g(x) }", "y",
+            "fn f(y: A) { for x in y { g(x) } g(y) }")
+    }
+
+    fun testConditionScope() {
+        rename("a.rt", "fn f(<caret>x: A) { if let Some(x) = x { g(x) } else { g(x) } g(x) }", "y",
+            "fn f(y: A) { if let Some(x) = y { g(x) } else { g(y) } g(y) }")
     }
 
     fun testScopes() {
@@ -74,7 +123,7 @@ class FeaturesTest : BasePlatformTestCase() {
         myFixture.addFileToProject("lib/antt-project.json", """{"name": "lib"}""")
         val operator = myFixture.addFileToProject("lib/src/Ops.antt", "infixl 6 ◌⊕◌\npub ◌⊕◌ : A → A → A\na ⊕ b = a\n")
         myFixture.addFileToProject("lib/src/Use.antt", "from lib.Ops use ◌⊕◌\nf : A\nf = b ⊕ c\n")
-        val name = com.intellij.psi.util.PsiTreeUtil.findChildrenOfType(operator, NamedElement::class.java).first { it.name == "◌⊕◌" }
+        val name = PsiTreeUtil.findChildrenOfType(operator, NamedElement::class.java).first { it.name == "◌⊕◌" }
         assertEquals(listOf("Ops.antt", "Use.antt", "Use.antt"), ReferencesSearch.search(name).findAll().map { it.element.containingFile.name }.sorted().takeLast(3))
     }
 

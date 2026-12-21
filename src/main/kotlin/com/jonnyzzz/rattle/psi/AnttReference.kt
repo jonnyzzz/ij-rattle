@@ -29,6 +29,11 @@ class AnttReference(element: PsiElement) : PsiPolyVariantReferenceBase<PsiElemen
             PsiElementResolveResult.createResults(AnttScope.resolve(reference.element))
         }, true, incompleteCode)
 
+    // Navigation follows an import, but renaming its alias must find the local spelling.
+    override fun isReferenceTo(target: PsiElement): Boolean =
+        if (target is NamedElement && target.kind == Kind.ANTT_ALIAS) target in AnttScope.resolve(element, true)
+        else super.isReferenceTo(target)
+
     override fun handleElementRename(newElementName: String): PsiElement {
         replaceName(element.firstChild, newElementName)
         return element
@@ -40,7 +45,7 @@ object AnttScope {
     fun matches(name: String, declared: String?): Boolean =
         name == declared || declared != null && '◌' in declared && declared.split('◌').any { it.isNotEmpty() && (it == name || it == name.trim('◌')) }
 
-    fun resolve(element: PsiElement): List<PsiElement> {
+    fun resolve(element: PsiElement, preferAlias: Boolean = false): List<PsiElement> {
         val name = element.text.removeSurrounding("«", "»")
         if (element.elementType === AnttElements.BINDER) return defined(element, name).ifEmpty { constructors(element, name) }
 
@@ -54,7 +59,7 @@ object AnttScope {
             return if (isItem) item(module, element) else moduleFiles(module + name, element)
         }
         if (path.isEmpty() && isFieldOfLiteral(element)) return fields(element, name)
-        return if (path.isEmpty()) unqualified(element, name) else qualified(element, path, name)
+        return if (path.isEmpty()) unqualified(element, name, preferAlias) else qualified(element, path, name)
     }
 
     /** The names in front of it, with dots between: `a`, `b` for the `c` of `a.b.c`. */
@@ -78,10 +83,10 @@ object AnttScope {
 
     // Names in scope
 
-    fun unqualified(element: PsiElement, name: String): List<PsiElement> {
+    fun unqualified(element: PsiElement, name: String, preferAlias: Boolean = false): List<PsiElement> {
         binder(element) { it.name == name }?.let { return listOf(it) }
         scopes(element).flatMap { named(it)[name.trim('◌')].orEmpty() }.distinct().ifNotEmpty { return it }
-        imported(element.containingFile, name).ifNotEmpty { return it }
+        imported(element.containingFile, name, preferAlias).ifNotEmpty { return it }
         return if (element.containingFile is RattleFile) codeInClause(element, name) else emptyList()
     }
 
@@ -222,11 +227,17 @@ object AnttScope {
         return PsiTreeUtil.skipWhitespacesAndCommentsForward(word) as? NamedElement
     }
 
-    private fun imported(file: PsiElement, name: String): List<PsiElement> {
+    private fun imported(file: PsiElement, name: String, preferAlias: Boolean = false): List<PsiElement> {
         val items = itemsByName(file)[name.trim('◌')].orEmpty()
-        if (items.isNotEmpty()) return items.flatMap { item -> targets(item).ifEmpty { listOf(item) } }
+        if (items.isNotEmpty()) return items.flatMap { item ->
+            if (preferAlias) alias(item)?.let { return@flatMap listOf(it) }
+            targets(item).ifEmpty { listOf(item) }
+        }
 
-        modules(file).firstOrNull { it.first == name }?.let { (_, path, place) -> return moduleFiles(path, place).ifEmpty { listOf(place) } }
+        modules(file).firstOrNull { it.first == name }?.let { (_, path, place) ->
+            if (preferAlias) alias(place)?.let { return listOf(it) }
+            return moduleFiles(path, place).ifEmpty { listOf(place) }
+        }
         return imports(file).filter { isFrom(it) && isGlob(it) }.flatMap { item(importPath(it), it, name) }
     }
 
@@ -251,7 +262,7 @@ object AnttScope {
 
     /** What a module declares or passes on as [name]. */
     fun exported(file: PsiElement, name: String, depth: Int = 0): List<PsiElement> {
-        named(file)[name].orEmpty().filter { it.name == name }.ifNotEmpty { return it }
+        named(file)[name].orEmpty().filter { matches(name, it.name) }.ifNotEmpty { return it }
         if (depth > MAX_IMPORTS) return emptyList()
         for (import in imports(file)) {
             if (import.node.firstChildNode.text != "pub") continue

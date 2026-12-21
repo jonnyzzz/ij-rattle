@@ -1,5 +1,6 @@
 package com.jonnyzzz.rattle.antt
 
+import com.intellij.openapi.progress.ProgressManager
 import com.intellij.psi.TokenType
 import com.intellij.psi.tree.IElementType
 import com.jonnyzzz.rattle.antt.AnttTokens as T
@@ -21,6 +22,7 @@ internal object AnttDeclarations {
         private val found = mutableListOf<Declaration>()
         private val blocks = ArrayDeque<Block>()
         private val end = IntArray(1)
+        private var scannedThrough = -1
         private var start = 0
         private var type: IElementType? = null
 
@@ -28,6 +30,7 @@ internal object AnttDeclarations {
             var line = 0
             var comment = indexOf("{-", 0)
             while (line < text.length) {
+                ProgressManager.checkCanceled()
                 var first = line
                 while (first < text.length && text[first] == ' ') first++
                 declaration(first, first - line)
@@ -68,11 +71,17 @@ internal object AnttDeclarations {
         private fun word() = text.subSequence(start, end[0]).toString()
 
         private fun declaration(first: Int, column: Int) {
-            if (first >= text.length || text[first] == '\n' || text[first] == '(') return
-            read(first)
-            // A comment stands first
-            if (start != first) return
-            while (type === T.KEYWORD && word() in AnttParsing.MARKS) next()
+            if (first <= scannedThrough || first >= text.length || text[first] == '\n' || text[first] == '(') return
+            // Skipping comments here would read every remaining comment line again.
+            start = first
+            isOnNewLine = false
+            type = AnttScanner.scan(text, first, text.length, end)
+            if (type in T.COMMENTS || type === TokenType.WHITE_SPACE) return
+            // Modifiers and the declaration may each start a line.
+            while (type === T.KEYWORD && word() in AnttParsing.MARKS) {
+                next()
+                scannedThrough = start
+            }
             if (type === T.KEYWORD) {
                 val word = word()
                 if (word !in AnttParsing.KINDS) return

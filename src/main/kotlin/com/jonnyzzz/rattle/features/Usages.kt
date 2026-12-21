@@ -6,7 +6,10 @@ import com.intellij.lang.findUsages.FindUsagesProvider
 import com.intellij.lang.refactoring.NamesValidator
 import com.intellij.lexer.Lexer
 import com.intellij.openapi.application.QueryExecutorBase
+import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.util.Condition
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiManager
@@ -57,28 +60,32 @@ class OperatorUsages : QueryExecutorBase<PsiReference, ReferencesSearch.SearchPa
         val name = target.name ?: return
         if (target.elementType?.language !== AnttLanguage || '◌' !in name && name.any { it.isLetterOrDigit() }) return
 
-        val files = when (val scope = parameters.effectiveSearchScope) {
-            is LocalSearchScope -> scope.scope.mapNotNull { it.containingFile }.distinct()
+        val roots = when (val scope = parameters.effectiveSearchScope) {
+            is LocalSearchScope -> scope.scope.asSequence()
             is GlobalSearchScope -> {
-                val project = target.project
-                (FileTypeIndex.getFiles(AnttFileType, scope) + FileTypeIndex.getFiles(RattleFileType, scope))
-                    // A file that uses it declares or imports it, or imports all of a module
-                    .filter { file -> com.intellij.openapi.vfs.VfsUtilCore.loadText(file).let { name in it || GLOB in it } }
-                    .mapNotNull { PsiManager.getInstance(project).findFile(it) }
+                val manager = PsiManager.getInstance(target.project)
+                val documents = FileDocumentManager.getInstance()
+                val parts = name.split('◌').filter { it.isNotEmpty() }
+                (FileTypeIndex.getFiles(AnttFileType, scope).asSequence() + FileTypeIndex.getFiles(RattleFileType, scope))
+                    .filter { file ->
+                        ProgressManager.checkCanceled()
+                        val text = documents.getCachedDocument(file)?.immutableCharSequence ?: VfsUtilCore.loadText(file)
+                        // A glob import needn't spell out the operator.
+                        name in text || '*' in text && parts.any { it in text }
+                    }
+                    .mapNotNull { manager.findFile(it) }
             }
             else -> return
         }
-        for (file in files) {
-            for (mention in PsiTreeUtil.findChildrenOfType(file, ReferenceElement::class.java)) {
-                if (!AnttScope.matches(mention.text, name)) continue
+        for (root in roots) {
+            val complete = PsiTreeUtil.processElements(root) { mention ->
+                ProgressManager.checkCanceled()
+                if (mention !is ReferenceElement || !AnttScope.matches(mention.text, name)) return@processElements true
                 val reference = mention.reference
-                if (reference.isReferenceTo(target) && !consumer.process(reference)) return
+                !reference.isReferenceTo(target) || consumer.process(reference)
             }
+            if (!complete) return
         }
-    }
-
-    private companion object {
-        const val GLOB = "use *"
     }
 }
 

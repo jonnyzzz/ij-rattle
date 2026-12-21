@@ -43,11 +43,12 @@ object RattleScope {
             return nearest(element, name) { it.declaration.kind == Kind.MACRO }
         }
 
-        variables(element).firstOrNull { it.name == name }?.let { return listOf(it) }
-        // `Point { x: 1 }`
-        if (PsiTreeUtil.skipWhitespacesAndCommentsForward(element).elementType === RattleTokens.COLON) {
+        // The label in `Point { x: x }` names the field even when a variable has its name.
+        if (element.parent.elementType === RattleElements.BLOCK && element.parent.firstChild.elementType === RattleTokens.LBRACE &&
+            PsiTreeUtil.skipWhitespacesAndCommentsForward(element).elementType === RattleTokens.COLON) {
             return nearest(element, name) { it.declaration.kind == Kind.FIELD }
         }
+        variables(element).firstOrNull { it.name == name }?.let { return listOf(it) }
         topLevelNames(element.containingFile)[name]?.let { return it }
         if (PsiTreeUtil.findFirstParent(element) { it.elementType === RattleElements.USE } == null) {
             val import = imported(element.containingFile)[name]

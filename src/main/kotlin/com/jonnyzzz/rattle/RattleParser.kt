@@ -395,13 +395,23 @@ class RattleParser : PsiParser {
                     run(Inside.CODE) { at(T.LBRACE) || at(T.SEMICOLON) }
                     if (at(T.LBRACE)) brackets(Inside.ARMS)
                 }
-                "for" -> {
-                    advance()
-                    // Not that of `impl A for B` or of `for<'a>`
-                    if (!atOperator("<")) pattern { atKeyword("in") || at(T.LBRACE) || at(T.SEMICOLON) }
-                }
+                "for" -> if (nextIs("<")) advance() else control(true)
+                "if", "while" -> if (nextIs("let")) control(false) else advance()
                 else -> advance()
             }
+        }
+
+        // The bindings end with the body, before an `else` or the next statement.
+        private fun control(loop: Boolean) {
+            val marker = b.mark()
+            val iterator = if (loop) b.mark() else null
+            advance()
+            if (loop) pattern { atKeyword("in") || at(T.LBRACE) || at(T.SEMICOLON) }
+            run(Inside.CODE) { at(T.LBRACE) || at(T.SEMICOLON) }
+            // As in a let initializer, the iterator expression sees the outer names.
+            iterator?.done(E.LET)
+            if (at(T.LBRACE)) brackets(Inside.CODE)
+            marker.done(E.CONTROL)
         }
 
         private fun let() {

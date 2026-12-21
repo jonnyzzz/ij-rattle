@@ -4,6 +4,7 @@ import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.lang.Language
 import com.intellij.lang.LanguageParserDefinitions
 import com.intellij.lang.LanguageStructureViewBuilder
+import com.intellij.lang.PsiBuilder
 import com.intellij.lang.PsiBuilderFactory
 import com.intellij.ide.structureView.TreeBasedStructureViewBuilder
 import com.intellij.openapi.application.ApplicationManager
@@ -52,6 +53,18 @@ class BrokenInputTest : BasePlatformTestCase() {
         })
         if (tree.text != text) throw AssertionError("The tree has other text")
         if (language === AnttLanguage) AnttDeclarations.find(text)
+    }
+
+    fun testModifierLookahead() {
+        val text = "pub ".repeat(200) + "f : A"
+        val definition = LanguageParserDefinitions.INSTANCE.forLanguage(AnttLanguage)
+        val builder = PsiBuilderFactory.getInstance().createBuilder(definition, definition.createLexer(project), text)
+        var reads = 0
+        val counted = object : PsiBuilder by builder {
+            override fun rawLookup(steps: Int) = builder.rawLookup(steps).also { reads++ }
+        }
+        definition.createParser(project).parse(definition.fileNodeType, counted)
+        assertTrue("Read $reads tokens", reads < text.length * 10)
     }
 
     /** Inputs that once hung the parser. */

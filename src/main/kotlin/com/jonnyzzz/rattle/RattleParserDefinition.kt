@@ -53,6 +53,7 @@ object RattleElements {
     @JvmField val CLAUSE = RattleElementType("CLAUSE")
     @JvmField val PATTERN = RattleElementType("PATTERN")
     @JvmField val LET = RattleElementType("LET")
+    @JvmField val CONTROL = RattleElementType("CONTROL")
     @JvmField val ARM = RattleElementType("ARM")
     @JvmField val REFERENCE = RattleElementType("REFERENCE")
 }
