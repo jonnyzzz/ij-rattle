@@ -5,6 +5,7 @@ import com.intellij.lang.LanguageParserDefinitions
 import com.intellij.lang.PsiBuilderFactory
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.util.IdempotenceChecker
 import com.jonnyzzz.rattle.antt.AnttDeclarations
 import com.jonnyzzz.rattle.antt.AnttLanguage
 import com.jonnyzzz.rattle.psi.AnttScope
@@ -16,6 +17,12 @@ import java.io.File
  * fast one, so the tests compare the times of two sizes.
  */
 class PerformanceTest : BasePlatformTestCase() {
+    override fun setUp() {
+        super.setUp()
+        // Only tests compute cached values again at random, to compare them, and that takes longer the bigger a file is
+        IdempotenceChecker.disableRandomChecksUntil(testRootDisposable)
+    }
+
     private fun example(extension: String, size: Int): String {
         val text = File("src/test/testData/rattle/rattle/examples").walk().filter { it.extension == extension }.sorted().joinToString("\n") { it.readText() }
         return text.repeat(size / text.length + 1).take(size)

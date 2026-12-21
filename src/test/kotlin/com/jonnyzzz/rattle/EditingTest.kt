@@ -6,11 +6,17 @@ import com.intellij.openapi.command.undo.UndoManager
 import com.intellij.openapi.editor.EditorModificationUtil
 import com.intellij.openapi.fileEditor.TextEditor
 import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.project.IndexNotReadyException
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiFileFactory
+import com.intellij.psi.codeStyle.CodeStyleManager
 import com.intellij.psi.impl.DebugUtil
+import com.intellij.psi.util.PsiTreeUtil
+import com.intellij.testFramework.DumbModeTestUtils
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.jonnyzzz.rattle.psi.AnttScope
 import com.jonnyzzz.rattle.psi.NamedElement
+import com.jonnyzzz.rattle.psi.ReferenceElement
 import java.io.File
 import kotlin.random.Random
 
@@ -246,5 +252,108 @@ class EditingTest : BasePlatformTestCase() {
         myFixture.type(";")
         assertTrue(myFixture.editor.document.text, "\n    started;\n" in myFixture.editor.document.text)
         checkTree("completed")
+    }
+
+    /** Typing in the middle of a big file, with all that the editor does after each character. */
+    fun testTypingInABigFile() {
+        for (path in listOf("exprc/src/evaluate.rt", "chunks/proofs/Halves.antt")) {
+            val text = example(path).let { part -> (part + "\n").repeat(300_000 / part.length) }
+            myFixture.configureByText("big." + path.substringAfterLast('.'), text)
+            myFixture.editor.caretModel.moveToOffset(text.indexOf('\n', text.length / 2) + 1)
+            myFixture.doHighlighting()
+            val times = "let half = (a.b".map { char ->
+                val start = System.nanoTime()
+                myFixture.type(char)
+                PsiDocumentManager.getInstance(project).commitAllDocuments()
+                (System.nanoTime() - start) / 1_000_000
+            }.sorted()
+            println("Checked typing in 300 KB of $path: ${times[times.size / 2]} ms, at most ${times.last()} ms")
+            assertTrue("$path: $times", times[times.size / 2] < 500)
+            checkTree(path)
+        }
+    }
+
+    /** While the IDE indexes, a name may be refused in the way that the IDE expects, and it has to be found afterwards. */
+    fun testEditingWhileIndexing() {
+        for ((name, code) in listOf("a.rt" to "fn f(x: u8) {\n    <caret>g(x)\n}\n", "a.antt" to "f : A → A\nf x = <caret>x\n")) {
+            myFixture.configureByText(name, code)
+            DumbModeTestUtils.runInDumbModeSynchronously(project) {
+                for (char in "ab(") { myFixture.type(char); checkTree(name) }
+                // What the highlighting asks for; the fixture's own `doHighlighting` would wait for the indexes
+                for (use in PsiTreeUtil.findChildrenOfType(myFixture.file, ReferenceElement::class.java)) {
+                    try {
+                        use.reference.resolve()
+                        if (name == "a.antt") AnttScope.variable(use)
+                    } catch (_: IndexNotReadyException) {
+                    }
+                }
+                myFixture.breadcrumbsAtCaret
+            }
+            myFixture.doHighlighting()
+            val text = myFixture.editor.document.text
+            assertNotNull(name, myFixture.file.findReferenceAt(text.lastIndexOf('x'))!!.resolve())
+        }
+    }
+
+    fun testCommentsOfSelections() {
+        for ((name, comment) in listOf("a.rt" to "//", "a.antt" to "--")) {
+            val code = "one = a\ntwo = b\n"
+            myFixture.configureByText(name, code)
+            myFixture.editor.selectionModel.setSelection(0, code.length - 1)
+            myFixture.performEditorAction(IdeActions.ACTION_COMMENT_LINE)
+            checkTree("commented")
+            assertTrue(myFixture.editor.document.text.lines().filter { it.isNotEmpty() }.all { it.startsWith(comment) })
+            myFixture.performEditorAction(IdeActions.ACTION_COMMENT_LINE)
+            checkTree("uncommented")
+            assertEquals(code, myFixture.editor.document.text)
+            myFixture.performEditorAction(IdeActions.ACTION_COMMENT_BLOCK)
+            checkTree("block commented")
+            myFixture.performEditorAction(IdeActions.ACTION_COMMENT_BLOCK)
+            assertEquals(words(code), words(myFixture.editor.document.text))
+        }
+    }
+
+    /** A clause is AnTT, so what is typed around it changes the language of the text in it. */
+    fun testTypingAroundAClause() {
+        myFixture.configureByText("a.rt", "fn f(x: u8) -> u8\n    <caret>{ result ≡ x }\n{ x }\n")
+        for (char in "ensures same ") { myFixture.type(char); checkTree("typed '$char'") }
+        assertEquals("a.rt:x:5", target("≡ x"))
+        repeat("ensures same ".length) { myFixture.performEditorAction(IdeActions.ACTION_EDITOR_BACKSPACE); checkTree("deleted $it") }
+        myFixture.doHighlighting()
+    }
+
+    fun testRenameInSeveralFiles() {
+        myFixture.addFileToProject("lib/antt-project.json", """{"name": "lib"}""")
+        val other = myFixture.addFileToProject("lib/src/B.antt", "pub one : A\none = a\n")
+        myFixture.configureByText("a.antt", "from lib.B use one\nf : A\nf = <caret>one\n")
+        myFixture.renameElementAtCaret("uno")
+        assertEquals("from lib.B use uno\nf : A\nf = uno\n", myFixture.editor.document.text)
+        assertEquals("pub uno : A\nuno = a\n", other.text)
+        assertEquals("B.antt:uno:4", target("= uno"))
+    }
+
+    /** Formatting has nothing to do, but must leave the code as it is. */
+    fun testReformatKeepsCode() {
+        for (path in examples) {
+            val text = example(path)
+            myFixture.configureByText("r." + path.substringAfterLast('.'), text)
+            WriteCommandAction.runWriteCommandAction(project) { CodeStyleManager.getInstance(project).reformat(myFixture.file) }
+            assertEquals(path, text, myFixture.editor.document.text)
+            myFixture.performEditorAction(IdeActions.ACTION_SELECT_ALL)
+            myFixture.performEditorAction(IdeActions.ACTION_EDITOR_AUTO_INDENT_LINES)
+            assertEquals(path, words(text), words(myFixture.editor.document.text))
+        }
+    }
+
+    /** Pasting keeps the lines' own indents, since they mean something in AnTT. */
+    fun testPasteOfSeveralLines() {
+        val part = "  two : A\n  three :\n      A\n"
+        myFixture.configureByText("b.antt", part)
+        myFixture.performEditorAction(IdeActions.ACTION_SELECT_ALL)
+        myFixture.performEditorAction(IdeActions.ACTION_EDITOR_COPY)
+        myFixture.configureByText("a.antt", "record R : Type 0 where\n  one : A\n<caret>")
+        myFixture.performEditorAction(IdeActions.ACTION_EDITOR_PASTE)
+        assertEquals("record R : Type 0 where\n  one : A\n$part", myFixture.editor.document.text)
+        checkTree("pasted")
     }
 }
