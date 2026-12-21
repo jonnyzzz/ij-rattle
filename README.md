@@ -7,6 +7,16 @@ Rust-like, dependently-typed language, and AnTT, the language of its contracts a
 
 It is an unofficial community plugin.
 
+## Features
+
+- Syntax highlighting for `.rt` and `.antt` files, with color settings for each
+- AnTT inside Rattle: the braces of `requires`, `ensures`, `ghost`, `prove!` and the other clauses are read as AnTT
+- Errors for unpaired brackets
+- Bracket matching, closing brackets and quotes, folding, and line and block comments
+
+In a `.rt` file, the comment actions always use Rattle's `//`, even in a clause. The plugin leaves `.rs` files to the
+IDE's Rust support. It doesn't resolve names or run the compiler yet.
+
 ## Compatibility
 
 The plugin depends only on the IntelliJ Platform, and needs version 2026.2 (build 262) or later.
@@ -24,6 +34,12 @@ The plugin depends only on the IntelliJ Platform, and needs version 2026.2 (buil
 ./gradlew check          # runs the tests
 ./gradlew runIde         # starts an IDE with the plugin
 ./gradlew verifyPlugin   # checks the plugin against the IDEs above
+```
+
+The lexers can be tested on all of Rattle's own sources, given a checkout of them:
+
+```shell
+./gradlew test -PrattleSources=../rattle
 ```
 
 Gradle downloads the JDK that the build needs, but needs Java 17 or later to start.

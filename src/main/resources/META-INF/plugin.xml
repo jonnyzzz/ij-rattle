@@ -11,4 +11,29 @@
 
     <!-- Only the platform, so that the plugin loads in every IntelliJ-based IDE -->
     <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType name="Rattle" implementationClass="com.jonnyzzz.rattle.RattleFileType" fieldName="INSTANCE"
+                  language="Rattle" extensions="rt"/>
+        <lang.parserDefinition language="Rattle" implementationClass="com.jonnyzzz.rattle.RattleParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="Rattle"
+                                       implementationClass="com.jonnyzzz.rattle.RattleSyntaxHighlighterFactory"/>
+        <annotator language="Rattle" implementationClass="com.jonnyzzz.rattle.RattleAnnotator"/>
+        <colorSettingsPage implementation="com.jonnyzzz.rattle.RattleColorSettingsPage"/>
+        <lang.commenter language="Rattle" implementationClass="com.jonnyzzz.rattle.RattleCommenter"/>
+        <lang.braceMatcher language="Rattle" implementationClass="com.jonnyzzz.rattle.BracketMatcher"/>
+        <lang.quoteHandler language="Rattle" implementationClass="com.jonnyzzz.rattle.QuoteHandler"/>
+        <lang.foldingBuilder language="Rattle" implementationClass="com.jonnyzzz.rattle.BracketFoldingBuilder"/>
+
+        <fileType name="AnTT" implementationClass="com.jonnyzzz.rattle.antt.AnttFileType" fieldName="INSTANCE"
+                  language="AnTT" extensions="antt"/>
+        <lang.parserDefinition language="AnTT" implementationClass="com.jonnyzzz.rattle.antt.AnttParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="AnTT"
+                                       implementationClass="com.jonnyzzz.rattle.antt.AnttSyntaxHighlighterFactory"/>
+        <colorSettingsPage implementation="com.jonnyzzz.rattle.antt.AnttColorSettingsPage"/>
+        <lang.commenter language="AnTT" implementationClass="com.jonnyzzz.rattle.AnttCommenter"/>
+        <lang.braceMatcher language="AnTT" implementationClass="com.jonnyzzz.rattle.BracketMatcher"/>
+        <lang.quoteHandler language="AnTT" implementationClass="com.jonnyzzz.rattle.QuoteHandler"/>
+        <lang.foldingBuilder language="AnTT" implementationClass="com.jonnyzzz.rattle.BracketFoldingBuilder"/>
+    </extensions>
 </idea-plugin>

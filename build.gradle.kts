@@ -31,6 +31,11 @@ configurations.runtimeClasspath {
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
 }
 
+tasks.test {
+    // A checkout of Rattle, to test the lexers on: ./gradlew test -PrattleSources=../rattle
+    providers.gradleProperty("rattleSources").orNull?.let { systemProperty("rattle.sources", file(it).absolutePath) }
+}
+
 intellijPlatform {
     buildSearchableOptions = false
 
@@ -54,7 +59,10 @@ intellijPlatform {
                 IntelliJPlatformType.IntellijIdea to "2026.3.2",
                 IntelliJPlatformType.AndroidStudio to "2026.2.3.6",
             )) {
-                if (verifyIde == null || verifyIde == "$type-$version") create(type, version)
+                if (verifyIde == null || verifyIde == "$type-$version") create(type, version) {
+                    // Android Studio has only installers
+                    useInstaller = type == IntelliJPlatformType.AndroidStudio
+                }
             }
         }
     }
