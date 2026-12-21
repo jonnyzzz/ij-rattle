@@ -1,0 +1,14 @@
+<idea-plugin>
+    <id>com.jonnyzzz.rattle-intellij</id>
+    <name>Rattle</name>
+    <vendor url="https://github.com/jonnyzzz/ij-rattle">Eugene Petrenko</vendor>
+
+    <description><![CDATA[
+    <p>Support for <a href="https://github.com/anthropics/rattle">Rattle</a>, a Rust-like, dependently-typed
+    language, and for AnTT, the language of its contracts and proofs.</p>
+    <p>This is an unofficial community plugin.</p>
+    ]]></description>
+
+    <!-- Only the platform, so that the plugin loads in every IntelliJ-based IDE -->
+    <depends>com.intellij.modules.platform</depends>
+</idea-plugin>
