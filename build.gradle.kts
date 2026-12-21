@@ -7,7 +7,8 @@ plugins {
 }
 
 group = "com.jonnyzzz.rattle"
-version = "0.1.0"
+// The release workflow sets it: ./gradlew buildPlugin -PpluginVersion=1.141
+version = providers.gradleProperty("pluginVersion").getOrElse("1.0-SNAPSHOT")
 
 dependencies {
     intellijPlatform {
@@ -23,7 +24,7 @@ dependencies {
 }
 
 kotlin {
-    jvmToolchain(25)
+    jvmToolchain(21)
 }
 
 // The IDE provides the Kotlin standard library

@@ -57,12 +57,26 @@ The lexers can be tested on all of Rattle's own sources, given a checkout of the
 ./gradlew test -PrattleSources=../rattle
 ```
 
-Gradle downloads the JDK that the build needs, but needs Java 17 or later to start.
+The build uses JDK 21, which Gradle downloads if it finds none, but Gradle needs Java 17 or later to start.
 
 To install the ZIP, use **Settings | Plugins | ⚙ | Install Plugin from Disk...**.
 
 The build uses a [snapshot](https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html#using-snapshot-release)
 of the IntelliJ Platform Gradle Plugin. Run Gradle with `--refresh-dependencies` to update it.
+
+## Releasing
+
+GitHub Actions has three workflows:
+
+- **Build** runs on each push and pull request. It compiles the plugin, runs the tests, and verifies it against the IDEs above.
+- **Release** is run by hand on `main`. It does the same, and makes a GitHub pre-release with the plugin's ZIP. The version is
+  `1.<build counter>`, from 1.141 on, and each run counts, also one that fails.
+- **Publish to JetBrains Marketplace** is run by hand with the version of a GitHub release. It uploads that release's ZIP as
+  it is, and then marks the release as the latest.
+
+Publishing needs a permanent token from [My Tokens](https://plugins.jetbrains.com/author/me/tokens) in the repository
+secret `JETBRAINS_MARKETPLACE_TOKEN`. JetBrains Marketplace takes a plugin's first version only by hand, at
+[Upload plugin](https://plugins.jetbrains.com/plugin/add).
 
 ## License
 

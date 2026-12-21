@@ -2,16 +2,27 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
+  # The release workflow runs the same checks on what it releases
+  workflow_call:
+    inputs:
+      version:
+        description: The plugin's version
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push replaces a running check, but nothing stops a release
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+env:
+  ORG_GRADLE_PROJECT_pluginVersion: ${{ inputs.version || '1.0-SNAPSHOT' }}
 
 jobs:
   build:
@@ -23,7 +34,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 25
+          java-version: 21
       # Also checks that the Gradle wrapper is an official one
       - uses: gradle/actions/setup-gradle@v6
       - run: ./gradlew check buildPlugin verifyPluginProjectConfiguration verifyPluginStructure
@@ -51,7 +62,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 25
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v6
       - run: ./gradlew verifyPlugin -PverifyIde=${{ matrix.ide }}
       - uses: actions/upload-artifact@v7
