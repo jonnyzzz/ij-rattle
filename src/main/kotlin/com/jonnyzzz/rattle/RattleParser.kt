@@ -24,11 +24,12 @@ class RattleParser : PsiParser {
     }
 
     /** What the braces or parentheses around the current token hold. */
-    private enum class Inside { CODE, ITEMS, FIELDS, VARIANTS, PARAMETERS, ARMS }
+    private enum class Inside { CODE, ITEMS, FIELDS, VARIANTS, PARAMETERS, ARMS, ATTRIBUTE }
 
     private class Parsing(private val b: PsiBuilder) {
         private val antt = AnttParsing(b)
         private val closers = ArrayDeque<IElementType>()
+        private var depth = 0
 
         fun file() {
             while (!b.eof()) run(Inside.ITEMS) { false }
@@ -56,9 +57,34 @@ class RattleParser : PsiParser {
         }
 
         private fun element(inside: Inside, startsMember: Boolean) {
+            // Code that is typed or generated can be nested deeper than the stack allows
+            if (depth > MAX_DEPTH) return flat()
+            depth++
+            elementHere(inside, startsMember)
+            depth--
+        }
+
+        /** Skips a token, or a bracket with all that it holds. */
+        private fun flat() {
+            var open = 0
+            do {
+                if (b.tokenType in PAIRS) open++
+                if (b.tokenType in CLOSERS) open--
+                advance()
+            } while (open > 0 && !b.eof())
+        }
+
+        private fun elementHere(inside: Inside, startsMember: Boolean) {
             val type = b.tokenType
             when {
-                startsMember && inside == Inside.ARMS -> arm()
+                startsMember && inside == Inside.ARMS -> while (!atClose()) arm()
+                // It holds no declarations, and `item` may read it twice
+                inside == Inside.ATTRIBUTE -> when {
+                    type in PAIRS -> brackets(inside)
+                    type in CLOSERS -> unexpected()
+                    type === T.IDENTIFIER -> reference()
+                    else -> advance()
+                }
                 item() -> {}
                 atAttribute() -> attribute()
                 type === T.LBRACE || type === T.LPAREN || type === T.LBRACKET ->
@@ -122,7 +148,7 @@ class RattleParser : PsiParser {
             val marker = b.mark()
             advance()
             if (at(T.BANG)) advance()
-            brackets(Inside.CODE)
+            brackets(Inside.ATTRIBUTE)
             marker.done(E.ATTRIBUTE)
         }
 
@@ -135,12 +161,14 @@ class RattleParser : PsiParser {
             if (at(T.POUND) && b.lookAhead(1) !== T.LBRACKET) return false
 
             val marker = b.mark()
+            val start = b.currentOffset
             val (before, beforeText) = previous to previousText
+            var isRemapped = false
             while (atAttribute()) attribute()
             while (true) {
                 if (atKeyword("pub")) {
                     advance()
-                    if (at(T.LPAREN)) brackets(Inside.CODE)
+                    if (at(T.LPAREN)) brackets(Inside.ATTRIBUTE)
                 } else if (atKeyword("unsafe") && b.lookAhead(1) !== T.LBRACE || atKeyword("final")
                     || atKeyword("async") && b.lookAhead(1) === T.KEYWORD
                     || atKeyword("const") && b.lookAhead(1) === T.KEYWORD && !nextIs("_") && !nextIs("mut")
@@ -151,12 +179,18 @@ class RattleParser : PsiParser {
                     if (at(T.STRING)) advance()
                 } else if (at(T.IDENTIFIER) && b.lookAhead(1) === T.KEYWORD && (b.tokenText == "asm" || b.tokenText == "default")) {
                     b.remapCurrentToken(T.KEYWORD)
+                    isRemapped = true
                     advance()
                 } else {
                     break
                 }
             }
             val type = itemType()
+            if (type == null && b.currentOffset > start && !isRemapped) {
+                // The attributes or marks of something else. Reading them again for each would take quadratic time.
+                marker.drop()
+                return true
+            }
             if (type == null) {
                 marker.rollbackTo()
                 previous = before
@@ -394,7 +428,6 @@ class RattleParser : PsiParser {
             }
             if (at(T.COMMA)) advance()
             marker.done(E.ARM)
-            if (!atClose()) arm()
         }
 
         private fun startsClosure() = when (previous) {
@@ -428,11 +461,14 @@ class RattleParser : PsiParser {
             while (!atClose() && !stops()) {
                 val next = b.lookAhead(1)
                 when {
+                    b.tokenType in PAIRS && depth > MAX_DEPTH -> flat()
                     b.tokenType in PAIRS -> {
                         val closer = PAIRS.getValue(b.tokenType!!)
                         advance()
                         closers.addLast(closer)
+                        depth++
                         patternContents { false }
+                        depth--
                         closers.removeLast()
                         if (at(closer)) advance() else b.error("'${CLOSER_TEXT[closer]}' expected")
                     }
@@ -458,6 +494,7 @@ class RattleParser : PsiParser {
     }
 
     internal companion object {
+        const val MAX_DEPTH = 200
         val ITEM_WORDS = setOf("macro_rules", "union", "asm", "default")
         val PAIRS: Map<IElementType?, IElementType> = mapOf(
             T.LBRACE to T.RBRACE, T.LPAREN to T.RPAREN, T.LBRACKET to T.RBRACKET,

@@ -159,11 +159,17 @@ class AnttAnnotator : Annotator {
     /** Whether it is of `x.a.b` with a variable `x`, or of `(..).a`, and not of a module's path. */
     private fun startsWithVariable(name: PsiElement): Boolean {
         var first = name
-        while (first.prevSibling.elementType === AnttTokens.DOT) first = first.prevSibling.prevSibling ?: return false
+        var length = 0
+        while (first.prevSibling.elementType === AnttTokens.DOT) {
+            if (length++ > MAX_PATH) return false
+            first = first.prevSibling.prevSibling ?: return false
+        }
         return first.elementType === AnttElements.BLOCK || first.elementType === AnttElements.REFERENCE && (AnttScope.variable(first) != null || first.text in RESULTS)
     }
 
     private companion object {
+        const val MAX_PATH = 50
+
         /** Those that section 3 of AnTT's `docs/primer.md` lists. They are no reserved words. */
         val TACTICS = setOf("rw", "rw⁻¹", "simp", "search", "grw", "cc", "omega", "grind", "grind_qf", "hlevel", "assumption", "reify", "first_of")
         /** What a clause in Rattle calls what isn't named in the code. */

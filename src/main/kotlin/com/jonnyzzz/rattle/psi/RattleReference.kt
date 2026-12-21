@@ -139,8 +139,7 @@ object RattleScope {
         var parent: PsiElement = element
         while (parent !is SourceFile) {
             val owner = parent.parent ?: return@sequence
-            var sibling = parent.prevSibling
-            while (sibling != null) {
+            for (sibling in scopesBefore(parent)) {
                 when (sibling.elementType) {
                     // The `x` of `let x = |y| a` isn't in scope in `a`, but `y` is
                     RattleElements.PATTERN -> if (owner.elementType !== RattleElements.LET || !isFirstPattern(sibling)) yieldAll(bindings(sibling))
@@ -150,11 +149,10 @@ object RattleScope {
                     }
                     RattleElements.TYPE_PARAMETER -> yield(sibling as NamedElement)
                 }
-                sibling = sibling.prevSibling
             }
             // Items of a block are in scope in all of it
             if (owner.elementType === RattleElements.BLOCK && owner.parent.elementType !in MEMBER_OWNERS) {
-                yieldAll(owner.children.filterIsInstance<NamedElement>().filter { !it.kind.isLocal && !it.kind.isMember })
+                yieldAll(scopesIn(owner).filterIsInstance<NamedElement>().filter { !it.kind.isLocal && !it.kind.isMember })
             }
             parent = owner
         }

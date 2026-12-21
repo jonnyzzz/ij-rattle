@@ -50,11 +50,15 @@ internal object AnttDeclarations {
 
         private fun indexOf(what: String, from: Int): Int = text.indexOf(what, from).let { if (it < 0) text.length else it }
 
+        private var isOnNewLine = false
+
         private fun read(from: Int) {
             start = from
+            isOnNewLine = false
             while (start < text.length) {
                 type = AnttScanner.scan(text, start, text.length, end)
                 if (type !== TokenType.WHITE_SPACE && type !in T.COMMENTS) return
+                for (i in start until end[0]) if (text[i] == '\n') isOnNewLine = true
                 start = end[0]
             }
             type = null
@@ -81,14 +85,17 @@ internal object AnttDeclarations {
 
             val names = mutableListOf<Pair<String, Int>>()
             while (type in AnttParsing.NAMES || type === T.NUMBER) {
-                if (text.subSequence(first, start).contains('\n')) return
+                // The next line starts a declaration of its own
+                if (names.isNotEmpty() && isOnNewLine || names.size > AnttParsing.MAX_AHEAD) return
                 names.add(word() to start)
                 next()
             }
             if (names.isEmpty()) return
             if (type === T.LBRACE) {
                 var open = 0
+                var count = 0
                 do {
+                    if (count++ > AnttParsing.MAX_AHEAD) return
                     if (type === T.LBRACE) open++
                     if (type === T.RBRACE) open--
                     next()

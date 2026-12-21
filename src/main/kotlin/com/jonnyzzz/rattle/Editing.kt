@@ -66,8 +66,9 @@ class BracketFoldingBuilder : FoldingBuilderEx(), DumbAware {
                 val range = it.textRange
                 document.getLineNumber(range.startOffset) != document.getLineNumber(range.endOffset)
             }
-            .map { FoldingDescriptor(it, foldedRange(it, document)) }
+            // The traverser's own `map` would make a region of each element, also of empty ones, which fails
             .toList()
+            .map { FoldingDescriptor(it, foldedRange(it, document)) }
             .toTypedArray()
 
     /** A definition in AnTT keeps its first line. */

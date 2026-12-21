@@ -17,6 +17,7 @@ internal object AnttScanner {
         "elim", "as", "infix", "infixl", "infixr", "Type", "𝕀", "𝔽", "coe", "fcoe", "tcoe", "hcom",
         "com", "λ",
     )
+    private const val MAX_COLUMN = 1000
     private val SIGNS = setOf("→", "×", ":", "=", "↦", "|", "_")
 
     private val NUMBER = Regex(
@@ -63,7 +64,9 @@ internal object AnttScanner {
             '"' -> return token(AnttTokens.STRING, stringEnd(text, start, limit))
             '«' -> {
                 var i = start + 1
-                while (i < limit && text[i] != '»' && text[i] != '\n') i++
+                // No name is so long, and each of many quotes that aren't closed would read the line to its end
+                val end = minOf(limit, start + MAX_COLUMN)
+                while (i < end && text[i] != '»' && text[i] != '\n') i++
                 return if (i < limit && text[i] == '»') token(AnttTokens.NAME, i + 1)
                 else token(TokenType.BAD_CHARACTER, start + 1)
             }
@@ -122,7 +125,11 @@ internal object AnttScanner {
         if (word == "pattern" && following != "abbrev" && following != "unfoldable") return false
 
         var lineStart = start
-        while (lineStart > 0 && text[lineStart - 1] != '\n') lineStart--
+        while (lineStart > 0 && text[lineStart - 1] != '\n') {
+            // No declaration starts so far to the right, and each such word would read the line again
+            if (start - lineStart > MAX_COLUMN) return false
+            lineStart--
+        }
         val before = text.subSequence(lineStart, start)
         return DECLARATION_START.matches(before) || word == "instance" && before.trimEnd().endsWith("let")
     }

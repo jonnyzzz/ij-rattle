@@ -58,50 +58,79 @@ class AnttParsing(private val b: PsiBuilder) {
         return b.lookAhead(i) === T.KEYWORD && (textAhead(i) == "from" || textAhead(i) == "use")
     }
 
-    private fun textAhead(count: Int): String = rawAhead(count).let { raw ->
-        if (raw < 0) "" else b.originalText.substring(b.rawTokenTypeStart(raw), b.rawTokenTypeStart(raw + 1))
+    private fun textAhead(count: Int): String {
+        val ahead = Ahead()
+        repeat(count) { ahead.next() }
+        return ahead.text
     }
 
-    private fun startAhead(count: Int): Int = b.rawTokenTypeStart(rawAhead(count))
+    /** Walks over the tokens to come. The builder's own `lookAhead(n)` counts from the current token each time. */
+    private inner class Ahead {
+        private var raw = 0
+        val type: IElementType? get() = b.rawLookup(raw)
+        val text: String get() = if (type == null) "" else b.originalText.substring(b.rawTokenTypeStart(raw), b.rawTokenTypeStart(raw + 1))
 
-    private fun rawAhead(count: Int): Int {
-        var raw = 0
-        var left = count
-        while (true) {
-            val type = b.rawLookup(raw) ?: return -1
-            if (type !== com.intellij.psi.TokenType.WHITE_SPACE && type !in T.COMMENTS && left-- == 0) return raw
-            raw++
+        /** Whether the last [next] went on to another line. */
+        var isOnNewLine = false
+            private set
+
+        fun next() {
+            isOnNewLine = false
+            if (type != null) raw++
+            while (true) {
+                val type = type ?: return
+                if (type !== com.intellij.psi.TokenType.WHITE_SPACE && type !in T.COMMENTS) return
+                if ('\n' in text) isOnNewLine = true
+                raw++
+            }
         }
     }
 
     /** Whether a declaration starts at this token, which has to be the first on its line. */
     private fun startsDeclaration(): Boolean {
         if (b.tokenType !== T.KEYWORD && !atDeclaredName(b.tokenType) || lineColumn() < 0) return false
-        var i = 0
-        while (b.lookAhead(i) === T.KEYWORD && textAhead(i) in MARKS) i++
-        if (b.lookAhead(i) === T.KEYWORD) return textAhead(i) in DECLARATIONS
+        val ahead = Ahead()
+        while (ahead.type === T.KEYWORD && ahead.text in MARKS) ahead.next()
+        if (ahead.type === T.KEYWORD) return ahead.text in DECLARATIONS
 
         // `name other {level} :`
-        val first = i
-        while (atDeclaredName(b.lookAhead(i))) i++
-        // A term may end with a line that has a name alone, and the next line starts a declaration of its own
-        if (i == first || b.originalText.substring(b.currentOffset, startAhead(i - 1)).contains('\n')) return false
-        if (b.lookAhead(i) === T.LBRACE) {
+        var names = 0
+        while (atDeclaredName(ahead.type)) {
+            // A term may end with a line that has a name alone, and the next line starts a declaration of its own
+            if (names++ > 0 && ahead.isOnNewLine || names > MAX_AHEAD) return false
+            ahead.next()
+        }
+        if (names == 0) return false
+        if (ahead.type === T.LBRACE) {
             var open = 0
+            var count = 0
             do {
-                val type = b.lookAhead(i++) ?: return false
+                val type = ahead.type ?: return false
                 if (type === T.LBRACE) open++
                 if (type === T.RBRACE) open--
+                if (count++ > MAX_AHEAD) return false
+                ahead.next()
             } while (open > 0)
         }
-        return b.lookAhead(i) === T.SIGN && textAhead(i) == ":"
+        return ahead.type === T.SIGN && ahead.text == ":"
     }
 
     private fun atDeclaredName(type: IElementType?) = type in NAMES || type === T.NUMBER
 
     private fun declaration(column: Int) {
         if (atImport()) return import()
+        nested { declarationHere(column) }
+    }
 
+    /** Reads what may hold others of its kind, or just a token where they are nested deeper than the stack allows. */
+    private inline fun nested(read: () -> Unit) {
+        if (depth > MAX_DEPTH) return b.advanceLexer()
+        depth++
+        read()
+        depth--
+    }
+
+    private fun declarationHere(column: Int) {
         val marker = b.mark()
         while (b.tokenType === T.KEYWORD && b.tokenText in MARKS) b.advanceLexer()
         var type: IElementType = E.SIGNATURE
@@ -143,6 +172,8 @@ class AnttParsing(private val b: PsiBuilder) {
             isFirst = false
         }
         pattern.done(E.PATTERN)
+        // A line may start with the `=`, where the name in front of it is still to be typed
+        if (isFirst && !b.eof()) b.advanceLexer()
         while (!b.eof() && lineColumn() !in 0..column) {
             if (startsDeclaration()) declaration(lineColumn()) else element()
         }
@@ -190,13 +221,13 @@ class AnttParsing(private val b: PsiBuilder) {
                 marker.error("Unexpected '$text'")
             }
             atName() -> name(E.REFERENCE)
-            at(T.KEYWORD, "λ") -> {
+            at(T.KEYWORD, "λ") -> nested {
                 val marker = b.mark()
                 b.advanceLexer()
                 while (!atClose() && !at(T.DOT) && lineColumn() != 0) patternElement()
                 marker.done(E.PATTERN)
             }
-            atKeyword("let") -> let()
+            atKeyword("let") -> nested { let() }
             else -> b.advanceLexer()
         }
     }
@@ -287,9 +318,12 @@ class AnttParsing(private val b: PsiBuilder) {
 
     /** Whether it is `a b : T`, as in `(a b : T) → ..`. */
     private fun startsBinders(): Boolean {
-        var i = 0
-        while (b.lookAhead(i) in NAMES || b.lookAhead(i) === T.SIGN && textAhead(i) == "_") i++
-        return i > 0 && b.lookAhead(i) === T.SIGN && textAhead(i) == ":"
+        val ahead = Ahead()
+        for (i in 0..MAX_AHEAD) {
+            if (ahead.type !in NAMES && !(ahead.type === T.SIGN && ahead.text == "_")) return i > 0 && ahead.type === T.SIGN && ahead.text == ":"
+            ahead.next()
+        }
+        return false
     }
 
     /** The `| pattern ↦ term` of an `elim`, or a list's items. */
@@ -312,16 +346,18 @@ class AnttParsing(private val b: PsiBuilder) {
     /** Whether a `↦` ends what stands here, and no `=` is in it, as in a system's `i = 0 ↦ a`. */
     private fun startsCase(): Boolean {
         var open = 0
+        val ahead = Ahead()
         for (i in 0 until MAX_PATTERN) {
-            val type = b.lookAhead(i) ?: return false
+            val type = ahead.type ?: return false
             when {
                 type in PAIRS -> open++
                 type in CLOSERS -> if (open-- == 0) return false
-                type === T.SIGN && open == 0 -> when (textAhead(i)) {
+                type === T.SIGN && open == 0 -> when (ahead.text) {
                     "↦" -> return true
                     "=", "|" -> return false
                 }
             }
+            ahead.next()
         }
         return false
     }
@@ -329,6 +365,9 @@ class AnttParsing(private val b: PsiBuilder) {
     internal companion object {
         const val MAX_DEPTH = 200
         const val MAX_PATTERN = 120
+
+        /** Far more than code has, but looking ahead to the end of a file from each of its lines would take forever. */
+        const val MAX_AHEAD = 1000
 
         val MARKS = setOf("pub", "abbrev", "axiom", "unfoldable", "instance", "pattern")
         val DECLARATIONS = setOf(

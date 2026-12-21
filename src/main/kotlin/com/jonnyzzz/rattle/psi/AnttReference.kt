@@ -61,7 +61,7 @@ object AnttScope {
     private fun path(element: PsiElement): List<String> {
         val path = ArrayDeque<String>()
         var dot = element.prevSibling
-        while (dot.elementType === AnttTokens.DOT) {
+        while (dot.elementType === AnttTokens.DOT && path.size < MAX_PATH) {
             val before = dot.prevSibling
             if (before.elementType !== AnttElements.REFERENCE) return if (before == null) path else listOf("") + path
             path.addFirst(before.text)
@@ -102,12 +102,11 @@ object AnttScope {
     fun binder(element: PsiElement, accepts: (NamedElement) -> Boolean): NamedElement? {
         var parent: PsiElement = element
         while (parent !is SourceFile) {
-            var sibling = parent.prevSibling
-            while (sibling != null) {
-                boundIn(sibling, parent.parent).lastOrNull { accepts(it) && !isMention(it) }?.let { return it }
-                sibling = sibling.prevSibling
+            val owner = parent.parent ?: return null
+            for (sibling in scopesBefore(parent)) {
+                boundIn(sibling, owner).lastOrNull { accepts(it) && !isMention(it) }?.let { return it }
             }
-            parent = parent.parent ?: return null
+            parent = owner
         }
         return null
     }
@@ -419,4 +418,5 @@ object AnttScope {
     }
 
     private const val MAX_IMPORTS = 8
+    private const val MAX_PATH = 50
 }

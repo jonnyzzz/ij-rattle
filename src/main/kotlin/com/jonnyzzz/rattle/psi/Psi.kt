@@ -17,6 +17,8 @@ import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.LocalSearchScope
 import com.intellij.psi.search.SearchScope
 import com.intellij.psi.tree.IElementType
+import com.intellij.psi.util.CachedValueProvider
+import com.intellij.psi.util.CachedValuesManager
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.util.elementType
 import com.jonnyzzz.rattle.RattleElements
@@ -174,3 +176,21 @@ internal fun replaceName(leaf: PsiElement, name: String) {
 }
 
 internal fun wholeRange(element: PsiElement) = TextRange(0, element.textLength)
+
+private val SCOPES = setOf(
+    RattleElements.PATTERN, RattleElements.LET, RattleElements.BLOCK,
+    AnttElements.PATTERN, AnttElements.LET, AnttElements.BLOCK, AnttElements.MODULE,
+)
+
+/** The children of [parent] that declare or bind something. A long run of names and signs may have few of them. */
+internal fun scopesIn(parent: PsiElement): List<PsiElement> = CachedValuesManager.getCachedValue(parent) {
+    CachedValueProvider.Result.create(parent.children.filter { it.elementType in SCOPES || it is NamedElement }, parent.containingFile)
+}
+
+/** Those in front of [element] among its siblings, the nearest first. */
+internal fun scopesBefore(element: PsiElement): List<PsiElement> {
+    val scopes = scopesIn(element.parent)
+    val offset = element.textRange.startOffset
+    val end = scopes.binarySearch { it.textRange.startOffset.compareTo(offset) }.let { if (it < 0) -it - 1 else it }
+    return scopes.subList(0, end).asReversed()
+}
