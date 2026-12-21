@@ -124,6 +124,16 @@ class EditorTest : BasePlatformTestCase() {
         assertEquals(listOf("{...}", "{...}", "/*...*/"), regions)
     }
 
+    /** Unfinished code may end in an element with no text, which must not get a region. */
+    fun testFoldingOfUnfinishedCode() {
+        for (text in listOf("fn f() {\n    match x { a => ", "fn f(\n    a: &mu", "match x {\n    a =>", "fn f() {\n    let ")) {
+            myFixture.configureByText("a.rt", text)
+            val builder = LanguageFolding.INSTANCE.forLanguage(RattleLanguage)
+            LanguageFolding.buildFoldingDescriptors(builder, myFixture.file, myFixture.editor.document, false)
+                .forEach { assertFalse(text, it.range.isEmpty) }
+        }
+    }
+
     fun testColorPages() {
         for (page in listOf(RattleColorSettingsPage(), AnttColorSettingsPage())) {
             val text = page.demoText.replace(Regex("</?(attr|type|fn|macro)>"), "")

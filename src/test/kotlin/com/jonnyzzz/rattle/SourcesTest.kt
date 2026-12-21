@@ -7,14 +7,13 @@ import com.jonnyzzz.rattle.antt.AnttLexer
 import com.jonnyzzz.rattle.antt.AnttTokens
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.extension
 import kotlin.io.path.readText
 
-/** Runs the lexers on all of Rattle's own sources, if the build is told where they are. */
+/** Runs the lexers on Rattle's own sources: on all if the build is told where they are, or else on the examples here. */
 class SourcesTest {
     private val brackets = mapOf<IElementType, IElementType>(
         RattleTokens.LBRACE to RattleTokens.RBRACE,
@@ -33,8 +32,7 @@ class SourcesTest {
     fun antt() = check("antt", ::AnttLexer)
 
     private fun check(extension: String, newLexer: () -> Lexer) {
-        val root = System.getProperty("rattle.sources")
-        assumeTrue("Needs -PrattleSources", root != null)
+        val root = System.getProperty("rattle.sources") ?: "src/test/testData/rattle"
         val files = Files.walk(Path.of(root)).use { paths -> paths.filter { it.extension == extension && Files.isRegularFile(it) }.toList() }
         assertTrue("No .$extension files in $root", files.isNotEmpty())
 

@@ -15,10 +15,10 @@ import java.nio.file.Path
 import kotlin.io.path.extension
 import kotlin.io.path.readText
 
-/** Runs the parsers on Rattle's own sources, if the build is told where they are. */
+/** Runs the parsers on Rattle's own sources: on all if the build is told where they are, or else on the examples here. */
 class SourcesParserTest : BasePlatformTestCase() {
     fun testParsers() {
-        val root = System.getProperty("rattle.sources") ?: return
+        val root = System.getProperty("rattle.sources") ?: "src/test/testData/rattle"
         val files = Files.walk(Path.of(root)).use { paths ->
             paths.filter { (it.extension == "rt" || it.extension == "antt" && "/mathlib/" !in it.toString()) && Files.isRegularFile(it) }.toList()
         }
@@ -56,10 +56,38 @@ class SourcesParserTest : BasePlatformTestCase() {
         return null
     }
 
-    private fun error(file: Path): String? {
-        val language = if (file.extension == "rt") RattleLanguage else AnttLanguage
+    /** Declarations, fields and equations over several lines, as in Rattle's `Statics.antt` and `Layouts.antt`. */
+    fun testIndexOfLongDeclarations() {
+        val text = """
+            |record IsLaidOut {A : Type 0} (terms : List Term)
+            |    (next : Context → A) : Type 0 where
+            |  environment : Environment
+            |  has_environment :
+            |      instantiate declarations (record { count = 0; terms = terms })
+            |        ≡ environment
+            |
+            |mod _ (world : World) where
+            |  abbrev pub show_in_order : (witnesses : List Ty) (traits : List ℕ) → Bool
+            |  show_in_order [] [] = true
+            |  show_in_order (witness ∷ witnesses) (trait ∷ traits) =
+            |      is_this trait && show_in_order witnesses traits
+            |
+            |pub body_reads_the_slot :
+            |    (lang : LangItems) (index : ℕ)
+            |    → index ≡ index
+            |body_reads_the_slot _ is = rw is
+        """.trimMargin()
+        assertEquals(null, error(AnttLanguage, text))
+        assertEquals(
+            listOf("IsLaidOut", "environment", "has_environment", "show_in_order", "body_reads_the_slot"),
+            AnttDeclarations.find(text).map { it.name },
+        )
+    }
+
+    private fun error(file: Path): String? = error(if (file.extension == "rt") RattleLanguage else AnttLanguage, file.readText())
+
+    private fun error(language: com.intellij.lang.Language, text: String): String? {
         val definition = LanguageParserDefinitions.INSTANCE.forLanguage(language)
-        val text = file.readText()
         val builder = PsiBuilderFactory.getInstance().createBuilder(definition, definition.createLexer(project), text)
         val tree = definition.createParser(project).parse(definition.fileNodeType, builder)
         if (tree.textLength != text.length) return "The tree has ${tree.textLength} of ${text.length} characters"
