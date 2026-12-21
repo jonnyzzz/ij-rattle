@@ -23,6 +23,8 @@ concurrency:
 
 env:
   ORG_GRADLE_PROJECT_pluginVersion: ${{ inputs.version || '1.0-dev' }}
+  # Maven Central may refuse runners for a while with "429 Too Many Requests", so this tries for two minutes, not for 3 seconds
+  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8 -Dorg.gradle.internal.repository.initial.backoff=1000
 
 jobs:
   build:
@@ -37,6 +39,9 @@ jobs:
           java-version: 21
       # Also checks that the Gradle wrapper is an official one
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # The unpacked IDEs: restoring their 6 GB takes longer than unpacking them again
+          gradle-home-cache-excludes: caches/*/transforms
       - run: ./gradlew check buildPlugin verifyPluginProjectConfiguration verifyPluginStructure
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -64,6 +69,9 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # The unpacked IDEs: restoring their 6 GB takes longer than unpacking them again
+          gradle-home-cache-excludes: caches/*/transforms
       - run: ./gradlew verifyPlugin -PverifyIde=${{ matrix.ide }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
