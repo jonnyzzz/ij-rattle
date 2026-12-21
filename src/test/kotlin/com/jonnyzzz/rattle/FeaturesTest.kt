@@ -1,0 +1,97 @@
+package com.jonnyzzz.rattle
+
+import com.intellij.ide.util.gotoByName.GotoSymbolModel2
+import com.intellij.psi.search.searches.ReferencesSearch
+import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.jonnyzzz.rattle.psi.NamedElement
+
+class FeaturesTest : BasePlatformTestCase() {
+    private fun rename(name: String, before: String, to: String, after: String) {
+        myFixture.configureByText(name, before)
+        myFixture.renameElementAtCaret(to)
+        myFixture.checkResult(after)
+    }
+
+    fun testRename() {
+        rename("a.rt", "fn <caret>f(x: u8) {}\nfn g() { f(1); }", "h", "fn h(x: u8) {}\nfn g() { h(1); }")
+        rename("a.rt", "fn f(x<caret>: u8)\n    ensures { x ≡ 1 }\n{ x }\nfn g(x: u8) { x }", "y", "fn f(y: u8)\n    ensures { y ≡ 1 }\n{ y }\nfn g(x: u8) { x }")
+        rename("a.antt", "map-<caret>id : A\nmap-id = b\n\nc : A\nc = map-id", "map-one", "map-one : A\nmap-one = b\n\nc : A\nc = map-one")
+        rename("a.antt", "f : A → A\nf <caret>x = g x\nf' : A → A\nf' x = x", "y", "f : A → A\nf y = g y\nf' : A → A\nf' x = x")
+    }
+
+    fun testScopes() {
+        fun target(name: String, text: String): Int? {
+            myFixture.configureByText(name, text)
+            return myFixture.file.findReferenceAt(myFixture.caretOffset)?.resolve()?.textOffset
+        }
+        assertEquals(13, target("a.rt", "fn f() { let x = 1; let x = <caret>x; }"))
+        assertEquals(24, target("a.rt", "fn f() { let x = 1; let x = 2; <caret>x }"))
+        assertEquals(null, target("a.rt", "fn f() { { let x = 1; } <caret>x }"))
+        assertEquals(19, target("a.rt", "fn f() { a.map(|a, b| <caret>b) }"))
+        assertEquals(35, target("a.rt", "fn f() { match a { None => 1, Some(x) => <caret>x } }"))
+        // A constructor in a pattern is no variable
+        assertEquals(26, target("a.antt", "data N : Type 0 where\n    zero : N\nf : N → N\nf zero = <caret>zero"))
+        assertEquals(26, target("a.antt", "data N : Type 0 where\n    zero : N\nf : N → N\nf <caret>zero = zero"))
+        // An equation starts with the name that it defines, which is no variable
+        assertEquals(0, target("a.antt", "f : N → N\nf x = <caret>f x"))
+        assertEquals(0, target("a.antt", "f : N → N\n<caret>f x = x"))
+        assertEquals(0, target("a.antt", "◌+◌ : N\nf : N\nf = a <caret>+ b"))
+    }
+
+    fun testOperatorUsages() {
+        myFixture.addFileToProject("lib/antt-project.json", """{"name": "lib"}""")
+        val operator = myFixture.addFileToProject("lib/src/Ops.antt", "infixl 6 ◌⊕◌\npub ◌⊕◌ : A → A → A\na ⊕ b = a\n")
+        myFixture.addFileToProject("lib/src/Use.antt", "from lib.Ops use ◌⊕◌\nf : A\nf = b ⊕ c\n")
+        val name = com.intellij.psi.util.PsiTreeUtil.findChildrenOfType(operator, NamedElement::class.java).first { it.name == "◌⊕◌" }
+        assertEquals(listOf("Ops.antt", "Use.antt", "Use.antt"), ReferencesSearch.search(name).findAll().map { it.element.containingFile.name }.sorted().takeLast(3))
+    }
+
+    fun testReexports() {
+        myFixture.addFileToProject("lib/antt-project.json", """{"name": "lib"}""")
+        myFixture.addFileToProject("lib/src/Lib.antt", "pub mod Deep\npub from lib.Deep use one as two\n")
+        myFixture.addFileToProject("lib/src/Deep.antt", "pub one : A\n")
+        myFixture.configureByText("a.antt", "from lib use two\nf : A\nf = <caret>two")
+        assertEquals("Deep.antt", myFixture.file.findReferenceAt(myFixture.caretOffset)!!.resolve()!!.containingFile.name)
+    }
+
+    private fun complete(name: String, text: String): List<String> {
+        myFixture.configureByText(name, text)
+        myFixture.completeBasic()
+        return myFixture.lookupElementStrings.orEmpty()
+    }
+
+    fun testCompletion() {
+        assertContainsElements(complete("a.rt", "fn first() {}\nfn f(farther: u8) { let fine = 1; f<caret> }"), "first", "farther", "fine", "for")
+        assertContainsElements(complete("a.rt", "fn f() -> u8\n    e<caret>\n{}"), "ensures", "else")
+        assertContainsElements(complete("a.rt", "#[<caret>]\nfn f() {}"), "total", "never_panics")
+        assertContainsElements(complete("a.rt", "fn f(alpha: u8)\n    ensures { <caret> }\n{}"), "alpha", "result", "elim")
+        assertContainsElements(complete("a.antt", "from l use ap, ◌++◌\nabc : A\nf : A\nf apple = <caret>"), "abc", "ap", "apple", "++", "elim")
+    }
+
+    fun testSymbols() {
+        for ((typed, symbol) in listOf("\\lambda" to "λ", "\\==" to "≡", "\\mapsto" to "↦")) {
+            myFixture.configureByText("a.antt", "f = $typed<caret>")
+            myFixture.completeBasic()
+            if (myFixture.lookup != null) myFixture.type('\n')
+            myFixture.checkResult("f = $symbol<caret>")
+        }
+        myFixture.configureByText("a.rt", "fn f()\n    ensures { \\to<caret> }\n{}")
+        myFixture.completeBasic()
+        if (myFixture.lookup != null) myFixture.type('\n')
+        assertTrue(myFixture.file.text, "{ → }" in myFixture.file.text)
+    }
+
+    fun testGoToSymbol() {
+        myFixture.addFileToProject("b.rt", "struct Point { left: u8 }\nimpl Point { fn sum(&self) {} }")
+        myFixture.addFileToProject("c.antt", "sum-is : A\n")
+        val model = GotoSymbolModel2(project, testRootDisposable)
+        for ((name, file) in listOf("Point" to "b.rt", "left" to "b.rt", "sum" to "b.rt", "sum-is" to "c.antt")) {
+            assertEquals(name, listOf(file), model.getElementsByName(name, false, name).map { (it as NamedElement).containingFile.name })
+        }
+    }
+
+    fun testBreadcrumbs() {
+        myFixture.configureByText("a.rt", "impl Clone for Point { fn clone(&self) { a<caret> } }")
+        assertEquals(listOf("impl Clone for Point", "clone"), myFixture.breadcrumbsAtCaret.map { it.text })
+    }
+}

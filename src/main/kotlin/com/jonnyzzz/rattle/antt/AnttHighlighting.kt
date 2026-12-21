@@ -1,5 +1,8 @@
 package com.jonnyzzz.rattle.antt
 
+import com.intellij.lang.annotation.AnnotationHolder
+import com.intellij.lang.annotation.Annotator
+import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.lexer.Lexer
 import com.intellij.openapi.editor.DefaultLanguageHighlighterColors as Defaults
 import com.intellij.openapi.editor.HighlighterColors
@@ -13,8 +16,10 @@ import com.intellij.openapi.options.colors.ColorDescriptor
 import com.intellij.openapi.options.colors.ColorSettingsPage
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.psi.PsiElement
 import com.intellij.psi.TokenType
 import com.intellij.psi.tree.IElementType
+import com.intellij.psi.util.elementType
 import com.jonnyzzz.rattle.RattleIcons
 import javax.swing.Icon
 
@@ -27,6 +32,8 @@ object AnttColors {
     @JvmField val OPERATOR = createTextAttributesKey("ANTT_OPERATOR", Defaults.OPERATION_SIGN)
     @JvmField val TYPE = createTextAttributesKey("ANTT_TYPE", Defaults.CLASS_NAME)
     @JvmField val NAME = createTextAttributesKey("ANTT_NAME", Defaults.IDENTIFIER)
+    @JvmField val DECLARATION = createTextAttributesKey("ANTT_DECLARATION", Defaults.FUNCTION_DECLARATION)
+    @JvmField val VARIABLE = createTextAttributesKey("ANTT_VARIABLE", Defaults.PARAMETER)
     @JvmField val HOLE = createTextAttributesKey("ANTT_HOLE", Defaults.METADATA)
     @JvmField val BRACKETS = createTextAttributesKey("ANTT_BRACKETS", Defaults.BRACKETS)
     @JvmField val PUNCTUATION = createTextAttributesKey("ANTT_PUNCTUATION", Defaults.DOT)
@@ -96,9 +103,24 @@ class AnttColorSettingsPage : ColorSettingsPage {
             AttributesDescriptor("Operator", AnttColors.OPERATOR),
             AttributesDescriptor("Type name", AnttColors.TYPE),
             AttributesDescriptor("Name", AnttColors.NAME),
+            AttributesDescriptor("Declaration", AnttColors.DECLARATION),
+            AttributesDescriptor("Variable", AnttColors.VARIABLE),
             AttributesDescriptor("Hole", AnttColors.HOLE),
             AttributesDescriptor("Brackets", AnttColors.BRACKETS),
             AttributesDescriptor("Punctuation", AnttColors.PUNCTUATION),
         )
+    }
+}
+
+/** Colors names by what they are in the file. */
+class AnttAnnotator : Annotator {
+    override fun annotate(element: PsiElement, holder: AnnotationHolder) {
+        val key = when (element.elementType) {
+            AnttElements.DECLARED_NAME -> if (element.text[0].isUpperCase()) return else AnttColors.DECLARATION
+            AnttElements.BINDER -> AnttColors.VARIABLE
+            else -> return
+        }
+        if (element.elementType === AnttElements.BINDER && element.reference?.resolve() != null) return
+        holder.newSilentAnnotation(HighlightSeverity.INFORMATION).textAttributes(key).create()
     }
 }

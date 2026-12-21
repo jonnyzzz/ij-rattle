@@ -9,6 +9,7 @@ import com.intellij.lang.folding.FoldingBuilderEx
 import com.intellij.lang.folding.FoldingDescriptor
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.project.DumbAware
+import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.SyntaxTraverser
@@ -65,11 +66,19 @@ class BracketFoldingBuilder : FoldingBuilderEx(), DumbAware {
                 val range = it.textRange
                 document.getLineNumber(range.startOffset) != document.getLineNumber(range.endOffset)
             }
-            .map { FoldingDescriptor(it, it.textRange) }
+            .map { FoldingDescriptor(it, foldedRange(it, document)) }
             .toList()
             .toTypedArray()
 
+    /** A definition in AnTT keeps its first line. */
+    private fun foldedRange(element: PsiElement, document: Document): TextRange {
+        val range = element.textRange
+        if (element.elementType !== AnttElements.SIGNATURE) return range
+        return TextRange(document.getLineEndOffset(document.getLineNumber(range.startOffset)), range.endOffset)
+    }
+
     override fun getPlaceholderText(node: ASTNode): String = when (node.elementType) {
+        AnttElements.SIGNATURE -> " ..."
         RattleTokens.BLOCK_COMMENT, RattleTokens.DOC_COMMENT -> "/*...*/"
         AnttTokens.BLOCK_COMMENT -> "{-...-}"
         else -> "${node.firstChildNode?.text.orEmpty()}...${node.lastChildNode?.text?.takeIf { it.length <= 2 }.orEmpty()}"
@@ -79,7 +88,7 @@ class BracketFoldingBuilder : FoldingBuilderEx(), DumbAware {
 
     private companion object {
         val FOLDED = setOf(
-            RattleElements.BLOCK, AnttElements.BLOCK,
+            RattleElements.BLOCK, AnttElements.BLOCK, AnttElements.SIGNATURE,
             RattleTokens.BLOCK_COMMENT, RattleTokens.DOC_COMMENT, AnttTokens.BLOCK_COMMENT,
         )
     }

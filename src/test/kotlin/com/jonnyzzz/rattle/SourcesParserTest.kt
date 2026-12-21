@@ -1,0 +1,61 @@
+package com.jonnyzzz.rattle
+
+import com.intellij.lang.LanguageParserDefinitions
+import com.intellij.lang.PsiBuilderFactory
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.util.Computable
+import com.intellij.psi.TokenType
+import com.intellij.lang.ASTNode
+import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.jonnyzzz.rattle.antt.AnttLanguage
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.extension
+import kotlin.io.path.readText
+
+/** Runs the parsers on Rattle's own sources, if the build is told where they are. */
+class SourcesParserTest : BasePlatformTestCase() {
+    fun testParsers() {
+        val root = System.getProperty("rattle.sources") ?: return
+        val files = Files.walk(Path.of(root)).use { paths ->
+            paths.filter { (it.extension == "rt" || it.extension == "antt" && "/mathlib/" !in it.toString()) && Files.isRegularFile(it) }.toList()
+        }
+        val slowest = java.util.concurrent.ConcurrentHashMap<Path, Long>()
+        val pool = java.util.concurrent.ForkJoinPool(6)
+        val problems = pool.submit(java.util.concurrent.Callable {
+            files.parallelStream().map { file ->
+                val start = System.nanoTime()
+                val error = ApplicationManager.getApplication().runReadAction(Computable { error(file) })
+                slowest[file] = (System.nanoTime() - start) / 1_000_000
+                error?.let { "$file: $it" }
+            }.filter { it != null }.toList()
+        }).get()
+        pool.shutdown()
+        println("Checked ${files.size} files with the parsers, ${problems.size} with problems")
+        slowest.entries.sortedByDescending { it.value }.take(5).forEach { println("Checked slowest ${it.value} ms ${it.key}") }
+        problems.forEach { println("PROBLEM $it") }
+        // Rattle tests its own syntax errors, and the kernel's `.core.antt` files have brackets that AnTT reads as names
+        assertEmpty(problems.filterNot { "/tests/errors/" in it!! || ".core.antt: " in it })
+    }
+
+    private fun error(file: Path): String? {
+        val language = if (file.extension == "rt") RattleLanguage else AnttLanguage
+        val definition = LanguageParserDefinitions.INSTANCE.forLanguage(language)
+        val text = file.readText()
+        val builder = PsiBuilderFactory.getInstance().createBuilder(definition, definition.createLexer(project), text)
+        val tree = definition.createParser(project).parse(definition.fileNodeType, builder)
+        if (tree.textLength != text.length) return "The tree has ${tree.textLength} of ${text.length} characters"
+        val nodes = ArrayDeque<ASTNode>(listOf(tree))
+        while (nodes.isNotEmpty()) {
+            val node = nodes.removeLast()
+            if (node.elementType === TokenType.ERROR_ELEMENT) {
+                val line = text.substring(0, node.startOffset).count { it == '\n' } + 1
+                val near = text.substring(maxOf(0, node.startOffset - 40), minOf(text.length, node.startOffset + 20)).replace('\n', ' ')
+                return "error at line $line: ${(node as com.intellij.psi.PsiErrorElement).errorDescription} near '$near'"
+            }
+            // The first error in the file is the one to tell
+            nodes.addAll(node.getChildren(null).reversed())
+        }
+        return null
+    }
+}

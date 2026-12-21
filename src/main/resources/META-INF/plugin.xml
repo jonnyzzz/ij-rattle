@@ -35,5 +35,27 @@
         <lang.braceMatcher language="AnTT" implementationClass="com.jonnyzzz.rattle.BracketMatcher"/>
         <lang.quoteHandler language="AnTT" implementationClass="com.jonnyzzz.rattle.QuoteHandler"/>
         <lang.foldingBuilder language="AnTT" implementationClass="com.jonnyzzz.rattle.BracketFoldingBuilder"/>
+
+        <annotator language="AnTT" implementationClass="com.jonnyzzz.rattle.antt.AnttAnnotator"/>
+        <lang.psiStructureViewFactory language="Rattle" implementationClass="com.jonnyzzz.rattle.features.StructureViewFactory"/>
+        <lang.psiStructureViewFactory language="AnTT" implementationClass="com.jonnyzzz.rattle.features.StructureViewFactory"/>
+        <lang.findUsagesProvider language="Rattle" implementationClass="com.jonnyzzz.rattle.features.SourceUsagesProvider"/>
+        <lang.findUsagesProvider language="AnTT" implementationClass="com.jonnyzzz.rattle.features.AnttUsagesProvider"/>
+        <lang.namesValidator language="Rattle" implementationClass="com.jonnyzzz.rattle.features.RattleNamesValidator"/>
+        <lang.namesValidator language="AnTT" implementationClass="com.jonnyzzz.rattle.features.AnttNamesValidator"/>
+        <lang.documentationProvider language="Rattle" implementationClass="com.jonnyzzz.rattle.features.SourceDocumentation"/>
+        <lang.documentationProvider language="AnTT" implementationClass="com.jonnyzzz.rattle.features.SourceDocumentation"/>
+        <completion.contributor language="Rattle" implementationClass="com.jonnyzzz.rattle.features.SourceCompletion"/>
+        <completion.contributor language="AnTT" implementationClass="com.jonnyzzz.rattle.features.SourceCompletion"/>
+        <codeInsight.lineMarkerProvider language="Rattle" implementationClass="com.jonnyzzz.rattle.features.ProofLineMarkers"/>
+        <codeInsight.lineMarkerProvider language="AnTT" implementationClass="com.jonnyzzz.rattle.features.ProofLineMarkers"/>
+        <breadcrumbsInfoProvider implementation="com.jonnyzzz.rattle.features.SourceBreadcrumbs"/>
+        <gotoSymbolContributor implementation="com.jonnyzzz.rattle.features.SymbolContributor"/>
+        <gotoClassContributor implementation="com.jonnyzzz.rattle.features.TypeContributor"/>
+        <referencesSearch implementation="com.jonnyzzz.rattle.features.OperatorUsages"/>
+        <vetoRenameCondition implementation="com.jonnyzzz.rattle.features.OperatorRenameVeto"/>
+        <typedHandler implementation="com.jonnyzzz.rattle.features.SymbolTyping"/>
+        <fileBasedIndex implementation="com.jonnyzzz.rattle.psi.DeclarationIndex"/>
+        <fileBasedIndex implementation="com.jonnyzzz.rattle.psi.LibraryIndex"/>
     </extensions>
 </idea-plugin>

@@ -81,23 +81,23 @@ class RattleSyntaxHighlighterFactory : SyntaxHighlighterFactory() {
     override fun getSyntaxHighlighter(project: Project?, file: VirtualFile?): SyntaxHighlighter = RattleSyntaxHighlighter()
 }
 
-/** Colors what depends on the tokens around it. */
+/** Colors what depends on the names' places. */
 class RattleAnnotator : Annotator {
     override fun annotate(element: PsiElement, holder: AnnotationHolder) {
-        val key = when (element.elementType) {
-            RattleElements.ATTRIBUTE -> RattleColors.ATTRIBUTE
-            RattleTokens.IDENTIFIER -> identifierColor(element)
+        val key = when {
+            element.elementType === RattleElements.ATTRIBUTE -> RattleColors.ATTRIBUTE
+            element.elementType === RattleTokens.IDENTIFIER -> identifierColor(element)
             else -> null
         } ?: return
         holder.newSilentAnnotation(HighlightSeverity.INFORMATION).textAttributes(key).create()
     }
 
     private fun identifierColor(name: PsiElement): TextAttributesKey? {
+        if (PsiTreeUtil.findFirstParent(name) { it.elementType === RattleElements.ATTRIBUTE } != null) return null
         val text = name.text
-        val next = PsiTreeUtil.skipWhitespacesAndCommentsForward(name)
         return when {
-            PsiTreeUtil.skipWhitespacesAndCommentsBackward(name)?.textMatches("fn") == true -> RattleColors.FUNCTION
-            next.elementType == RattleTokens.BANG -> RattleColors.MACRO
+            name.parent.elementType === RattleElements.FUNCTION -> RattleColors.FUNCTION
+            PsiTreeUtil.skipWhitespacesAndCommentsForward(name.parent).elementType === RattleTokens.BANG -> RattleColors.MACRO
             // `Vec` and `T`, but not `MAX_LEN`
             text[0] in 'A'..'Z' && (text.length == 1 || text.any { it in 'a'..'z' }) -> RattleColors.TYPE
             else -> null

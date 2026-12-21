@@ -11,11 +11,26 @@ It is an unofficial community plugin.
 
 - Syntax highlighting for `.rt` and `.antt` files, with color settings for each
 - AnTT inside Rattle: the braces of `requires`, `ensures`, `ghost`, `prove!` and the other clauses are read as AnTT
-- Errors for unpaired brackets
-- Bracket matching, closing brackets and quotes, folding, and line and block comments
+- Go to Declaration, Find Usages and Rename, also from a contract to the definitions in `specs/`
+- Gutter icons that lead from a function to its proofs in `proofs/`, and back
+- Go to Class and Go to Symbol, the structure view and breadcrumbs
+- Quick documentation, with a function's contract or a definition's type
+- Completion of names, keywords and attributes, and of AnTT's symbols: type `\to` for `→` or `\==` for `≡`
+- Errors for unpaired brackets, bracket matching, folding, and line and block comments
 
-In a `.rt` file, the comment actions always use Rattle's `//`, even in a clause. The plugin leaves `.rs` files to the
-IDE's Rust support. It doesn't resolve names or run the compiler yet.
+The plugin finds names by scopes and imports, and doesn't infer types. So a method call may offer several targets, and
+names that only a build generates may lead nowhere. In a `.rt` file, the comment actions always use Rattle's `//`, even
+in a clause. The plugin leaves `.rs` files to the IDE's Rust support. It reads the AnTT kernel's own `.core.antt` files as
+ordinary AnTT, so it may report brackets there that are fine.
+
+### Rattle's own tools
+
+The plugin doesn't run Rattle's tools yet. There are no official binaries of them, and once there are some for each
+operating system, the plugin is to download one.
+
+Until then, AnTT's language server can be connected with any LSP client for the IDE. Build `antt` as
+[its README](https://github.com/anthropics/rattle/blob/main/antt/README.md) says, and have the client start `antt lsp`
+for `*.antt` files. It adds what needs the real checker: errors, goals, types and formatting.
 
 ## Compatibility
 
@@ -51,4 +66,5 @@ of the IntelliJ Platform Gradle Plugin. Run Gradle with `--refresh-dependencies`
 
 ## License
 
-[Apache License 2.0](LICENSE)
+[Apache License 2.0](LICENSE). [NOTICE](NOTICE) credits [Rattle](https://github.com/anthropics/rattle), some of whose
+examples are in [the tests](src/test/testData/rattle).
