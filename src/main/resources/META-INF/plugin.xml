@@ -55,6 +55,8 @@
         <referencesSearch implementation="com.jonnyzzz.rattle.features.OperatorUsages"/>
         <vetoRenameCondition implementation="com.jonnyzzz.rattle.features.OperatorRenameVeto"/>
         <typedHandler implementation="com.jonnyzzz.rattle.features.SymbolTyping"/>
+        <additionalTextAttributes scheme="Default" file="colorSchemes/RattleDefault.xml"/>
+        <additionalTextAttributes scheme="Darcula" file="colorSchemes/RattleDarcula.xml"/>
         <fileBasedIndex implementation="com.jonnyzzz.rattle.psi.DeclarationIndex"/>
         <fileBasedIndex implementation="com.jonnyzzz.rattle.psi.LibraryIndex"/>
     </extensions>

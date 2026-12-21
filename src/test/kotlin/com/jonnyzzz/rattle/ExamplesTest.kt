@@ -94,6 +94,48 @@ class ExamplesTest : BasePlatformTestCase() {
         assertEquals(listOf("$lists: popped"), target("exprc/proofs/Evaluate.antt", "Lists use |popped"))
     }
 
+    fun testVariablesOfChunks() {
+        val code = "chunks/src/lib.rt"
+        assertEquals(listOf("$code: middle"), target(code, "first |middle size front.old"))
+        assertEquals(listOf("$code: front"), target(code, "first middle size |front.old"))
+        assertEquals(listOf("$code: row"), target(code, "{ |row.new ≡"))
+        assertEquals(listOf("$code: y"), target(code, "row.fill(|y)"))
+        assertEquals(listOf("$code: F"), target(code, "(|F-Fn.pre work.now) 0"))
+
+        val proofs = "chunks/proofs/Lib.antt"
+        assertEquals(listOf("$proofs: Q"), target(proofs, "(one_done |Q it"))
+        assertEquals(listOf("$proofs: P"), target(proofs, "MayStart |P first z.0"))
+        assertEquals(listOf("$proofs: 𝓁"), target(proofs, "needs {|𝓁}"))
+        // What a goal's argument has comes from the function that the goal is about
+        assertEquals(listOf("$code: size"), target(proofs, "let size = it.args.|size"))
+        assertEquals(listOf("$code: half"), target(proofs, "let half = it.|half.result"))
+        assertEquals(listOf("$code: half"), target(proofs, "omega only it.|if-half-eq0.is"))
+        assertEquals(listOf("$code: T"), target(proofs, "MutValue (List g.|T.Value)"))
+    }
+
+    fun testVariableColors() {
+        fun colors(path: String): Map<String, Set<String>> {
+            myFixture.openFileInEditor(file(path).virtualFile)
+            val infos = myFixture.doHighlighting().filter { it.forcedTextAttributesKey != null }
+            return infos.groupBy({ it.text }, { it.forcedTextAttributesKey.externalName }).mapValues { it.value.toSet() }
+        }
+        val code = colors("chunks/src/lib.rt")
+        assertEquals(setOf("RATTLE_VARIABLE"), code["middle"])
+        assertEquals(setOf("RATTLE_PARAMETER"), code["items"])
+        assertEquals(setOf("RATTLE_PARAMETER"), code["row"])
+        assertEquals(setOf("RATTLE_TYPE_PARAMETER"), code["T"])
+        assertEquals(setOf("RATTLE_PRIMITIVE_TYPE"), code["usize"])
+        assertEquals(setOf("RATTLE_FUNCTION_CALL"), code["split_at_mut"])
+        // A variable of a clause's own
+        assertContainsElements(code["it"]!!, "ANTT_VARIABLE")
+
+        val proofs = colors("chunks/proofs/Halves.antt")
+        assertEquals(setOf("ANTT_VARIABLE"), proofs["items"])
+        assertEquals(setOf("ANTT_VARIABLE"), proofs["P"])
+        assertEquals(setOf("ANTT_TACTIC"), proofs["omega"])
+        assertEquals(setOf("ANTT_DECLARATION"), proofs["in_front"])
+    }
+
     fun testProofsLeadToCode() {
         assertEquals(listOf("exprc/src/evaluate.rt: unary"), target("exprc/proofs/Evaluate.antt", "needs.|evaluate-unary-returns-goal"))
         assertEquals(listOf("exprc/src/expr.rt: Expr"), target("exprc/proofs/Evaluate.antt", "|expr-Expr as Expr"))

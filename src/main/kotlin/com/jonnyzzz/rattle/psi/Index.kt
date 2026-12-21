@@ -1,6 +1,7 @@
 package com.jonnyzzz.rattle.psi
 
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.ModificationTracker
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiManager
 import com.intellij.psi.search.GlobalSearchScope
@@ -15,45 +16,90 @@ import com.intellij.util.indexing.ScalarIndexExtension
 import com.intellij.util.io.DataExternalizer
 import com.intellij.util.io.DataInputOutputUtil
 import com.intellij.util.io.EnumeratorStringDescriptor
+import com.intellij.util.io.IOUtil
 import com.intellij.util.io.KeyDescriptor
 import com.jonnyzzz.rattle.RattleFileType
+import com.jonnyzzz.rattle.antt.AnttDeclarations
 import com.jonnyzzz.rattle.antt.AnttFileType
 import java.io.DataInput
 import java.io.DataOutput
 
+/**
+ * A declaration, with all that choosing between those of the same name takes. A big project declares a name such as
+ * `new` in hundreds of files, so none of them may be parsed for that.
+ *
+ * @property path the name in the code that a build generates, such as `impl-UnOp-eval`, or nothing in AnTT
+ */
+data class Declaration(val offset: Int, val kind: Kind, val container: String?, val path: String, val isField: Boolean)
+
+class Place(val file: VirtualFile, val declaration: Declaration) {
+    fun element(manager: PsiManager): NamedElement? {
+        val source = manager.findFile(file) ?: return null
+        return PsiTreeUtil.getParentOfType(source.findElementAt(declaration.offset), NamedElement::class.java)
+            ?.takeIf { it.kind == declaration.kind && it.textOffset == declaration.offset }
+    }
+}
+
 /** Where each file declares each name. */
-class DeclarationIndex : FileBasedIndexExtension<String, List<Int>>() {
-    override fun getName(): ID<String, List<Int>> = NAME
-    override fun getVersion(): Int = 1
+class DeclarationIndex : FileBasedIndexExtension<String, List<Declaration>>() {
+    override fun getName(): ID<String, List<Declaration>> = NAME
+    override fun getVersion(): Int = 2
     override fun dependsOnFileContent(): Boolean = true
     override fun getInputFilter(): FileBasedIndex.InputFilter = DefaultFileTypeSpecificInputFilter(RattleFileType, AnttFileType)
     override fun getKeyDescriptor(): KeyDescriptor<String> = EnumeratorStringDescriptor.INSTANCE
 
-    override fun getValueExternalizer(): DataExternalizer<List<Int>> = object : DataExternalizer<List<Int>> {
-        override fun save(out: DataOutput, value: List<Int>) = DataInputOutputUtil.writeSeq(out, value) { DataInputOutputUtil.writeINT(out, it) }
-        override fun read(input: DataInput): List<Int> = DataInputOutputUtil.readSeq(input) { DataInputOutputUtil.readINT(input) }
+    override fun getValueExternalizer(): DataExternalizer<List<Declaration>> = object : DataExternalizer<List<Declaration>> {
+        override fun save(out: DataOutput, value: List<Declaration>) = DataInputOutputUtil.writeSeq(out, value) {
+            DataInputOutputUtil.writeINT(out, it.offset)
+            out.writeByte(it.kind.ordinal)
+            out.writeBoolean(it.isField)
+            IOUtil.writeUTF(out, it.container.orEmpty())
+            IOUtil.writeUTF(out, it.path)
+        }
+
+        override fun read(input: DataInput): List<Declaration> = DataInputOutputUtil.readSeq(input) {
+            val offset = DataInputOutputUtil.readINT(input)
+            val kind = Kind.entries[input.readByte().toInt()]
+            val isField = input.readBoolean()
+            Declaration(offset, kind, IOUtil.readUTF(input).ifEmpty { null }, IOUtil.readUTF(input), isField)
+        }
     }
 
-    override fun getIndexer(): DataIndexer<String, List<Int>, FileContent> = DataIndexer { content ->
-        PsiTreeUtil.findChildrenOfType(content.psiFile, NamedElement::class.java)
-            .filter { !it.kind.isLocal && it.name != null }
-            .groupBy({ it.name!! }, { it.textOffset })
+    override fun getIndexer(): DataIndexer<String, List<Declaration>, FileContent> = DataIndexer { content ->
+        if (content.fileType === AnttFileType) {
+            AnttDeclarations.find(content.contentAsText).groupBy({ it.name }, { Declaration(it.offset, Kind.ANTT_NAME, null, "", it.isField) })
+        } else {
+            PsiTreeUtil.findChildrenOfType(content.psiFile, NamedElement::class.java).filter { !it.kind.isLocal && it.name != null }.groupBy(
+                { it.name!! },
+                { Declaration(it.textOffset, it.kind, it.container, Crate.pathInFile(it).orEmpty(), it.kind == Kind.FIELD) },
+            )
+        }
     }
 
     companion object {
-        val NAME: ID<String, List<Int>> = ID.create("com.jonnyzzz.rattle.declarations")
+        val NAME: ID<String, List<Declaration>> = ID.create("com.jonnyzzz.rattle.declarations")
 
-        fun find(name: String, project: Project, scope: GlobalSearchScope): List<NamedElement> {
-            val places = mutableListOf<Pair<VirtualFile, List<Int>>>()
-            FileBasedIndex.getInstance().processValues(NAME, name, null, { file, offsets -> places.add(file to offsets); true }, scope)
-            val psi = PsiManager.getInstance(project)
-            return places.flatMap { (file, offsets) ->
-                val source = psi.findFile(file) ?: return@flatMap emptyList()
-                offsets.mapNotNull { PsiTreeUtil.getParentOfType(source.findElementAt(it), NamedElement::class.java) }
-            }
+        fun places(name: String, scope: GlobalSearchScope, accepts: (Place) -> Boolean = { true }): List<Place> {
+            val places = mutableListOf<Place>()
+            FileBasedIndex.getInstance().processValues(NAME, name, null, { file, found ->
+                found.mapTo(places) { Place(file, it) }
+                true
+            }, scope)
+            return places.filter(accepts)
+        }
+
+        fun find(name: String, project: Project, scope: GlobalSearchScope, accepts: (Place) -> Boolean = { true }): List<NamedElement> {
+            val manager = PsiManager.getInstance(project)
+            return places(name, scope, accepts).mapNotNull { it.element(manager) }
         }
 
         fun names(project: Project): Collection<String> = FileBasedIndex.getInstance().getAllKeys(NAME, project)
+
+        /** What a file declares, by name. */
+        fun declarations(file: VirtualFile, project: Project): Map<String, List<Declaration>> = FileBasedIndex.getInstance().getFileData(NAME, file, project)
+
+        /** Changes with the declarations of the project, and not with the rest of the code. */
+        fun tracker(project: Project) = ModificationTracker { FileBasedIndex.getInstance().getIndexModificationStamp(NAME, project) }
     }
 }
 

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The IDE's own colors for variables are those of plain text -->
+<list>
+  <option name="RATTLE_VARIABLE">
+    <value>
+      <option name="FOREGROUND" value="1F5F8B"/>
+    </value>
+  </option>
+  <option name="RATTLE_MUTABLE_VARIABLE">
+    <value>
+      <option name="FOREGROUND" value="1F5F8B"/>
+      <option name="EFFECT_COLOR" value="1F5F8B"/>
+      <option name="EFFECT_TYPE" value="1"/>
+    </value>
+  </option>
+  <option name="RATTLE_PARAMETER">
+    <value>
+      <option name="FOREGROUND" value="8A5300"/>
+    </value>
+  </option>
+  <option name="ANTT_VARIABLE">
+    <value>
+      <option name="FOREGROUND" value="1F5F8B"/>
+    </value>
+  </option>
+</list>

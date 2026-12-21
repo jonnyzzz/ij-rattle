@@ -7,6 +7,8 @@ import com.intellij.openapi.util.Computable
 import com.intellij.psi.TokenType
 import com.intellij.lang.ASTNode
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.jonnyzzz.rattle.antt.AnttDeclarations
+import com.jonnyzzz.rattle.antt.AnttElements
 import com.jonnyzzz.rattle.antt.AnttLanguage
 import java.nio.file.Files
 import java.nio.file.Path
@@ -38,6 +40,22 @@ class SourcesParserTest : BasePlatformTestCase() {
         assertEmpty(problems.filterNot { "/tests/errors/" in it!! || ".core.antt: " in it })
     }
 
+    /** The index lists declarations without this parser, and has to find all that this one does. */
+    private fun missed(tree: ASTNode, text: String): String? {
+        val listed = AnttDeclarations.find(text).associateBy { it.offset }
+        val nodes = ArrayDeque<ASTNode>(listOf(tree))
+        while (nodes.isNotEmpty()) {
+            val node = nodes.removeLast()
+            if (node.elementType === AnttElements.DECLARED_NAME) {
+                val found = listed[node.startOffset]
+                val isField = node.treeParent.treeParent.elementType === AnttElements.RECORD
+                if (found == null || found.isField != isField) return "the index has ${found?.isField} for '${node.text}' at ${node.startOffset}, field: $isField"
+            }
+            nodes.addAll(node.getChildren(null))
+        }
+        return null
+    }
+
     private fun error(file: Path): String? {
         val language = if (file.extension == "rt") RattleLanguage else AnttLanguage
         val definition = LanguageParserDefinitions.INSTANCE.forLanguage(language)
@@ -45,6 +63,7 @@ class SourcesParserTest : BasePlatformTestCase() {
         val builder = PsiBuilderFactory.getInstance().createBuilder(definition, definition.createLexer(project), text)
         val tree = definition.createParser(project).parse(definition.fileNodeType, builder)
         if (tree.textLength != text.length) return "The tree has ${tree.textLength} of ${text.length} characters"
+        if (language === AnttLanguage) missed(tree, text)?.let { return it }
         val nodes = ArrayDeque<ASTNode>(listOf(tree))
         while (nodes.isNotEmpty()) {
             val node = nodes.removeLast()

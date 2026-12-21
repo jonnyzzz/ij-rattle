@@ -46,9 +46,13 @@ class EditorTest : BasePlatformTestCase() {
     fun testAnnotator() {
         myFixture.configureByText("a.rt", program)
         val colors = myFixture.doHighlighting().filter { it.forcedTextAttributesKey != null }
-            .map { "${it.text} ${it.forcedTextAttributesKey.externalName}" }
+            .map { "${it.text} ${it.forcedTextAttributesKey.externalName}" }.distinct()
         assertEquals(
-            listOf("#![total] RATTLE_ATTRIBUTE", "#[inline] RATTLE_ATTRIBUTE", "max RATTLE_FUNCTION", "println RATTLE_MACRO", "Vec RATTLE_TYPE"),
+            listOf(
+                "#![total] RATTLE_ATTRIBUTE", "#[inline] RATTLE_ATTRIBUTE", "max RATTLE_FUNCTION", "x RATTLE_PARAMETER",
+                "u8 RATTLE_PRIMITIVE_TYPE", "y RATTLE_PARAMETER", "println RATTLE_MACRO", "MAX RATTLE_CONSTANT",
+                "Vec RATTLE_TYPE", "new RATTLE_FUNCTION_CALL",
+            ),
             colors,
         )
     }

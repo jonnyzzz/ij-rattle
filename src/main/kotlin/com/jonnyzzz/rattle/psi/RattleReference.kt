@@ -1,15 +1,17 @@
 package com.jonnyzzz.rattle.psi
 
+import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementResolveResult
 import com.intellij.psi.PsiPolyVariantReferenceBase
 import com.intellij.psi.ResolveResult
 import com.intellij.psi.impl.source.resolve.ResolveCache
 import com.intellij.psi.search.GlobalSearchScope
+import com.intellij.psi.util.CachedValueProvider
+import com.intellij.psi.util.CachedValuesManager
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.util.elementType
 import com.jonnyzzz.rattle.RattleElements
-import com.jonnyzzz.rattle.RattleFile
 import com.jonnyzzz.rattle.RattleTokens
 
 /**
@@ -33,22 +35,22 @@ object RattleScope {
         val name = element.text.removePrefix("r#")
         val before = PsiTreeUtil.skipWhitespacesAndCommentsBackward(element)
         if (before.elementType === RattleTokens.DOT) {
-            return nearest(element, name) { it.kind == Kind.FIELD || it.kind == Kind.FUNCTION && it.container != null }
+            return nearest(element, name) { it.declaration.run { kind == Kind.FIELD || kind == Kind.FUNCTION && container != null } }
         }
         val qualifier = qualifier(element, before)
         if (qualifier != null) return qualified(element, qualifier, name)
         if (PsiTreeUtil.skipWhitespacesAndCommentsForward(element).elementType === RattleTokens.BANG) {
-            return nearest(element, name) { it.kind == Kind.MACRO }
+            return nearest(element, name) { it.declaration.kind == Kind.MACRO }
         }
 
         variables(element).firstOrNull { it.name == name }?.let { return listOf(it) }
         // `Point { x: 1 }`
         if (PsiTreeUtil.skipWhitespacesAndCommentsForward(element).elementType === RattleTokens.COLON) {
-            return nearest(element, name) { it.kind == Kind.FIELD }
+            return nearest(element, name) { it.declaration.kind == Kind.FIELD }
         }
-        topLevel(element.containingFile).filter { it.name == name }.let { if (it.isNotEmpty()) return it }
+        topLevelNames(element.containingFile)[name]?.let { return it }
         if (PsiTreeUtil.findFirstParent(element) { it.elementType === RattleElements.USE } == null) {
-            val import = imported(element.containingFile).lastOrNull { it.text == name }
+            val import = imported(element.containingFile)[name]
             if (import != null) {
                 resolve(import).let { if (it.isNotEmpty()) return it }
                 // `a::B as C`
@@ -57,7 +59,9 @@ object RattleScope {
                 return emptyList()
             }
         }
-        val found = nearest(element, name) { !it.kind.isMember && (it.kind != Kind.FUNCTION || it.container == null) || it.kind == Kind.VARIANT }
+        val found = nearest(element, name) {
+            it.declaration.run { !kind.isMember && (kind != Kind.FUNCTION || container == null) || kind == Kind.VARIANT }
+        }
         return found.ifEmpty { LibraryIndex.crates(name, element.project).mapNotNull { Crate(it, element.manager).file("src/lib.rt") } }
     }
 
@@ -74,7 +78,7 @@ object RattleScope {
         "crate", "super", "self" -> {
             val crate = Crate.of(element)
             val scope = crate?.scope ?: GlobalSearchScope.fileScope(element.containingFile)
-            DeclarationIndex.find(name, element.project, scope).filter { it.containingFile is RattleFile && !it.kind.isMember && it.container == null }
+            DeclarationIndex.find(name, element.project, scope) { it.isRattle && !it.declaration.kind.isMember && it.declaration.container == null }
         }
         else -> {
             val owner = if (qualifier == "Self") {
@@ -85,33 +89,50 @@ object RattleScope {
             }
             // A crate's own name
             val root = LibraryIndex.crates(qualifier, element.project).mapNotNull { Crate(it, element.manager).file("src/lib.rt") }
-            root.flatMap(::topLevel).filter { it.name == name }.let { if (it.isNotEmpty()) return it }
+            root.flatMap { topLevelNames(it)[name].orEmpty() }.let { if (it.isNotEmpty()) return it }
 
             nearest(element, name) {
-                val container = it.container
+                val container = it.declaration.container
                 // `ghost Rax` in an `impl Model for Reg` says what the variant `Reg::Rax` means
-                it.kind != Kind.GHOST &&
-                                (container == owner || container == null && it.containingFile.originalFile.virtualFile?.nameWithoutExtension == owner)
+                it.declaration.kind != Kind.GHOST && (container == owner || container == null && it.file.nameWithoutExtension == owner)
             }
         }
     }
 
-    /** Those in the same file, or else in the same crate, or else anywhere if they aren't too many to choose from. */
-    private fun nearest(element: PsiElement, name: String, accepts: (NamedElement) -> Boolean): List<NamedElement> {
+    private val Place.isRattle: Boolean get() = declaration.kind != Kind.ANTT_NAME
+
+    /**
+     * Those in the same file, or else in the same crate, or else in the standard library, or else anywhere if they
+     * aren't too many to choose from.
+     */
+    private fun nearest(element: PsiElement, name: String, accepts: (Place) -> Boolean): List<NamedElement> {
         val project = element.project
-        val all = DeclarationIndex.find(name, project, GlobalSearchScope.allScope(project)).filter { it.containingFile is RattleFile && accepts(it) }
-        if (all.size <= 1) return all
-        val file = element.containingFile.originalFile
-        all.filter { it.containingFile == file }.let { if (it.isNotEmpty()) return it }
-        Crate.of(element)?.scope?.let { scope -> all.filter { scope.contains(it.containingFile.virtualFile) } }.orEmpty()
-            .let { if (it.isNotEmpty()) return it }
-        return all.takeIf { it.size <= MAX_CHOICES }.orEmpty()
+        val all = DeclarationIndex.places(name, GlobalSearchScope.allScope(project)) { it.isRattle && accepts(it) }
+        fun choose(): List<Place> {
+            if (all.size <= 1) return all
+            val file = element.containingFile.originalFile.virtualFile
+            all.filter { it.file == file }.let { if (it.isNotEmpty()) return it }
+            Crate.of(element)?.let { crate -> all.filter { VfsUtilCore.isAncestor(crate.folder, it.file, true) } }.orEmpty()
+                .let { if (it.isNotEmpty()) return it }
+            if (all.size <= MAX_CHOICES) return all
+            val library = STANDARD_LIBRARY.flatMap { LibraryIndex.crates(it, project) }
+            return all.filter { place -> library.any { VfsUtilCore.isAncestor(it, place.file, true) } }.takeIf { it.size <= MAX_CHOICES }.orEmpty()
+        }
+        return choose().mapNotNull { it.element(element.manager) }
     }
 
     fun topLevel(file: PsiElement): List<NamedElement> = file.children.filterIsInstance<NamedElement>()
 
-    private fun imported(file: PsiElement): List<PsiElement> =
-        file.children.filter { it.elementType === RattleElements.USE }.flatMap { PsiTreeUtil.findChildrenOfType(it, ReferenceElement::class.java) }
+    private fun topLevelNames(file: PsiElement): Map<String, List<NamedElement>> = CachedValuesManager.getCachedValue(file) {
+        CachedValueProvider.Result.create(topLevel(file).filter { it.name != null }.groupBy { it.name!! }, file)
+    }
+
+    /** The last mention of each name in the file's `use` lines. */
+    private fun imported(file: PsiElement): Map<String, PsiElement> = CachedValuesManager.getCachedValue(file) {
+        val names: Map<String, PsiElement> = file.children.filter { it.elementType === RattleElements.USE }
+            .flatMap { PsiTreeUtil.findChildrenOfType(it, ReferenceElement::class.java) }.associateBy { it.text }
+        CachedValueProvider.Result.create(names, file)
+    }
 
     /** The variables, parameters and nested items that code at [element] can see, the nearest first. */
     fun variables(element: PsiElement): Sequence<NamedElement> = sequence {
@@ -121,8 +142,8 @@ object RattleScope {
             var sibling = parent.prevSibling
             while (sibling != null) {
                 when (sibling.elementType) {
-                    // The `x` of `let x = a` isn't in scope in `a`
-                    RattleElements.PATTERN -> if (owner.elementType !== RattleElements.LET) yieldAll(bindings(sibling))
+                    // The `x` of `let x = |y| a` isn't in scope in `a`, but `y` is
+                    RattleElements.PATTERN -> if (owner.elementType !== RattleElements.LET || !isFirstPattern(sibling)) yieldAll(bindings(sibling))
                     RattleElements.LET -> sibling.children.firstOrNull { it.elementType === RattleElements.PATTERN }?.let { yieldAll(bindings(it)) }
                     RattleElements.BLOCK -> if (owner.elementType === RattleElements.FUNCTION && sibling.firstChild.text == "(") {
                         sibling.children.filter { it.elementType === RattleElements.PATTERN }.forEach { yieldAll(bindings(it)) }
@@ -139,8 +160,11 @@ object RattleScope {
         }
     }
 
+    private fun isFirstPattern(pattern: PsiElement) = pattern.parent.children.first { it.elementType === RattleElements.PATTERN } == pattern
+
     private fun bindings(pattern: PsiElement) = PsiTreeUtil.findChildrenOfType(pattern, NamedElement::class.java)
 
     private val MEMBER_OWNERS = setOf(RattleElements.IMPL, RattleElements.TRAIT, RattleElements.STRUCT, RattleElements.ENUM)
+    private val STANDARD_LIBRARY = listOf("core", "alloc", "std")
     private const val MAX_CHOICES = 8
 }

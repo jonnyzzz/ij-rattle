@@ -58,15 +58,20 @@ class AnttParsing(private val b: PsiBuilder) {
         return b.lookAhead(i) === T.KEYWORD && (textAhead(i) == "from" || textAhead(i) == "use")
     }
 
-    private fun textAhead(count: Int): String {
+    private fun textAhead(count: Int): String = rawAhead(count).let { raw ->
+        if (raw < 0) "" else b.originalText.substring(b.rawTokenTypeStart(raw), b.rawTokenTypeStart(raw + 1))
+    }
+
+    private fun startAhead(count: Int): Int = b.rawTokenTypeStart(rawAhead(count))
+
+    private fun rawAhead(count: Int): Int {
         var raw = 0
         var left = count
         while (true) {
-            val type = b.rawLookup(raw) ?: return ""
-            if (type !== com.intellij.psi.TokenType.WHITE_SPACE && type !in T.COMMENTS && left-- == 0) break
+            val type = b.rawLookup(raw) ?: return -1
+            if (type !== com.intellij.psi.TokenType.WHITE_SPACE && type !in T.COMMENTS && left-- == 0) return raw
             raw++
         }
-        return b.originalText.substring(b.rawTokenTypeStart(raw), b.rawTokenTypeStart(raw + 1))
     }
 
     /** Whether a declaration starts at this token, which has to be the first on its line. */
@@ -79,7 +84,8 @@ class AnttParsing(private val b: PsiBuilder) {
         // `name other {level} :`
         val first = i
         while (atDeclaredName(b.lookAhead(i))) i++
-        if (i == first) return false
+        // A term may end with a line that has a name alone, and the next line starts a declaration of its own
+        if (i == first || b.originalText.substring(b.currentOffset, startAhead(i - 1)).contains('\n')) return false
         if (b.lookAhead(i) === T.LBRACE) {
             var open = 0
             do {
@@ -103,7 +109,7 @@ class AnttParsing(private val b: PsiBuilder) {
             type = KINDS[b.tokenText] ?: E.FIXITY
             b.advanceLexer()
             // `mod _` has no name
-            if (type !== E.FIXITY && atName()) name(E.DECLARED_NAME)
+            if (type !== E.FIXITY && atName()) name(E.DECLARED_NAME) else if (atSign("_")) b.advanceLexer()
         } else {
             while (atDeclaredName(b.tokenType)) name(E.DECLARED_NAME)
         }
@@ -209,11 +215,38 @@ class AnttParsing(private val b: PsiBuilder) {
 
     private fun patternElement() {
         when {
-            b.tokenType in PAIRS -> bracketed { while (!atClose()) patternElement() }
-            at(T.NAME) -> name(E.BINDER)
+            b.tokenType in PAIRS -> bracketed { patternGroup { atClose() } }
+            at(T.NAME) || at(T.TYPE_NAME) -> name(E.BINDER)
             else -> element()
         }
     }
+
+    /** What a bracket or a case holds, such as `suc n`, `(x : A)` or `a, b`. */
+    private fun patternGroup(stops: () -> Boolean) {
+        var isFirst = true
+        while (!atClose() && !stops()) {
+            when {
+                // The type that follows binds nothing
+                atSign(":") -> while (!atClose() && !stops() && b.tokenType !in SEPARATORS) element()
+                // `{A = B}` gives the argument that is named `A`
+                b.lookAhead(1) === T.SIGN && textAhead(1) == "=" -> {
+                    b.advanceLexer()
+                    b.advanceLexer()
+                }
+                // The first of several is a constructor
+                isFirst && (at(T.NAME) || at(T.TYPE_NAME)) && startsArgument(b.lookAhead(1)) && !startsBinders() -> name(E.REFERENCE)
+                else -> {
+                    isFirst = b.tokenType in SEPARATORS
+                    patternElement()
+                    continue
+                }
+            }
+            isFirst = false
+        }
+    }
+
+    private fun startsArgument(type: IElementType?) = type === T.NAME || type === T.TYPE_NAME || type === T.NUMBER || type === T.LPAREN ||
+        type === T.LBRACE || type === T.SIGN && textAhead(1) == "_"
 
     private fun brackets(isBinderList: Boolean) {
         val opener = b.tokenType
@@ -269,7 +302,7 @@ class AnttParsing(private val b: PsiBuilder) {
             }
             val marker = b.mark()
             val pattern = b.mark()
-            while (!atClose() && !atSign("↦")) patternElement()
+            patternGroup { atSign("↦") }
             pattern.done(E.PATTERN)
             while (!atClose() && !atSign("|")) element()
             marker.done(E.CASE)

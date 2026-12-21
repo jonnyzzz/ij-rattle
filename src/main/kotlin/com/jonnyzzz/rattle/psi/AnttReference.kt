@@ -9,6 +9,7 @@ import com.intellij.psi.impl.source.resolve.ResolveCache
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
+import com.intellij.psi.util.PsiModificationTracker
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.util.elementType
 import com.jonnyzzz.rattle.RattleElements
@@ -45,12 +46,14 @@ object AnttScope {
 
         val path = path(element)
         val import = PsiTreeUtil.findFirstParent(element) { it.elementType === AnttElements.IMPORT }
-        if (import != null) {
+        // `use needs {ℓ}` mentions a variable
+        if (import != null && element.parent == import) {
             val isItem = isItem(element)
             val module = if (isItem) importPath(import) + path else path
             // A name in a list may be a path itself, as in `from lib.Data use Nat.ℕ`
             return if (isItem) item(module, element) else moduleFiles(module + name, element)
         }
+        if (path.isEmpty() && isFieldOfLiteral(element)) return fields(element, name)
         return if (path.isEmpty()) unqualified(element, name) else qualified(element, path, name)
     }
 
@@ -67,17 +70,32 @@ object AnttScope {
         return path
     }
 
+    /** The `old` of `record { old = a }`. */
+    private fun isFieldOfLiteral(element: PsiElement): Boolean {
+        if (PsiTreeUtil.skipWhitespacesAndCommentsForward(element)?.text != "=" || element.parent.elementType !== AnttElements.BLOCK) return false
+        return PsiTreeUtil.skipWhitespacesAndCommentsBackward(element.parent)?.text == "record"
+    }
+
     // Names in scope
 
     fun unqualified(element: PsiElement, name: String): List<PsiElement> {
         binder(element) { it.name == name }?.let { return listOf(it) }
-        visible(element).filter { matches(name, it.name) }.ifNotEmpty { return it }
+        scopes(element).flatMap { named(it)[name.trim('◌')].orEmpty() }.distinct().ifNotEmpty { return it }
         imported(element.containingFile, name).ifNotEmpty { return it }
         return if (element.containingFile is RattleFile) codeInClause(element, name) else emptyList()
     }
 
     private inline fun <T> List<T>.ifNotEmpty(use: (List<T>) -> Unit) {
         if (isNotEmpty()) use(this)
+    }
+
+    /** The variable that a name stands for, or that it binds. */
+    fun variable(element: PsiElement): NamedElement? {
+        if (element.elementType === AnttElements.BINDER) return (element as NamedElement).takeIf { !isMention(it) }
+        if (element.prevSibling.elementType === AnttTokens.DOT || element.parent.elementType === AnttElements.IMPORT) return null
+        val name = element.text
+        return binder(element) { it.name == name }
+            ?: if (element.containingFile is RattleFile) codeInClause(element, name).firstOrNull() as? NamedElement else null
     }
 
     /** The nearest variable around [element] that [accepts] takes. */
@@ -123,30 +141,35 @@ object AnttScope {
     }
 
     private fun constructors(element: PsiElement, name: String): List<PsiElement> =
-        (visible(element) + imported(element.containingFile, name)).filter {
+        (scopes(element).flatMap { named(it)[name].orEmpty() } + imported(element.containingFile, name)).filter {
             it is NamedElement && it.name == name && it.declaration.parent.elementType === AnttElements.DATA
         }.distinct()
 
     /** What the file declares in the blocks around [element]. */
-    fun visible(element: PsiElement): List<NamedElement> = buildSet {
-        var parent: PsiElement? = element.parent
-        while (parent != null) {
-            if (parent is SourceFile || parent.elementType in DECLARATIONS) addAll(members(parent, isInside = true))
-            if (parent is SourceFile) break
-            parent = parent.parent
-        }
-    }.toList()
+    fun visible(element: PsiElement): List<NamedElement> = scopes(element).flatMap { members(it) }.distinct()
+
+    private fun scopes(element: PsiElement): List<PsiElement> =
+        generateSequence(element.parent) { if (it is SourceFile) null else it.parent }.filter { it is SourceFile || it.elementType in DECLARATIONS }.toList()
 
     /** What [scope] declares, with the constructors of its types, and what its blocks with no name declare. */
-    private fun members(scope: PsiElement, isInside: Boolean): List<NamedElement> =
-        if (scope !is SourceFile) findMembers(scope, isInside)
-        else CachedValuesManager.getCachedValue(scope) { CachedValueProvider.Result.create(findMembers(scope, true), scope) }
+    private fun members(scope: PsiElement): List<NamedElement> = CachedValuesManager.getCachedValue(scope) {
+        CachedValueProvider.Result.create(findMembers(scope, true), scope.containingFile)
+    }
+
+    /** The members of [scope] by their names, and also by the parts of an operator's name. */
+    private fun named(scope: PsiElement): Map<String, List<NamedElement>> = CachedValuesManager.getCachedValue(scope) {
+        val names = members(scope).flatMap { member -> parts(member.name.orEmpty()).map { it to member } }.groupBy({ it.first }, { it.second })
+        CachedValueProvider.Result.create(names, scope.containingFile)
+    }
+
+    /** All that [matches] takes for the name. */
+    private fun parts(name: String): Set<String> = name.split('◌').filterTo(mutableSetOf(name, name.trim('◌'))) { it.isNotEmpty() }
 
     private fun findMembers(scope: PsiElement, isInside: Boolean): List<NamedElement> = scope.children.flatMap { child ->
         val names = if (child.elementType in DECLARATIONS) declaredNames(child) else return@flatMap emptyList()
         when (child.elementType) {
             AnttElements.DATA -> names + child.children.flatMap(::declaredNames)
-            AnttElements.MODULE -> if (names.isEmpty()) members(child, false) else if (isInside) names else emptyList()
+            AnttElements.MODULE -> if (names.isEmpty()) findMembers(child, false) else if (isInside) names else emptyList()
             else -> names
         }
     }
@@ -180,6 +203,15 @@ object AnttScope {
         CachedValueProvider.Result.create(findImportedNames(file), file)
     }
 
+    private fun itemsByName(file: PsiElement): Map<String, List<PsiElement>> = CachedValuesManager.getCachedValue(file) {
+        val items = importedNames(file).flatMap { (name, item) -> parts(name).map { it to item } }.groupBy({ it.first }, { it.second })
+        CachedValueProvider.Result.create(items, file)
+    }
+
+    /** By way of the IDE's cache, since each use of a name asks for what its import means. */
+    private fun targets(item: PsiElement): List<PsiElement> =
+        (item.reference as? AnttReference)?.multiResolve(false).orEmpty().mapNotNull { it.element }
+
     private fun findImportedNames(file: PsiElement): List<Pair<String, PsiElement>> = imports(file).filter(::isFrom).flatMap { import ->
         import.children.filter { it.elementType === AnttElements.REFERENCE && isItem(it) && PsiTreeUtil.skipWhitespacesForward(it).elementType !== AnttTokens.DOT }
             .map { (alias(it)?.name ?: it.text) to it }
@@ -192,15 +224,19 @@ object AnttScope {
     }
 
     private fun imported(file: PsiElement, name: String): List<PsiElement> {
-        val items = importedNames(file).filter { matches(name, it.first) }.map { it.second }
-        if (items.isNotEmpty()) return items.flatMap { item -> resolve(item).ifEmpty { listOf(item) } }
+        val items = itemsByName(file)[name.trim('◌')].orEmpty()
+        if (items.isNotEmpty()) return items.flatMap { item -> targets(item).ifEmpty { listOf(item) } }
 
         modules(file).firstOrNull { it.first == name }?.let { (_, path, place) -> return moduleFiles(path, place).ifEmpty { listOf(place) } }
         return imports(file).filter { isFrom(it) && isGlob(it) }.flatMap { item(importPath(it), it, name) }
     }
 
     /** The modules that `use` lines bring, by the names that they get here. */
-    private fun modules(file: PsiElement): List<Triple<String, List<String>, PsiElement>> = imports(file).filter { !isFrom(it) }.mapNotNull { import ->
+    private fun modules(file: PsiElement): List<Triple<String, List<String>, PsiElement>> = CachedValuesManager.getCachedValue(file) {
+        CachedValueProvider.Result.create(findModules(file), file)
+    }
+
+    private fun findModules(file: PsiElement): List<Triple<String, List<String>, PsiElement>> = imports(file).filter { !isFrom(it) }.mapNotNull { import ->
         val path = importPath(import)
         val last = import.children.lastOrNull { it.elementType === AnttElements.REFERENCE } ?: return@mapNotNull null
         Triple(alias(last)?.name ?: path.last(), path, last)
@@ -216,7 +252,7 @@ object AnttScope {
 
     /** What a module declares or passes on as [name]. */
     fun exported(file: PsiElement, name: String, depth: Int = 0): List<PsiElement> {
-        members(file, isInside = true).filter { it.name == name }.ifNotEmpty { return it }
+        named(file)[name].orEmpty().filter { it.name == name }.ifNotEmpty { return it }
         if (depth > MAX_IMPORTS) return emptyList()
         for (import in imports(file)) {
             if (import.node.firstChildNode.text != "pub") continue
@@ -232,7 +268,7 @@ object AnttScope {
         return emptyList()
     }
 
-    fun exportedNames(file: PsiElement): List<NamedElement> = members(file, isInside = true)
+    fun exportedNames(file: PsiElement): List<NamedElement> = members(file)
 
     /** The files of a module. There are several if several libraries have its name. */
     fun moduleFiles(path: List<String>, from: PsiElement): List<SourceFile> {
@@ -274,8 +310,9 @@ object AnttScope {
     }
 
     private fun codeFor(crate: Crate, name: String): PsiElement? = crate.codeFor(name)
-        ?: DeclarationIndex.find(name.substringAfterLast('-'), crate.project, crate.scope)
-            .singleOrNull { it.containingFile is RattleFile && it.kind != Kind.FUNCTION && it.kind != Kind.FIELD }
+        ?: DeclarationIndex.places(name.substringAfterLast('-'), crate.scope) {
+            it.declaration.kind != Kind.ANTT_NAME && it.declaration.kind != Kind.FUNCTION && it.declaration.kind != Kind.FIELD
+        }.singleOrNull()?.element(crate.manager)
 
     private fun qualified(element: PsiElement, path: List<String>, name: String): List<PsiElement> {
         val file = element.containingFile
@@ -299,9 +336,48 @@ object AnttScope {
                 .flatMap { owner -> PsiTreeUtil.findChildrenOfType(owner.declaration, NamedElement::class.java) }
                 .filter { !it.kind.isLocal && it.name == name }.ifNotEmpty { return it }
         }
-        fun List<NamedElement>.fields() = filter { it.declaration.parent.elementType === AnttElements.RECORD }
-        PsiTreeUtil.findChildrenOfType(file, NamedElement::class.java).filter { it.name == name }.fields().ifNotEmpty { return it }
-        return DeclarationIndex.find(name, element.project, GlobalSearchScope.allScope(element.project)).fields().takeIf { it.size == 1 }.orEmpty()
+        goal(element, path, name)?.let { return listOf(it) }
+        return fields(element, name)
+    }
+
+    /** The fields of that name, of the file's own records, or else of those that it imports, or else of the only one that has it. */
+    private fun fields(element: PsiElement, name: String): List<PsiElement> {
+        val file = element.containingFile
+        ownFields(file)[name]?.let { return it }
+        importedFields(file)[name]?.let { return it }
+        return DeclarationIndex.places(name, GlobalSearchScope.allScope(element.project)) { it.declaration.kind == Kind.ANTT_NAME && it.declaration.isField }
+            .singleOrNull()?.element(element.manager).let(::listOfNotNull)
+    }
+
+    private fun ownFields(file: PsiElement): Map<String, List<NamedElement>> = CachedValuesManager.getCachedValue(file) {
+        val records = PsiTreeUtil.findChildrenOfType(file, SourceElement::class.java).filter { it.elementType === AnttElements.RECORD }
+        CachedValueProvider.Result.create(records.flatMap(::fieldsOf).groupBy { it.name.orEmpty() }, file)
+    }
+
+    private fun importedFields(file: PsiElement): Map<String, List<NamedElement>> = CachedValuesManager.getCachedValue(file) {
+        val records = importedNames(file).flatMap { targets(it.second) }.filterIsInstance<NamedElement>().map { it.declaration }
+            .filter { it.elementType === AnttElements.RECORD }.distinct()
+        CachedValueProvider.Result.create(records.flatMap(::fieldsOf).groupBy { it.name.orEmpty() }, PsiModificationTracker.MODIFICATION_COUNT)
+    }
+
+    private fun fieldsOf(record: PsiElement) = record.children.flatMap(::declaredNames)
+
+    /**
+     * What a goal's argument has, in the code that the goal is about: `it.args.size` is the function's parameter, and
+     * `it.half` and `it.if-half-eq0` are about its variable `half`.
+     */
+    private fun goal(element: PsiElement, path: List<String>, name: String): PsiElement? {
+        if (path[0].isEmpty() || path.size > 2 || path.size == 2 && path[1] != "args") return null
+        val clause = PsiTreeUtil.findFirstParent(element) { it.elementType === AnttElements.CLAUSE && it.parent.elementType === AnttElements.SIGNATURE } ?: return null
+        val goal = declaredNames(clause.parent).firstOrNull()?.name?.takeIf { '-' in it } ?: return null
+        val function = Crate.of(element)?.codeFor(goal)?.takeIf { it.kind == Kind.FUNCTION } ?: return null
+        if (path.size == 2) return clauseNames(function).firstOrNull { it.name == name }
+        if (name == "args") return function
+
+        val variables = PsiTreeUtil.findChildrenOfType(function, NamedElement::class.java)
+        val words = listOf(name) + name.split('-')
+        return words.firstNotNullOfOrNull { word -> variables.firstOrNull { it.name == word } }
+            ?: words.firstNotNullOfOrNull { word -> PsiTreeUtil.findChildrenOfType(function, ReferenceElement::class.java).firstOrNull { it.elementType === RattleElements.REFERENCE && it.text == word } }
     }
 
     private fun childModules(file: SourceFile, name: String): List<PsiElement> {
@@ -315,6 +391,9 @@ object AnttScope {
     /** What a clause sees of the code around it. */
     private fun codeInClause(element: PsiElement, name: String): List<PsiElement> {
         if (name == "specs") return listOfNotNull(Crate.of(element)?.file("specs/Lib.antt"))
+        // `F-Fn` is what the bound `F: Fn()` gives
+        val names = setOf(name, name.substringBefore('-'))
+        RattleScope.variables(element).firstOrNull { it.name in names }?.let { return listOf(it) }
         var parent = element.parent
         while (parent != null && parent !is SourceFile) {
             clauseNames(parent).firstOrNull { it.name == name }?.let { return listOf(it) }

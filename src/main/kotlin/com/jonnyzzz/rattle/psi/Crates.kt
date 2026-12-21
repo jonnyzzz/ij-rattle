@@ -3,37 +3,43 @@ package com.jonnyzzz.rattle.psi
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.openapi.vfs.VirtualFileManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiManager
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.GlobalSearchScopes
 import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
-import com.intellij.psi.util.PsiModificationTracker
-import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.util.elementType
 import com.jonnyzzz.rattle.RattleElements
 
 /** A crate's folder, which holds its code in `src`, and AnTT in `specs`, `proofs` and `lemmas`. */
-class Crate(val folder: VirtualFile, private val manager: PsiManager) {
+class Crate(val folder: VirtualFile, val manager: PsiManager) {
 
     val project: Project get() = manager.project
     val scope: GlobalSearchScope get() = GlobalSearchScopes.directoryScope(project, folder, true)
 
-    private class Names(val code: Map<String, NamedElement>, val proofs: List<NamedElement>)
+    private class Names(val code: Map<String, Place>, val proofs: List<Pair<String, Place>>)
 
     private val names: Names
         get() = CachedValuesManager.getCachedValue(manager.findDirectory(folder)!!) {
+            val project = manager.project
             val crate = Crate(folder, manager)
             val code = buildMap {
-                for (file in crate.sources("src", "rt")) for (it in crate.declarations(file)) put(generatedName(it) ?: continue, it)
+                for (file in crate.files("src", "rt")) {
+                    val prefix = filePrefix(file) ?: continue
+                    for (declaration in DeclarationIndex.declarations(file, project).values.flatten()) {
+                        if (declaration.path.isNotEmpty()) put(prefix + declaration.path, Place(file, declaration))
+                    }
+                }
             }
-            val proofs = crate.sources("proofs", "antt").flatMap(crate::declarations)
-            CachedValueProvider.Result.create(Names(code, proofs), PsiModificationTracker.MODIFICATION_COUNT)
+            val proofs = crate.files("proofs", "antt").flatMap { file ->
+                DeclarationIndex.declarations(file, project).flatMap { (name, found) -> found.map { name to Place(file, it) } }
+            }
+            CachedValueProvider.Result.create(Names(code, proofs), DeclarationIndex.tracker(project), VirtualFileManager.VFS_STRUCTURE_MODIFICATIONS)
         }
 
-    /** The code that a name such as `expr-impl-UnOp-eval-returns` is about. */
-    fun codeFor(name: String): NamedElement? {
+    private fun placeFor(name: String): Place? {
         val names = names.code
         var prefix = name
         while (true) {
@@ -44,25 +50,26 @@ class Crate(val folder: VirtualFile, private val manager: PsiManager) {
         }
     }
 
+    /** The code that a name such as `expr-impl-UnOp-eval-returns` is about. */
+    fun codeFor(name: String): NamedElement? = placeFor(name)?.element(manager)
+
     fun proofsOf(code: NamedElement): List<NamedElement> {
         val name = generatedName(code) ?: return emptyList()
-        return names.proofs.filter { it.name!!.startsWith(name) && codeFor(it.name!!) == code }
+        val place = names.code[name] ?: return emptyList()
+        return names.proofs.filter { (proof, _) -> proof.startsWith(name) && placeFor(proof) === place }.mapNotNull { it.second.element(manager) }
     }
 
     fun file(path: String): SourceFile? = folder.findFileByRelativePath(path)?.let { manager.findFile(it) as? SourceFile }
 
-    private fun sources(root: String, extension: String): List<SourceFile> {
+    private fun files(root: String, extension: String): List<VirtualFile> {
         val folder = folder.findChild(root) ?: return emptyList()
         val files = mutableListOf<VirtualFile>()
         VfsUtilCore.iterateChildrenRecursively(folder, null) { file ->
             if (!file.isDirectory && file.extension == extension) files.add(file)
             true
         }
-        return files.mapNotNull { manager.findFile(it) as? SourceFile }
+        return files
     }
-
-    private fun declarations(file: SourceFile) =
-        PsiTreeUtil.findChildrenOfType(file, NamedElement::class.java).filter { !it.kind.isLocal && it.name != null }
 
     companion object {
         fun of(element: PsiElement): Crate? {
@@ -78,8 +85,12 @@ class Crate(val folder: VirtualFile, private val manager: PsiManager) {
 
         /** `expr-impl-UnOp-eval` for the `eval` of `impl UnOp` in `src/expr.rt`. */
         fun generatedName(code: NamedElement): String? {
-            val name = code.name ?: return null
-            val parts = mutableListOf(name)
+            val file = code.containingFile?.originalFile?.virtualFile ?: return null
+            return (filePrefix(file) ?: return null) + (pathInFile(code) ?: return null)
+        }
+
+        fun pathInFile(code: NamedElement): String? {
+            val parts = mutableListOf(code.name ?: return null)
             var parent = code.parent
             while (parent != null && parent !is SourceFile) {
                 if (parent.elementType === RattleElements.IMPL) {
@@ -91,14 +102,20 @@ class Crate(val folder: VirtualFile, private val manager: PsiManager) {
                 }
                 parent = parent.parent
             }
-            var file = code.containingFile?.originalFile?.virtualFile ?: return null
-            if (file.nameWithoutExtension != "lib" && file.nameWithoutExtension != "main") parts.add(0, file.nameWithoutExtension)
+            return parts.joinToString("-")
+        }
+
+        /** `a-b-` for `src/a/b.rt`. */
+        private fun filePrefix(source: VirtualFile): String? {
+            val parts = mutableListOf<String>()
+            var file = source
+            if (file.nameWithoutExtension != "lib" && file.nameWithoutExtension != "main") parts.add(file.nameWithoutExtension)
             while (true) {
                 file = file.parent ?: return null
                 if (file.name == "src") break
                 parts.add(0, file.name)
             }
-            return parts.joinToString("-")
+            return parts.joinToString("") { "$it-" }
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.jonnyzzz.rattle
 
 import com.intellij.ide.util.gotoByName.GotoSymbolModel2
+import com.intellij.psi.impl.PsiManagerEx
 import com.intellij.psi.search.searches.ReferencesSearch
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.jonnyzzz.rattle.psi.NamedElement
@@ -36,6 +37,37 @@ class FeaturesTest : BasePlatformTestCase() {
         assertEquals(0, target("a.antt", "f : N → N\nf x = <caret>f x"))
         assertEquals(0, target("a.antt", "f : N → N\n<caret>f x = x"))
         assertEquals(0, target("a.antt", "◌+◌ : N\nf : N\nf = a <caret>+ b"))
+    }
+
+    /** A name such as `new` is in hundreds of files, and parsing them for each use of it takes minutes. */
+    fun testOnlyTheTargetIsParsed() {
+        for (i in 1..20) {
+            myFixture.addFileToProject("c$i/BUILD.bazel", "rattle_library(name = \"c$i\")")
+            myFixture.addFileToProject("c$i/src/lib.rt", "pub struct S$i {}\nimpl S$i { pub fn new() -> S$i { S$i {} } }")
+            myFixture.addFileToProject("c$i/src/use.rt", "fn f() { S$i::new(); a.new() }")
+        }
+        val file = myFixture.findFileInTempDir("c7/src/use.rt")
+        PsiManagerEx.getInstanceEx(project).setAssertOnFileLoadingFilter({ it.name.endsWith(".rt") && it.parent.parent.name != "c7" }, testRootDisposable)
+        myFixture.openFileInEditor(file)
+        for (use in listOf("::new", ".new")) {
+            val target = myFixture.file.findReferenceAt(myFixture.file.text.indexOf(use) + use.length - 1)!!.resolve()!!
+            assertEquals("/src/c7/src/lib.rt", target.containingFile.virtualFile.path)
+        }
+    }
+
+    fun testRecordFields() {
+        myFixture.addFileToProject("lib/antt-project.json", """{"name": "lib"}""")
+        myFixture.addFileToProject("lib/src/A.antt", "pub record Pair : Type 0 where\n  pub old : N\n  pub new : N\n")
+        myFixture.addFileToProject("lib/src/B.antt", "pub record Other : Type 0 where\n  pub old : N\n")
+        for (text in listOf("f p = p.<caret>old", "f p = record { <caret>old = a; new = b }")) {
+            myFixture.configureByText("a.antt", "from lib.A use Pair\nf : Pair → N\n$text\n")
+            assertEquals("A.antt", myFixture.file.findReferenceAt(myFixture.caretOffset)!!.resolve()!!.containingFile.name)
+        }
+    }
+
+    fun testDeclarationBehindALineWithOneName() {
+        myFixture.configureByText("a.antt", "record R : Type 0 where\n  one :\n      f\n        after\n  two : A\n\ng : R → A\ng r = r.<caret>two\n")
+        assertEquals("R", (myFixture.file.findReferenceAt(myFixture.caretOffset)!!.resolve() as NamedElement).container)
     }
 
     fun testOperatorUsages() {

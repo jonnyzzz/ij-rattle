@@ -10,6 +10,7 @@ It is an unofficial community plugin.
 ## Features
 
 - Syntax highlighting for `.rt` and `.antt` files, with color settings for each
+- Colors for variables, mutable variables, parameters, fields, calls and type parameters, and for tactics in AnTT
 - AnTT inside Rattle: the braces of `requires`, `ensures`, `ghost`, `prove!` and the other clauses are read as AnTT
 - Go to Declaration, Find Usages and Rename, also from a contract to the definitions in `specs/`
 - Gutter icons that lead from a function to its proofs in `proofs/`, and back
