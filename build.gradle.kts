@@ -8,7 +8,7 @@ plugins {
 
 group = "com.jonnyzzz.rattle"
 // The release workflow sets it: ./gradlew buildPlugin -PpluginVersion=1.141
-version = providers.gradleProperty("pluginVersion").getOrElse("1.0-SNAPSHOT")
+version = providers.gradleProperty("pluginVersion").getOrElse("1.0-dev")
 
 dependencies {
     intellijPlatform {

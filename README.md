@@ -2,10 +2,13 @@
 
 [![Build](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml/badge.svg)](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml)
 
-`rattle-intellij` is a plugin for IntelliJ-based IDEs that supports [Rattle](https://github.com/anthropics/rattle), a
-Rust-like, dependently-typed language, and AnTT, the language of its contracts and proofs.
+`rattle-intellij` is a plugin for **IntelliJ IDEA**, **Android Studio** and other IntelliJ-based IDEs. It supports
+[Rattle](https://github.com/anthropics/rattle), a Rust-like, dependently-typed language, and AnTT, the language of its
+contracts and proofs.
 
-It is an unofficial community plugin.
+It is an unofficial community plugin by [Eugene Petrenko](https://jonnyzzz.com).
+[Sponsor it on GitHub](https://github.com/sponsors/jonnyzzz), see [other ways to support it](https://jonnyzzz.com/support),
+or [work with me](https://jonnyzzz.com/services).
 
 ## Features
 
@@ -62,8 +65,18 @@ The build uses JDK 21, which Gradle downloads if it finds none, but Gradle needs
 
 To install the ZIP, use **Settings | Plugins | ⚙ | Install Plugin from Disk...**.
 
-The build uses a [snapshot](https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html#using-snapshot-release)
-of the IntelliJ Platform Gradle Plugin. Run Gradle with `--refresh-dependencies` to update it.
+All that the build downloads has a fixed version and a checksum: the dependencies and the IDEs in
+[verification-metadata.xml](gradle/verification-metadata.xml), Gradle in
+[gradle-wrapper.properties](gradle/wrapper/gradle-wrapper.properties), and the actions in the workflows by their commits.
+After changing a version, add the new checksums, and review what changed:
+
+```shell
+./gradlew --write-verification-metadata sha256 check buildPlugin verifyPlugin
+```
+
+This adds the JetBrains Runtime and Android Studio only for the current operating system. Take those for others from the
+`.checksum` file next to the runtime's download, and from the
+[list of Android Studio releases](https://jb.gg/android-studio-releases-list.json).
 
 ## Releasing
 
@@ -78,6 +91,13 @@ GitHub Actions has three workflows:
 Publishing needs a permanent token from [My Tokens](https://plugins.jetbrains.com/author/me/tokens) in the repository
 secret `JETBRAINS_MARKETPLACE_TOKEN`. JetBrains Marketplace takes a plugin's first version only by hand, at
 [Upload plugin](https://plugins.jetbrains.com/plugin/add).
+
+## Support and services
+
+- **Support the plugin:** sponsor my open-source work on [GitHub Sponsors](https://github.com/sponsors/jonnyzzz), or see
+  [jonnyzzz.com/support](https://jonnyzzz.com/support) for other ways to help.
+- **Work with me:** I help companies with AI agents, developer tools, and JetBrains IDE plugins and integrations, by
+  subscription, as a consultant, or on a project. See [jonnyzzz.com/services](https://jonnyzzz.com/services).
 
 ## License
 
