@@ -169,6 +169,8 @@ class RattleParser : PsiParser {
                 if (atKeyword("pub")) {
                     advance()
                     if (at(T.LPAREN)) brackets(Inside.ATTRIBUTE)
+                    // An `impl` behind it is an item, not a type such as that of `-> impl A`
+                    previous = null
                 } else if (atKeyword("unsafe") && b.lookAhead(1) !== T.LBRACE || atKeyword("final")
                     || atKeyword("async") && b.lookAhead(1) === T.KEYWORD
                     || atKeyword("const") && b.lookAhead(1) === T.KEYWORD && !nextIs("_") && !nextIs("mut")
@@ -397,6 +399,11 @@ class RattleParser : PsiParser {
                 }
                 "for" -> if (nextIs("<")) advance() else control(true)
                 "if", "while" -> control(false)
+                // Its block isn't the body of what stands around it, as in `if let Some(a) = if b { c } else { d } { a }`
+                "else", "unsafe", "loop", "const", "async", "move" -> {
+                    advance()
+                    if (at(T.LBRACE)) brackets(Inside.CODE)
+                }
                 else -> advance()
             }
         }

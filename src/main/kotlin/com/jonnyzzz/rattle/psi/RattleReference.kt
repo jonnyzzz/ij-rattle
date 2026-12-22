@@ -138,9 +138,13 @@ object RattleScope {
     /** The variables, parameters and nested items that code at [element] can see, the nearest first. */
     fun variables(element: PsiElement): Sequence<NamedElement> = sequence {
         var parent: PsiElement = element
+        // A function in another sees the items around it, but not the variables
+        var isInFunction = false
         while (parent !is SourceFile) {
             val owner = parent.parent ?: return@sequence
+            if (parent.elementType === RattleElements.FUNCTION) isInFunction = true
             for (sibling in scopesBefore(parent)) {
+                if (isInFunction && sibling.elementType !== RattleElements.TYPE_PARAMETER) continue
                 when (sibling.elementType) {
                     // The `x` of `let x = |y| a` isn't in scope in `a`, but `y` is
                     RattleElements.PATTERN -> if (owner.elementType !== RattleElements.LET || !isFirstPattern(sibling)) yieldAll(bindings(sibling))
