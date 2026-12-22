@@ -107,7 +107,11 @@ th, td { border: 1px solid var(--line); padding: .5rem .8rem; text-align: left; 
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
-#cancel { margin-top: 2.5rem; }
-#cancel li, #cancel p { max-width: 46rem; margin-bottom: .4rem; }
-#cancel .button { display: inline-block; margin: .8rem 0; }
-#withdraw { margin-top: 1.8rem; }
+/* Details that open on a click */
+.folded { margin-top: 2.5rem; border-bottom: 1px solid #8895a166; }
+.folded details { border-top: 1px solid #8895a166; }
+.folded summary { padding: 1rem 0; font-size: 1.15rem; font-weight: 600; cursor: pointer; }
+.folded summary:hover { text-decoration: underline; }
+.folded details > div { padding-bottom: 1.2rem; }
+.folded li, .folded p { max-width: 46rem; margin-bottom: .4rem; }
+.folded .button { display: inline-block; margin: .8rem 0; }
