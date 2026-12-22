@@ -6,7 +6,12 @@
     <description><![CDATA[
     <p>Support for <a href="https://github.com/anthropics/rattle">Rattle</a>, a Rust-like, dependently-typed
     language, and for AnTT, the language of its contracts and proofs.</p>
-    <p>This is an unofficial community plugin.</p>
+    <p>RattleJ highlights code, finds declarations, usages and proofs, renames, completes names and symbols, and shows
+    documentation with contracts.</p>
+    <p>The source code is <a href="https://github.com/jonnyzzz/ij-rattle">on GitHub</a>, where you can also
+    <a href="https://github.com/jonnyzzz/ij-rattle/issues">report a problem</a>.</p>
+    <p>This is an unofficial community plugin by Eugene Petrenko, <a href="https://jonnyzzz.com">jonnyzzz.com</a>. It isn't
+    affiliated with or endorsed by Anthropic.</p>
     ]]></description>
 
     <!-- Only the platform, so that the plugin loads in every IntelliJ-based IDE -->

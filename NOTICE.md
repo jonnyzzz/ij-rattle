@@ -1,5 +1,8 @@
 # RattleJ
 
+Copyright 2026 Eugene Petrenko, https://jonnyzzz.com  
+Licensed under the Apache License, Version 2.0
+
 https://github.com/jonnyzzz/ij-rattle
 
 This is an unofficial plugin for Rattle, https://github.com/anthropics/rattle, and isn't affiliated with or

@@ -11,6 +11,7 @@ class PluginNameTest : BasePlatformTestCase() {
         assertEquals("RattleJ", plugin.name)
         assertEquals("jonnyzzz.com", plugin.vendor)
         assertTrue(plugin.name.length <= 30)
+        assertTrue(plugin.description!!.contains("https://github.com/jonnyzzz/ij-rattle"))
         for (word in listOf("IntelliJ", "IDEA", "JetBrains", "Plugin")) {
             assertFalse(word, plugin.name.contains(word, ignoreCase = true) || plugin.pluginId.idString.contains(word, ignoreCase = true))
         }
