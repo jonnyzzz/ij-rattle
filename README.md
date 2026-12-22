@@ -6,11 +6,19 @@
 [Rattle](https://github.com/anthropics/rattle), a Rust-like, dependently-typed language, and AnTT, the language of its
 contracts and proofs.
 
-It is an unofficial community plugin by Eugene Petrenko, [jonnyzzz.com](https://jonnyzzz.com).
+It is an unofficial community plugin by Eugene Petrenko, [jonnyzzz.com](https://jonnyzzz.com), and isn't affiliated with
+or endorsed by Anthropic or JetBrains.
 [Sponsor it on GitHub](https://github.com/sponsors/jonnyzzz), see [other ways to support it](https://jonnyzzz.com/support),
 or [work with me](https://jonnyzzz.com/services).
 
-![A Rattle function with its contract, next to the project and the structure view](docs/screenshots/overview.png)
+**Watch the plugin in 55 seconds:**
+
+[![Watch the video on YouTube: Rattle and AnTT plugin for IntelliJ IDEA and Android Studio](docs/screenshots/video.png)](https://youtu.be/Q4tq-J0325A)
+
+## Install
+
+Download `ij-rattle-<version>.zip` from the [latest release](https://github.com/jonnyzzz/ij-rattle/releases), and choose it
+in **Settings | Plugins | ⚙ | Install Plugin from Disk...**. The plugin needs an IDE of version 2026.2 or later.
 
 ## Features
 
@@ -41,6 +49,10 @@ for `*.antt` files. It adds what needs the real checker: errors, goals, types an
 ## Screenshots
 
 The code is from [Rattle's `exprc` example](https://github.com/anthropics/rattle/tree/main/rattle/examples/exprc).
+
+**Code, project and structure:**
+
+![A Rattle function with its contract, next to the project and the structure view](docs/screenshots/overview.png)
 
 **A function and its proof.** The gutter icons lead from one to the other:
 
@@ -85,7 +97,7 @@ The lexers, the parsers and the index can be tested on all of Rattle's own sourc
 
 The build uses JDK 21, which Gradle downloads if it finds none, but Gradle needs Java 17 or later to start.
 
-To install the ZIP, use **Settings | Plugins | ⚙ | Install Plugin from Disk...**.
+The ZIP can be [installed](#install) like a downloaded one.
 
 All that the build downloads has a fixed version and a checksum: the dependencies and the IDEs in
 [verification-metadata.xml](gradle/verification-metadata.xml), Gradle in
