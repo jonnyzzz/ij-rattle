@@ -78,6 +78,9 @@ footer { border-top: 1px solid var(--line); padding-block: 1.6rem 2.5rem; color:
 .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-block: 2.4rem 3rem; }
 .plan { display: flex; flex-direction: column; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 1.5rem; }
 .plan .button { margin-top: auto; }
+.wide { grid-column: 1 / -1; flex-flow: row wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; }
+.wide p:not(.price) { margin-bottom: 0; }
+.wide .button { margin-top: 0; }
 .plan p:not(.price) { margin-bottom: 1.4rem; }
 .price { font-size: 2rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
 .price span { color: var(--quiet); font-size: 1rem; font-weight: 400; letter-spacing: 0; }

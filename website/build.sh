@@ -15,7 +15,7 @@ for page in "$out"/*.html; do
   if grep -n '@[A-Z]*@' "$page"; then echo "Not filled in: $page" >&2; exit 1; fi
   for link in $(grep -oE '(href|src)="[^"]+"' "$page" | cut -d'"' -f2 | sort -u); do
     case "$link" in
-      https:*) ;;
+      https:*|mailto:*) ;;
       '#'*) grep -q "id=\"${link#?}\"" "$page" || { echo "No such place: $link" >&2; exit 1; } ;;
       *) test -f "$out/$link" || { echo "No such file: $link" >&2; exit 1; } ;;
     esac
