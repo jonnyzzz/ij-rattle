@@ -62,14 +62,23 @@ jobs:
           unzip -p "plugin/ij-rattle/lib/ij-rattle-$VERSION.jar" META-INF/plugin.xml | grep -F "<version>$VERSION</version>"
           for file in EULA.md LICENSE.md NOTICE.md; do test -s "plugin/ij-rattle/$file"; done
       - name: Create the release
+        id: create
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           gh release create "v$VERSION" "dist/ij-rattle-$VERSION.zip" plugin/ij-rattle/{EULA,LICENSE,NOTICE}.md \
-            --target "$GITHUB_SHA" --title "$VERSION" --generate-notes "$KIND"
+            --target "$GITHUB_SHA" --title "$VERSION" --generate-notes "$KIND" && exit
+          # GitHub refuses a release of a commit whose workflows aren't those of the default branch
+          workflows() { gh api "repos/$GITHUB_REPOSITORY/contents/.github?ref=$1" --jq '.[] | select(.name == "workflows").sha'; }
+          if [ "$(workflows "$GITHUB_SHA")" != "$(workflows "$DEFAULT_BRANCH")" ]; then
+            echo "::error::The workflows on $DEFAULT_BRANCH have changed since this run started, so GitHub refused the release. Start a new run: it will use version $VERSION too."
+          fi
+          exit 1
       - name: Check that the release has all files
         run: |
           gh release download "v$VERSION" --dir released
           cmp "dist/ij-rattle-$VERSION.zip" "released/ij-rattle-$VERSION.zip"
           for file in EULA.md LICENSE.md NOTICE.md; do cmp "plugin/ij-rattle/$file" "released/$file"; done
       - name: Delete the draft of a rehearsal
-        if: always() && github.event_name == 'push'
+        if: always() && github.event_name == 'push' && steps.create.outcome == 'success'
         run: gh release delete "v$VERSION" --yes
