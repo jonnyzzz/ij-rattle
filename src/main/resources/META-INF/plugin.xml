@@ -37,6 +37,8 @@
         <lang.foldingBuilder language="AnTT" implementationClass="com.jonnyzzz.rattle.BracketFoldingBuilder"/>
 
         <annotator language="AnTT" implementationClass="com.jonnyzzz.rattle.antt.AnttAnnotator"/>
+        <lang.inspectionSuppressor language="AnTT"
+                                   implementationClass="com.jonnyzzz.rattle.antt.AnttInspectionSuppressor"/>
         <lang.psiStructureViewFactory language="Rattle" implementationClass="com.jonnyzzz.rattle.features.StructureViewFactory"/>
         <lang.psiStructureViewFactory language="AnTT" implementationClass="com.jonnyzzz.rattle.features.StructureViewFactory"/>
         <lang.findUsagesProvider language="Rattle" implementationClass="com.jonnyzzz.rattle.features.SourceUsagesProvider"/>
