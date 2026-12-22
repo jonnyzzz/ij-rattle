@@ -16,7 +16,7 @@ plan and the end, and no name or email address.
 ## Test
 
 ```shell
-node --test service/      # the service, with a stand-in for Stripe
+node --test service/worker.test.mjs   # the service, with a stand-in for Stripe
 ide/test/test.sh          # the IDE reads the keys of the service. Needs the IDE's sources
 ```
 

@@ -1,4 +1,4 @@
-// node --test service/
+// node --test service/worker.test.mjs
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
