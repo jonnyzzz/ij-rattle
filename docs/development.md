@@ -1,0 +1,108 @@
+# Developing the plugin
+
+What the code and the [README](../README.md) don't say by themselves, for whoever changes the plugin next, people and
+coding agents alike. The README has the features, the build commands and the release workflows. Correct this file in the
+same commit as what it describes.
+
+## How it works
+
+Rattle (`.rt`) and AnTT (`.antt`) are two languages with one set of PSI classes, in `src/main/kotlin/com/jonnyzzz/rattle`:
+
+| Where | What |
+|---|---|
+| `RattleLexer`, `RattleParser` | Rattle. The braces of a clause, such as `ensures { .. }`, hold tokens of `AnttTokens`, and `AnttParsing` parses them. |
+| `antt/AnttLexer`, `antt/AnttParser` | AnTT, whose declarations follow from the layout of lines |
+| `antt/AnttDeclarations` | Lists a file's AnTT declarations from its text alone, for the index |
+| `psi/Psi.kt` | `NamedElement` for all that has a name, `Kind` for what it is, `ReferenceElement` for each mention |
+| `psi/Index.kt` | `DeclarationIndex`: where each name is declared. `LibraryIndex`: crates from `BUILD.bazel`, AnTT libraries from `antt-project.json` |
+| `psi/Modules.kt`, `psi/Types.kt`, `psi/RattleReference.kt` | What a name in Rattle means: modules and imports, simple types, then the rest |
+| `psi/AnttReference.kt` | What a name in AnTT means, also in a clause |
+| `psi/Crates.kt` | A crate's folder, and the names that Rattle's build generates: `expr-impl-UnOp-eval` is `eval` of `impl UnOp` in `src/expr.rt`. The links between code and proofs rest on these. |
+| `features/`, `Editing.kt`, `Indents.kt` | The IDE's features, registered in `plugin.xml` |
+
+## What must stay true
+
+- **The parsers leave types, expressions and terms as flat runs** of names and brackets. So don't expect a tree of an
+  expression in the PSI: `Types` reads backwards from a `.` instead.
+- **Resolving a name must not parse unrelated files.** Rattle has some 900 MB of proofs. Ask `DeclarationIndex` first,
+  choose among its `Place`s, and only then call `element()`. `FeaturesTest.testOnlyTheTargetIsParsed` checks it.
+- **`AnttDeclarations` must find all that `AnttParser` declares**, at the same offsets. Change both together.
+  `SourcesParserTest` compares them.
+- **Raise `getVersion()` of an index when what it stores changes.** For `DeclarationIndex` that includes `RattleParser`,
+  `AnttDeclarations`, `Crate.pathInFile`, and the order of `Kind`, which is stored by its ordinal.
+- **Lookahead and recursion have limits** (`MAX_AHEAD`, `MAX_DEPTH`), and long scans call `ProgressManager.checkCanceled()`.
+  Without them, broken code hangs the editor.
+- **References are soft**, and a name that is too ambiguous leads nowhere (`MAX_CHOICES`) rather than to a guess.
+- **Rattle's `library/std` has links to files in `library/third_party`.** Each of these files must count once.
+- **Only `com.intellij.modules.platform` is a dependency**, so that the plugin loads in every IDE. Use no internal API.
+- **The plugin's name and ID are both in `build.gradle.kts` and in `plugin.xml`**, and the build's win. The ID
+  `com.jonnyzzz.rattle` can't change any more, since it has been uploaded to Marketplace. The name must not have
+  "IntelliJ", "IDEA", "JetBrains" or "Plugin" in it (`PluginNameTest`).
+
+## Tests
+
+Write the test first, and see it fail. Where to add one:
+
+| For | Test |
+|---|---|
+| Following a name through modules, crates and types | `ResolveTest`: a small project, where `<use>` has to lead to `<def>` and nothing else |
+| Rare but valid code | `EdgeCasesTest`, with the same markers. Without a `<def>`, the name has to lead nowhere |
+| Unfinished or damaged code, and hangs | `BrokenInputTest` |
+| Typing, pasting, undo, and edits while indexing | `EditingTest` |
+| Time that grows faster than the file | `PerformanceTest`, which compares two sizes and not seconds |
+| Rattle's own examples | `ExamplesTest`, on the unmodified copies in `src/test/testData/rattle` |
+
+After a change to a lexer, a parser, an index or resolving, also run what the **Rattle sources** workflow runs. It needs a
+checkout of [Rattle](https://github.com/anthropics/rattle):
+
+```shell
+./gradlew test --tests '*Sources*' -PrattleSources=../rattle
+```
+
+At Rattle's commit `3237c14`, this gives:
+
+- 38,097 files parsed, 6 of them with problems. Those that the test accepts are in Rattle's `tests/errors`, or are
+  `.core.antt` files.
+- 1,883 files in Rattle's `tests`, 2 of them with syntax errors, both on purpose.
+- 95.2% of the names in the `.rt` files there lead to a declaration, and 87.4% in `.antt`, leaving out built-in words and
+  `tests/errors`. The test fails below 94% and 86%. Raise these limits when resolving gets better, and don't lower them to
+  make a change pass.
+
+The rest are mostly names that macros or Rattle's build generate, and methods that need real type inference.
+
+## Changing versions
+
+- **An IDE to verify against** is in three places that must agree: `verifiedIdes` in `build.gradle.kts`, the matrix in
+  `build.yml`, and the README's table.
+- **Rattle's commit** is `RATTLE_COMMIT` in `rattle.yml`. The examples in `src/test/testData/rattle` are from the same one,
+  and their README names it.
+- **Checksums:** the README says how to add them. `--write-verification-metadata` on one system misses the JetBrains Runtime
+  and Android Studio of the others, and the build then fails there, such as in CI on Linux.
+- Use no snapshot versions, and pin actions by commit.
+
+## Releasing
+
+- **After a change to a workflow or the build, rehearse:** `git push origin main:release-check`, and delete the branch
+  after the run.
+- **Don't push workflow changes to `main` while a release or a rehearsal runs.** GitHub then refuses to create the release.
+  A new run uses the same version.
+- **A published release can't be corrected**, since releases are immutable. A fix needs the next version.
+- A push to `main` cancels the checks of the commit before it.
+
+## Decisions
+
+- **No LSP client, and no download or build of Rattle's tools**, until there are official binaries for every operating
+  system. Then the plugin is to download one. Until then, language features go into the plugin's own PSI. (2026-12-21)
+- **`.rs` files stay with the IDE's Rust support.**
+
+## State on 2026-12-22
+
+- **1.142** is the newest release, and the next is 1.143. 1.141 has an older name and plugin ID, and isn't immutable.
+- **JetBrains is reviewing 1.142** as [plugin 37607](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt). It was
+  uploaded by hand, so don't run the Publish workflow for it. Once it is approved: clear "pre-release" on the GitHub release
+  and make it the latest, and make Marketplace the first way to install in the README, which now says that the review is going on.
+- **The Publish workflow has never run.** It needs the secret `JETBRAINS_MARKETPLACE_TOKEN`.
+- **Untested:** the plugin next to [another one called Rattle](https://plugins.jetbrains.com/plugin/37583)
+  (`ai.dev.tools.rattle.rattle`), which is for the same files.
+- **The screenshots and the [video](https://youtu.be/Q4tq-J0325A)** show 1.142 and Rattle's `exprc` example. The script that
+  made them isn't in the repository. Marketplace wants at least 1200 × 760 pixels, and these are 2560 × 1600.

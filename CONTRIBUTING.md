@@ -23,6 +23,7 @@ Contributions to the "Rattle and AnTT" plugin are welcome: fixes, features, test
   parsers on all of Rattle's sources.
 
 The [README](README.md#building) says how to build, run and test the plugin, and how to update a dependency and its checksum.
+[docs/development.md](docs/development.md) says how the code is organized, and which test to add to.
 The plugin uses only the IntelliJ Platform's own API, so that it works in every IDE, and needs JDK 21 to build.
 
 ## Reporting a problem

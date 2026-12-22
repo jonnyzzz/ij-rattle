@@ -19,6 +19,7 @@ or [work with me](https://jonnyzzz.com/services).
 
 Download `ij-rattle-<version>.zip` from the [latest release](https://github.com/jonnyzzz/ij-rattle/releases), and choose it
 in **Settings | Plugins | ⚙ | Install Plugin from Disk...**. The plugin needs an IDE of version 2026.2 or later.
+JetBrains Marketplace is still reviewing it.
 
 ## Features
 
@@ -32,10 +33,10 @@ in **Settings | Plugins | ⚙ | Install Plugin from Disk...**. The plugin needs 
 - Completion of names, keywords and attributes, and of AnTT's symbols: type `\to` for `→` or `\==` for `≡`
 - Indents for new lines, errors for unpaired brackets, bracket matching, folding, and line and block comments
 
-The plugin finds names by scopes and imports, and doesn't infer types. So a method call may offer several targets, and
-names that only a build generates may lead nowhere. In a `.rt` file, the comment actions always use Rattle's `//`, even
-in a clause. The plugin leaves `.rs` files to the IDE's Rust support. It reads the AnTT kernel's own `.core.antt` files as
-ordinary AnTT, so it may report brackets there that are fine.
+The plugin finds names by scopes, imports and simple types, and doesn't infer types as the compiler does. So a method call
+may offer several targets or none, and names that only a build generates may lead nowhere. In a `.rt` file, the comment
+actions always use Rattle's `//`, even in a clause. The plugin leaves `.rs` files to the IDE's Rust support. It reads the
+AnTT kernel's own `.core.antt` files as ordinary AnTT, so it may report brackets there that are fine.
 
 ### Rattle's own tools
 
@@ -136,6 +137,7 @@ secret `JETBRAINS_MARKETPLACE_TOKEN`. JetBrains Marketplace takes a plugin's fir
 
 ## Contributing
 
+[docs/development.md](docs/development.md) says how the plugin works inside, and what to mind when changing it.
 See [CONTRIBUTING.md](CONTRIBUTING.md), also for how to report a problem. A pull request accepts the Contributor License
 Agreement in it.
 
