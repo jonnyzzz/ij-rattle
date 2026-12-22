@@ -1,6 +1,6 @@
 # Rattle and AnTT
 
-**Website: [rattle-ide.dev](https://rattle-ide.dev)**
+**Website: [ratchet-ide.dev](https://ratchet-ide.dev)**
 
 [![Build](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml/badge.svg)](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml)
 
@@ -135,7 +135,7 @@ GitHub Actions has five workflows:
   with **Settings | General | Releases | Enable release immutability**: their files and tags can't change once published.
 - **Publish to JetBrains Marketplace** is run by hand with the version of a GitHub release. It uploads that release's ZIP as
   it is, and then marks the release as the latest.
-- **Website** builds [rattle-ide.dev](https://rattle-ide.dev) from the folder [website](website) on each push to `main` and
+- **Website** builds [ratchet-ide.dev](https://ratchet-ide.dev) from the folder [website](website) on each push to `main` and
   each pull request. To deploy what `main` has, push it to the branch `website`: `git push origin main:website`.
 
 Publishing needs a permanent token from [My Tokens](https://plugins.jetbrains.com/author/me/tokens) in the repository

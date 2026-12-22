@@ -91,7 +91,7 @@ The rest are mostly names that macros or Rattle's build generate, and methods th
 
 ## Website
 
-https://rattle-ide.dev is one static page, in `website/`. `website/build.sh` puts it into `build/website`, along with the
+https://ratchet-ide.dev is one static page, in `website/`. `website/build.sh` puts it into `build/website`, along with the
 plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. Open `build/website/index.html` to see it.
 
 - **Deploy with `git push origin main:website`**, once `main` has the commit. The branch `website` holds no built files, and the
@@ -109,7 +109,7 @@ The repository settings that it needs, once:
 
 1. **Settings | Pages | Source:** GitHub Actions.
 2. **Settings | Environments | github-pages:** allow the branch `website` to deploy. GitHub allows only `main` by default.
-3. **Settings | Pages | Custom domain:** `rattle-ide.dev`, before the DNS records exist. Then **Enforce HTTPS**, once GitHub
+3. **Settings | Pages | Custom domain:** `ratchet-ide.dev`, before the DNS records exist. Then **Enforce HTTPS**, once GitHub
    has the certificate.
 
 And in DNS:

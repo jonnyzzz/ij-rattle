@@ -1,6 +1,6 @@
 name: Website
 
-# https://rattle-ide.dev, from the folder website. A push to main only checks that it builds, and one to the branch website deploys it.
+# https://ratchet-ide.dev, from the folder website. A push to main only checks that it builds, and one to the branch website deploys it.
 on:
   push:
     branches: [main, website]
