@@ -85,7 +85,7 @@ GitHub Actions has four workflows:
 
 - **Build** runs on each push and pull request. It compiles the plugin, runs the tests, and verifies it against the IDEs above.
 - **Rattle sources** runs on each push and pull request too. It reads all of Rattle's own `.rt` and `.antt` files with the
-  plugin's lexers, parsers and index, at the commit that [the workflow](.github/workflows/rattle.yml) names. Run it by hand
+  plugin's lexers, parsers and index, and resolves the names in Rattle's tests, at the commit that [the workflow](.github/workflows/rattle.yml) names. Run it by hand
   to try another commit or branch, such as `main`.
 - **Release** is run by hand on `main`. It does the same as Build, and makes a GitHub pre-release with
   `ij-rattle-<version>.zip`, `EULA.md`, `LICENSE.md` and `NOTICE.md`. The ZIP has these three too. The version is

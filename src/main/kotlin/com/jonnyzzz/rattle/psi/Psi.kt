@@ -129,27 +129,30 @@ enum class Kind(
 fun declaredNames(declaration: PsiElement): List<NamedElement> =
     PsiTreeUtil.getChildrenOfTypeAsList(declaration, NamedElement::class.java).filter { it.elementType === AnttElements.DECLARED_NAME }
 
-/** The `Vec` of `impl<T> Clone for Vec<T>`. */
-fun implementedType(impl: PsiElement): String? {
-    var found: String? = null
+/** The `Vec` of `impl<T> Clone for Vec<T>`, or `[]` for a slice. */
+fun implementedType(impl: PsiElement): String? = implemented(impl).let { if (it.elementType === RattleElements.BLOCK) RattleType.SLICE else it?.text }
+
+fun implementedMention(impl: PsiElement): ReferenceElement? = implemented(impl) as? ReferenceElement
+
+private fun implemented(impl: PsiElement): PsiElement? {
+    var found: PsiElement? = null
     var angles = 0
     var child = impl.firstChild
-    while (child != null && child.elementType !== RattleElements.BLOCK) {
-        val text = child.text
+    while (child != null && (child.elementType !== RattleElements.BLOCK || child.firstChild.text != "{")) {
+        val text = if (child.firstChild == null) child.text else ""
         when {
             child.elementType === RattleTokens.OPERATOR && text == "<" -> angles++
             child.elementType === RattleTokens.OPERATOR && (text == ">" || text == ">>") -> angles -= text.length
             child.elementType === RattleTokens.KEYWORD && text == "for" -> found = null
             child.elementType === RattleTokens.KEYWORD && text == "where" -> return found
             // The last name of a path is the type's
-            child.elementType === RattleElements.REFERENCE && angles == 0 -> found = text
+            angles == 0 && (child.elementType === RattleElements.REFERENCE || child.elementType === RattleElements.BLOCK && child.firstChild.text == "[") -> found = child
         }
         child = child.nextSibling
     }
     return found
 }
 
-/** The `Clone` of `impl<T> Clone for Vec<T>`. */
 fun implementedTrait(impl: PsiElement): String? {
     var found: String? = null
     var angles = 0

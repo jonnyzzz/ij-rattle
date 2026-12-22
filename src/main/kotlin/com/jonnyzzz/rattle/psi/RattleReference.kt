@@ -19,6 +19,10 @@ import com.jonnyzzz.rattle.RattleTokens
  * in front of a `::`. Types aren't inferred, so a method may have several targets, and it is soft.
  */
 class RattleReference(element: PsiElement) : PsiPolyVariantReferenceBase<PsiElement>(element, wholeRange(element), true) {
+    // The IDE's cache, and its guard against endless recursion, find a mention's earlier reference by these
+    override fun equals(other: Any?): Boolean = other is RattleReference && other.element == element
+    override fun hashCode(): Int = element.hashCode()
+
     override fun multiResolve(incompleteCode: Boolean): Array<ResolveResult> =
         ResolveCache.getInstance(element.project).resolveWithCaching(this, { reference, _ ->
             PsiElementResolveResult.createResults(RattleScope.resolve(reference.element))
@@ -33,71 +37,175 @@ class RattleReference(element: PsiElement) : PsiPolyVariantReferenceBase<PsiElem
 object RattleScope {
     fun resolve(element: PsiElement): List<PsiElement> {
         val name = element.text.removePrefix("r#")
-        val before = PsiTreeUtil.skipWhitespacesAndCommentsBackward(element)
-        if (before.elementType === RattleTokens.DOT) {
-            return nearest(element, name) { it.declaration.run { kind == Kind.FIELD || kind == Kind.FUNCTION && container != null } }
+        val before = back(element)
+        val after = next(element)
+        if (before?.text == "$") return macroVariable(element, name)
+        if (before.elementType === RattleTokens.DOT) return member(element, name)
+        if (isInUse(element)) {
+            // `a::B as C`
+            if (before?.text == "as") return targets(back(before))
+            Modules.meaning(element).let { if (it.isNotEmpty()) return it }
         }
-        val qualifier = qualifier(element, before)
-        if (qualifier != null) return qualified(element, qualifier, name)
-        if (PsiTreeUtil.skipWhitespacesAndCommentsForward(element).elementType === RattleTokens.BANG) {
-            return nearest(element, name) { it.declaration.kind == Kind.MACRO }
-        }
+        val use = Modules.Use.of(element)
+        val qualifier = Modules.qualifier(element)
+        if (qualifier != null) return qualified(element, qualifier, name, use)
 
         // The label in `Point { x: x }` names the field even when a variable has its name.
-        if (element.parent.elementType === RattleElements.BLOCK && element.parent.firstChild.elementType === RattleTokens.LBRACE &&
-            PsiTreeUtil.skipWhitespacesAndCommentsForward(element).elementType === RattleTokens.COLON) {
-            return nearest(element, name) { it.declaration.kind == Kind.FIELD }
+        if (element.parent.elementType === RattleElements.BLOCK && element.parent.firstChild.elementType === RattleTokens.LBRACE && after.elementType === RattleTokens.COLON) {
+            val type = back(element.parent) as? ReferenceElement
+            val fields = type?.let(::targets).orEmpty().flatMap { Modules.membersIn(it, name) }.filter { it.kind == Kind.FIELD }
+            return fields.ifEmpty { nearest(element, name) { it.declaration.kind == Kind.FIELD } }
         }
-        variables(element).firstOrNull { it.name == name }?.let { return listOf(it) }
-        topLevelNames(element.containingFile)[name]?.let { return it }
-        if (PsiTreeUtil.findFirstParent(element) { it.elementType === RattleElements.USE } == null) {
-            val import = imported(element.containingFile)[name]
-            if (import != null) {
-                resolve(import).let { if (it.isNotEmpty()) return it }
-                // `a::B as C`
-                val word = PsiTreeUtil.skipWhitespacesAndCommentsBackward(import)
-                if (word?.text == "as") (PsiTreeUtil.skipWhitespacesAndCommentsBackward(word) as? ReferenceElement)?.let { return resolve(it) }
-                return emptyList()
-            }
+        // The `Item` of `Iterator<Item = u8>`
+        if (after?.text == "=" && (before?.text == "<" || before.elementType === RattleTokens.COMMA) && angleOwner(element) != null) {
+            return associated(angleOwner(element)!!, name).ifEmpty { ofTraits(element, name) }
         }
-        val found = nearest(element, name) {
-            it.declaration.run { !kind.isMember && (kind != Kind.FUNCTION || container == null) || kind == Kind.VARIANT }
-        }
-        return found.ifEmpty { LibraryIndex.crates(name, element.project).mapNotNull { Crate(it, element.manager).file("src/lib.rt") } }
+        return unqualified(element, name, use)
     }
 
-    /** The name in front of a `::`, also of the one in front of `{a, b}` in a `use`. */
-    private fun qualifier(element: PsiElement, before: PsiElement?): String? {
-        if (before?.text == "::") return PsiTreeUtil.skipWhitespacesAndCommentsBackward(before)?.let { if (it.text == ">") "" else it.text }
-        val block = element.parent
-        if (block.elementType !== RattleElements.BLOCK || PsiTreeUtil.findFirstParent(block) { it.elementType === RattleElements.USE } == null) return null
-        val sign = PsiTreeUtil.skipWhitespacesAndCommentsBackward(block)
-        return if (sign?.text == "::" && before?.text != "as") PsiTreeUtil.skipWhitespacesAndCommentsBackward(sign)?.text else null
+    private fun isInUse(element: PsiElement) = PsiTreeUtil.findFirstParent(element) { it.elementType === RattleElements.USE } != null
+
+    private fun unqualified(element: PsiElement, name: String, use: Modules.Use): List<PsiElement> {
+        if (Modules.isFromCrate(element)) return Modules.crates(name, element)
+        val isMacro = use == Modules.Use.MACRO
+        val isUse = isInUse(element)
+        if (!isUse) {
+            if (!isMacro) variables(element).firstOrNull { it.name == name }?.let { return listOf(it) }
+            var block = element.parent
+            while (block != null && block !is SourceFile) {
+                if (block.elementType === RattleElements.BLOCK) Modules.imported(block, name, use).let { if (it.isNotEmpty()) return it }
+                block = block.parent
+            }
+            Modules.find(Modules.around(element), name, use).let { if (it.isNotEmpty()) return it }
+        }
+        for (crate in STANDARD_LIBRARY) for (root in Modules.crates(crate, element)) {
+            for (prelude in Modules.find(root, "prelude", Modules.Use.PATH)) {
+                Modules.find(prelude, name, use).let { if (it.isNotEmpty()) return it }
+                // What only code that may panic has
+                for (part in Modules.find(prelude, "unconfined", Modules.Use.PATH)) Modules.find(part, name, use).let { if (it.isNotEmpty()) return it }
+            }
+        }
+        Modules.crates(name, element).let { if (it.isNotEmpty()) return it }
+        // An import says that it is none of those that share its name elsewhere, unless what it leads to isn't here
+        val file = element.containingFile
+        if (!isUse && Modules.isImported(file, name)) return emptyList()
+        return nearest(element, name) {
+            if (isMacro) it.declaration.kind == Kind.MACRO
+            else it.declaration.run { !kind.isMember && (kind != Kind.FUNCTION && kind != Kind.TYPE_ALIAS && kind != Kind.CONSTANT || container == null) || kind == Kind.VARIANT }
+        }
     }
 
-    private fun qualified(element: PsiElement, qualifier: String, name: String): List<PsiElement> = when (qualifier) {
-        "crate", "super", "self" -> {
-            val crate = Crate.of(element)
-            val scope = crate?.scope ?: GlobalSearchScope.fileScope(element.containingFile)
-            DeclarationIndex.find(name, element.project, scope) { it.isRattle && !it.declaration.kind.isMember && it.declaration.container == null }
+    private fun qualified(element: PsiElement, qualifier: PsiElement, name: String, use: Modules.Use): List<PsiElement> {
+        if (qualifier.text == "Self") {
+            val scope = PsiTreeUtil.findFirstParent(element) { it.elementType === RattleElements.IMPL || it.elementType === RattleElements.TRAIT || it.elementType === RattleElements.STRUCT || it.elementType === RattleElements.ENUM }
+            if (scope != null) Modules.membersIn(scope, name).let { if (it.isNotEmpty()) return it }
+            val own = Types.own(element) ?: return emptyList()
+            return ofType(element, own, name).ifEmpty { ofTraits(element, name) }
         }
-        else -> {
-            val owner = if (qualifier == "Self") {
-                val impl = PsiTreeUtil.findFirstParent(element) { it.elementType === RattleElements.IMPL || it.elementType === RattleElements.TRAIT }
-                if (impl is NamedElement) impl.name else impl?.let(::implementedType)
-            } else {
-                qualifier
+        val owners = Modules.keyword(qualifier)?.let(::listOf) ?: targets(qualifier)
+        for (owner in owners) {
+            val found = when (owner.elementType) {
+                RattleElements.MODULE -> Modules.find(owner, name, use)
+                RattleElements.TYPE_PARAMETER -> ofBounds(owner, name).ifEmpty { ofTraits(element, name) }
+                RattleElements.TYPE_ALIAS -> associated(owner, name).ifEmpty {
+                    Types.at(next(generateSequence(owner.firstChild) { it.nextSibling }.firstOrNull { it.text == "=" }))
+                        ?.let { ofType(element, it, name) }.orEmpty()
+                }
+                RattleElements.STRUCT, RattleElements.ENUM, RattleElements.TRAIT -> associated(owner, name).ifEmpty { ofTraits(element, name) }
+                else -> if (owner is SourceFile) Modules.find(owner, name, use) else emptyList()
             }
-            // A crate's own name
-            val root = LibraryIndex.crates(qualifier, element.project).mapNotNull { Crate(it, element.manager).file("src/lib.rt") }
-            root.flatMap { topLevelNames(it)[name].orEmpty() }.let { if (it.isNotEmpty()) return it }
+            if (found.isNotEmpty()) return found
+        }
+        val owner = qualifier.text
+        nearest(element, name) {
+            val container = it.declaration.container
+            // `ghost Rax` in an `impl Model for Reg` says what the variant `Reg::Rax` means
+            it.declaration.kind != Kind.GHOST && (container == owner || container == null && it.file.nameWithoutExtension == owner)
+        }.let { if (it.isNotEmpty()) return it }
+        return if (owners.isEmpty()) ofTraits(element, name) else emptyList()
+    }
 
-            nearest(element, name) {
-                val container = it.declaration.container
-                // `ghost Rax` in an `impl Model for Reg` says what the variant `Reg::Rax` means
-                it.declaration.kind != Kind.GHOST && (container == owner || container == null && it.file.nameWithoutExtension == owner)
+    // Members of types
+
+    /** What [type], a declaration, and the `impl`s of it have as [name]. */
+    private fun associated(type: PsiElement, name: String): List<NamedElement> {
+        Modules.membersIn(type, name).let { if (it.isNotEmpty()) return it }
+        val owner = (type as? NamedElement)?.name ?: return emptyList()
+        return nearest(type, name) { it.declaration.run { kind != Kind.GHOST && kind != Kind.FIELD && container == owner } }
+    }
+
+    private fun ofType(element: PsiElement, type: RattleType, name: String): List<NamedElement> {
+        val mention = type.mention
+        val declarations = if (mention is NamedElement) listOf(mention) else targets(mention)
+        for (declaration in declarations) {
+            val found = when (declaration.elementType) {
+                RattleElements.TYPE_PARAMETER -> ofBounds(declaration, name)
+                RattleElements.TYPE_ALIAS -> emptyList()
+                else -> associatedOrField(declaration, name)
             }
+            if (found.isNotEmpty()) return found
         }
+        return if (declarations.isEmpty()) nearest(element, name) { it.declaration.container == type.name && it.declaration.kind != Kind.GHOST } else emptyList()
+    }
+
+    private fun associatedOrField(type: PsiElement, name: String) = Modules.membersIn(type, name).filter { it.kind != Kind.GHOST }.ifEmpty { associated(type, name) }
+
+    /** What the traits in `T: A + B` have, also those behind a `where`. */
+    private fun ofBounds(parameter: PsiElement, name: String): List<NamedElement> {
+        val owner = parameter.parent ?: return emptyList()
+        fun bounds(first: PsiElement?): List<PsiElement> {
+            val found = mutableListOf<PsiElement>()
+            var angles = 0
+            for (part in generateSequence(first) { it.nextSibling }) {
+                val text = if (part.firstChild == null) part.text else ""
+                if (angles == 0 && text in setOf(",", ">", "where", "=", ";", "->") || part.elementType === RattleElements.BLOCK && part.firstChild.text == "{") break
+                if (text == "<") angles++
+                if (text == ">" || text == ">>") angles -= text.length
+                if (part is ReferenceElement && angles == 0 && next(part)?.text != "::") found.add(part)
+            }
+            return found
+        }
+        val name0 = (parameter as NamedElement).name
+        val where = owner.children.filter { it is ReferenceElement && it.text == name0 && next(it)?.text == ":" }
+        for (bound in (listOf(parameter) + where).flatMap { bounds(it.nextSibling) }) {
+            for (trait in if (Modules.qualifier(bound) != null) Modules.meaning(bound) else targets(bound)) if (trait.elementType === RattleElements.TRAIT) Modules.membersIn(trait, name).let { if (it.isNotEmpty()) return it }
+        }
+        return emptyList()
+    }
+
+    /** Traits declare it, if there are only a few of them that may be meant. */
+    private fun ofTraits(element: PsiElement, name: String): List<NamedElement> =
+        nearest(element, name) { it.declaration.run { kind != Kind.GHOST && kind != Kind.FIELD && kind != Kind.VARIANT && container != null && path == "$container-$name" } }
+            .filter { it.parent?.parent.elementType === RattleElements.TRAIT }
+
+    private fun member(element: PsiElement, name: String): List<PsiElement> {
+        Types.of(back(back(element)))?.let { type ->
+            for (one in Types.inside(type)) ofType(element, one, name).let { if (it.isNotEmpty()) return it }
+            ofTraits(element, name).let { if (it.isNotEmpty()) return it }
+        }
+        return nearest(element, name) { it.declaration.run { kind == Kind.FIELD || kind == Kind.FUNCTION && container != null } }
+    }
+
+    /** The `Iterator` of `Iterator<Item = u8>`, given the `Item`. */
+    private fun angleOwner(element: PsiElement): PsiElement? {
+        var angles = 0
+        for (part in generateSequence(element.prevSibling) { it.prevSibling }) {
+            if (part.elementType === RattleTokens.SEMICOLON) return null
+            if (part.elementType !== RattleTokens.OPERATOR) continue
+            if (part.text == ">" || part.text == ">>") angles += part.text.length
+            if (part.text == "<" && --angles < 0) return targets(back(part)).firstOrNull { it.elementType === RattleElements.TRAIT }
+        }
+        return null
+    }
+
+    /** The `$a:expr` that a `$a` of a macro's rule means. */
+    private fun macroVariable(element: PsiElement, name: String): List<PsiElement> {
+        val rules = generateSequence(element.parent) { it.parent }.takeWhile { it !is SourceFile }.toList()
+        val macro = rules.indexOfFirst { it.elementType === RattleElements.MACRO }
+        var part: PsiElement = rules.getOrNull(macro - 2) ?: return emptyList()
+        if (back(part)?.text == "=>") part = back(back(part)) ?: return emptyList()
+        return PsiTreeUtil.findChildrenOfType(part, ReferenceElement::class.java)
+            .filter { it.text == name && back(it)?.text == "$" && next(it)?.text == ":" }.take(1)
     }
 
     private val Place.isRattle: Boolean get() = declaration.kind != Kind.ANTT_NAME
@@ -108,12 +216,12 @@ object RattleScope {
      */
     private fun nearest(element: PsiElement, name: String, accepts: (Place) -> Boolean): List<NamedElement> {
         val project = element.project
-        val all = DeclarationIndex.places(name, GlobalSearchScope.allScope(project)) { it.isRattle && accepts(it) }
+        val all = withoutLinks(DeclarationIndex.places(name, GlobalSearchScope.allScope(project)) { it.isRattle && accepts(it) })
         fun choose(): List<Place> {
             if (all.size <= 1) return all
             val file = element.containingFile.originalFile.virtualFile
             all.filter { it.file == file }.let { if (it.isNotEmpty()) return it }
-            Crate.of(element)?.let { crate -> all.filter { VfsUtilCore.isAncestor(crate.folder, it.file, true) } }.orEmpty()
+            Crate.of(element)?.let { crate -> all.filter { place -> crate.folders.any { VfsUtilCore.isAncestor(it, place.file, true) } } }.orEmpty()
                 .let { if (it.isNotEmpty()) return it }
             if (all.size <= MAX_CHOICES) return all
             val library = STANDARD_LIBRARY.flatMap { LibraryIndex.crates(it, project) }
@@ -122,18 +230,14 @@ object RattleScope {
         return choose().mapNotNull { it.element(element.manager) }
     }
 
+    /** A file that others are links to counts only as one of these, since they are where a crate has it. */
+    private fun withoutLinks(places: List<Place>): List<Place> {
+        if (places.size < 2) return places
+        val linked = places.mapNotNullTo(mutableSetOf()) { place -> place.file.canonicalPath?.takeIf { it != place.file.path } }
+        return if (linked.isEmpty()) places else places.filter { it.file.path !in linked }
+    }
+
     fun topLevel(file: PsiElement): List<NamedElement> = file.children.filterIsInstance<NamedElement>()
-
-    private fun topLevelNames(file: PsiElement): Map<String, List<NamedElement>> = CachedValuesManager.getCachedValue(file) {
-        CachedValueProvider.Result.create(topLevel(file).filter { it.name != null }.groupBy { it.name!! }, file)
-    }
-
-    /** The last mention of each name in the file's `use` lines. */
-    private fun imported(file: PsiElement): Map<String, PsiElement> = CachedValuesManager.getCachedValue(file) {
-        val names: Map<String, PsiElement> = file.children.filter { it.elementType === RattleElements.USE }
-            .flatMap { PsiTreeUtil.findChildrenOfType(it, ReferenceElement::class.java) }.associateBy { it.text }
-        CachedValueProvider.Result.create(names, file)
-    }
 
     /** The variables, parameters and nested items that code at [element] can see, the nearest first. */
     fun variables(element: PsiElement): Sequence<NamedElement> = sequence {
@@ -168,6 +272,6 @@ object RattleScope {
     private fun bindings(pattern: PsiElement) = PsiTreeUtil.findChildrenOfType(pattern, NamedElement::class.java)
 
     private val MEMBER_OWNERS = setOf(RattleElements.IMPL, RattleElements.TRAIT, RattleElements.STRUCT, RattleElements.ENUM)
-    private val STANDARD_LIBRARY = listOf("core", "alloc", "std")
+    private val STANDARD_LIBRARY = listOf("std", "core", "alloc")
     private const val MAX_CHOICES = 8
 }

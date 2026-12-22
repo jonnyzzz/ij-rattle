@@ -1,6 +1,6 @@
 name: Rattle sources
 
-# Reads all of Rattle's own code with the plugin's lexers, parsers and index. The build itself has only some examples of it.
+# Reads all of Rattle's own code with the plugin's lexers, parsers and index, and resolves the names in its tests. The build itself has only some examples of it.
 on:
   push:
     # The release workflow builds that one
@@ -42,6 +42,8 @@ jobs:
           sparse-checkout: |
             *.rt
             *.antt
+            BUILD.bazel
+            antt-project.json
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin

@@ -19,6 +19,12 @@ class Crate(val folder: VirtualFile, val manager: PsiManager) {
     val project: Project get() = manager.project
     val scope: GlobalSearchScope get() = GlobalSearchScopes.directoryScope(project, folder, true)
 
+    /** Its own folder, and those that it has links into: `third_party/rust/std` next to `std`. */
+    val folders: List<VirtualFile> by lazy {
+        val others = folder.parent?.findChild(THIRD_PARTY)?.children.orEmpty().mapNotNull { it.findChild(folder.name) }
+        listOf(folder) + others.filter { it.isDirectory && it.findChild("BUILD.bazel") == null }
+    }
+
     private class Names(val code: Map<String, Place>, val proofs: List<Pair<String, Place>>)
 
     private val names: Names
@@ -62,12 +68,11 @@ class Crate(val folder: VirtualFile, val manager: PsiManager) {
     fun file(path: String): SourceFile? = folder.findFileByRelativePath(path)?.let { manager.findFile(it) as? SourceFile }
 
     private fun files(root: String, extension: String): List<VirtualFile> {
-        val folder = folder.findChild(root) ?: return emptyList()
         val files = mutableListOf<VirtualFile>()
-        VfsUtilCore.iterateChildrenRecursively(folder, null) { file ->
+        folder.findChild(root)?.let { root -> VfsUtilCore.iterateChildrenRecursively(root, null) { file ->
             if (!file.isDirectory && file.extension == extension) files.add(file)
             true
-        }
+        } }
         return files
     }
 
@@ -75,6 +80,11 @@ class Crate(val folder: VirtualFile, val manager: PsiManager) {
         fun of(element: PsiElement): Crate? {
             var folder = element.containingFile?.originalFile?.virtualFile?.parent
             while (folder != null) {
+                // A part of the crate in `third_party/rust/std` belongs to `std`
+                val library = folder.parent?.parent?.takeIf { it.name == THIRD_PARTY }?.parent
+                if (library != null && folder.findChild("BUILD.bazel") == null) {
+                    library.findChild(folder.name)?.takeIf { it.findChild("BUILD.bazel") != null }?.let { return Crate(it, element.manager) }
+                }
                 if (folder.findChild("src") != null && (folder.findChild("BUILD.bazel") != null || folder.findChild("specs") != null
                         || folder.findChild("proofs") != null)
                 ) return Crate(folder, element.manager)
@@ -82,6 +92,8 @@ class Crate(val folder: VirtualFile, val manager: PsiManager) {
             }
             return null
         }
+
+        private const val THIRD_PARTY = "third_party"
 
         /** `expr-impl-UnOp-eval` for the `eval` of `impl UnOp` in `src/expr.rt`. */
         fun generatedName(code: NamedElement): String? {

@@ -87,6 +87,8 @@ class RattleParser : PsiParser {
                 }
                 item() -> {}
                 atAttribute() -> attribute()
+                // `(a, b): (A, B)` and `&[a, b]: &[A; 2]`
+                inside == Inside.PARAMETERS && startsMember && (type === T.LPAREN || type === T.LBRACKET || atOperator("&") && b.lookAhead(1) in PAIRS) -> parameter()
                 type === T.LBRACE || type === T.LPAREN || type === T.LBRACKET ->
                     brackets(if (inside == Inside.ITEMS) Inside.CODE else if (inside == Inside.CODE) inside else Inside.CODE)
                 type === T.CLAUSE_KEYWORD -> clause()
@@ -97,7 +99,6 @@ class RattleParser : PsiParser {
                     else -> reference()
                 }
                 type === T.KEYWORD && inside == Inside.PARAMETERS && startsMember && (atKeyword("mut") || atKeyword("ref")) -> parameter()
-                (type === T.LPAREN || type === T.LBRACKET) && inside == Inside.PARAMETERS && startsMember -> parameter()
                 type === T.KEYWORD -> keyword()
                 type === T.OPERATOR && (atOperator("|") || atOperator("||")) && startsClosure() -> closure()
                 type in CLOSERS -> unexpected()

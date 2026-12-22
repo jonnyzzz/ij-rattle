@@ -7,6 +7,7 @@ import com.intellij.psi.PsiElementResolveResult
 import com.intellij.psi.PsiPolyVariantReferenceBase
 import com.intellij.psi.ResolveResult
 import com.intellij.psi.impl.source.resolve.ResolveCache
+import com.intellij.psi.search.FilenameIndex
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
@@ -25,6 +26,10 @@ import com.jonnyzzz.rattle.antt.AnttTokens
  * a record's field is found only if its name leaves no doubt.
  */
 class AnttReference(element: PsiElement) : PsiPolyVariantReferenceBase<PsiElement>(element, wholeRange(element), true) {
+    // The IDE's cache, and its guard against endless recursion, find a mention's earlier reference by these
+    override fun equals(other: Any?): Boolean = other is AnttReference && other.element == element
+    override fun hashCode(): Int = element.hashCode()
+
     override fun multiResolve(incompleteCode: Boolean): Array<ResolveResult> =
         ResolveCache.getInstance(element.project).resolveWithCaching(this, { reference, _ ->
             PsiElementResolveResult.createResults(AnttScope.resolve(reference.element))
@@ -88,7 +93,8 @@ object AnttScope {
         binder(element) { it.name == name }?.let { return listOf(it) }
         scopes(element).flatMap { named(it)[name.trim('◌')].orEmpty() }.distinct().ifNotEmpty { return it }
         imported(element.containingFile, name, preferAlias).ifNotEmpty { return it }
-        return if (element.containingFile is RattleFile) codeInClause(element, name) else emptyList()
+        if (element.containingFile !is RattleFile) return emptyList()
+        return codeInClause(element, name).ifEmpty { moduleFiles(PRELUDE, element).flatMap { exported(it, name) } }
     }
 
     private inline fun <T> List<T>.ifNotEmpty(use: (List<T>) -> Unit) {
@@ -193,7 +199,8 @@ object AnttScope {
     /** What a line imports, read once, since a line may have a thousand names. */
     private class Import(line: PsiElement) {
         val isFrom: Boolean
-        val isPublic = line.node.firstChildNode.text == "pub"
+        /** Also in `unfoldable pub from`. */
+        val isPublic = generateSequence(line.firstChild) { it.nextSibling }.takeWhile { it.text != "from" && it.text != "use" }.any { it.text == "pub" }
         /** The module that it names. */
         val path = mutableListOf<String>()
         /** The names behind the `use` of a `from` line. */
@@ -217,7 +224,7 @@ object AnttScope {
 
         /** By the names that they get here. */
         val byName: Map<String, PsiElement> by lazy {
-            buildMap { for (item in items) putIfAbsent(alias(item)?.name ?: item.text, item) }
+            buildMap { for (item in items) for (part in parts(alias(item)?.name ?: item.text)) putIfAbsent(part, item) }
         }
     }
 
@@ -328,7 +335,14 @@ object AnttScope {
         folder = origin?.takeIf { it.extension == "antt" }?.parent
         if (folder != null) files(listOf(folder), path).filter { it != from.containingFile }.ifNotEmpty { return it }
 
-        if (path[0] == "Rattle" && path.size > 2) {
+        if (path[0] == "Prim" && path.size > 2) {
+            // The checker has these itself
+            val end = NATIVE + path.drop(2).joinToString("/") + ".antt"
+            return FilenameIndex.getVirtualFilesByName(path.last() + ".antt", GlobalSearchScope.allScope(from.project))
+                .filter { it.path.endsWith(end) }.mapNotNull { manager.findFile(it) as? SourceFile }
+        }
+        if (path[0] == "Rattle" && path.size > 1) {
+            if (path.size == 2 || path.size == 3 && path[2] == "crate") return Modules.crates(path[1], from)
             val crates = crates(path[1], from)
             val (root, names) = when {
                 path[2] == "specs" && path.getOrNull(3) == "Lemmas" && path.size > 4 ->
@@ -344,7 +358,7 @@ object AnttScope {
     }
 
     private fun crates(name: String, from: PsiElement): List<VirtualFile> =
-        LibraryIndex.crates(name, from.project)
+        LibraryIndex.crates(name, from)
 
     /** The code behind a name that a build generates, such as `needs.expr-free-returns-goal` or `types.expr-Expr`. */
     private fun generated(module: List<String>, name: String, from: PsiElement): List<PsiElement> {
@@ -462,4 +476,8 @@ object AnttScope {
     }
 
     private const val MAX_PATH = 50
+
+    /** Every clause has what it declares and passes on. */
+    private val PRELUDE = listOf("RattleGenerated", "Prelude")
+    private const val NATIVE = "/antt-native/modules/"
 }
