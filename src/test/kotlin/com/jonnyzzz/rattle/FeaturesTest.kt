@@ -69,6 +69,22 @@ class FeaturesTest : BasePlatformTestCase() {
             "fn f(y: A) { if let Some(x) = y { g(x) } else { g(y) } g(y) }")
     }
 
+    /** A `let` may stand behind another condition. */
+    fun testConditionChains() {
+        rename("a.rt", "fn f(<caret>x: A) { if a && let Some(x) = x && x > 1 { g(x) } else { g(x) } g(x) }", "y",
+            "fn f(y: A) { if a && let Some(x) = y && x > 1 { g(x) } else { g(y) } g(y) }")
+        rename("a.rt", "fn f(<caret>x: A) { while a && let Some(x) = x { g(x) } g(x) }", "y",
+            "fn f(y: A) { while a && let Some(x) = y { g(x) } g(y) }")
+    }
+
+    /** What a guard binds is in scope in its own arm, and only there. */
+    fun testGuardScope() {
+        rename("a.rt", "fn f(<caret>x: A) { match a { B if let Some(x) = x => g(x), C(b) => g(x, b), _ => { g(x) } } }", "y",
+            "fn f(y: A) { match a { B if let Some(x) = y => g(x), C(b) => g(y, b), _ => { g(y) } } }")
+        rename("a.rt", "fn f() { match a { B(b) if b > 1 => { g(b) } C(<caret>b) => g(b), } }", "c",
+            "fn f() { match a { B(b) if b > 1 => { g(b) } C(c) => g(c), } }")
+    }
+
     fun testScopes() {
         fun target(name: String, text: String): Int? {
             myFixture.configureByText(name, text)

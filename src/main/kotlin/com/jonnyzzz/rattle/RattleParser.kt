@@ -396,12 +396,12 @@ class RattleParser : PsiParser {
                     if (at(T.LBRACE)) brackets(Inside.ARMS)
                 }
                 "for" -> if (nextIs("<")) advance() else control(true)
-                "if", "while" -> if (nextIs("let")) control(false) else advance()
+                "if", "while" -> control(false)
                 else -> advance()
             }
         }
 
-        // The bindings end with the body, before an `else` or the next statement.
+        // The bindings end with the body, before an `else` or the next statement. A `let` may stand anywhere in the condition.
         private fun control(loop: Boolean) {
             val marker = b.mark()
             val iterator = if (loop) b.mark() else null
@@ -419,7 +419,7 @@ class RattleParser : PsiParser {
             val marker = b.mark()
             advance()
             pattern { at(T.COLON) || atOperator("=") || at(T.SEMICOLON) }
-            run(Inside.CODE) { at(T.SEMICOLON) || isCondition && (at(T.LBRACE) || atOperator("&&")) }
+            run(Inside.CODE) { at(T.SEMICOLON) || isCondition && (at(T.LBRACE) || atOperator("&&") || atOperator("=>")) }
             marker.done(E.LET)
         }
 
@@ -427,6 +427,8 @@ class RattleParser : PsiParser {
             val marker = b.mark()
             while (atAttribute()) attribute()
             pattern { atOperator("=>") || atKeyword("if") }
+            // What a guard's `let` binds is in scope in the arm
+            if (atKeyword("if")) advance()
             run(Inside.CODE) { atOperator("=>") }
             if (atOperator("=>")) advance()
             if (at(T.LBRACE)) {
