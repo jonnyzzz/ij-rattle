@@ -52,7 +52,7 @@ internal class RatchetStart : AppLifecycleListener {
       else -> return
     }
     NotificationGroupManager.getInstance().getNotificationGroup("Ratchet IDE").createNotification("Ratchet IDE", text, NotificationType.INFORMATION)
-      .addAction(NotificationAction.createSimpleExpiring("Subscribe") { BrowserUtil.browse("${Config.WEBSITE}/#pricing") })
+      .addAction(NotificationAction.createSimpleExpiring("Subscribe") { BrowserUtil.browse(Config.BUY) })
       .addAction(NotificationAction.createSimpleExpiring("Enter a key") { SubscriptionDialog(RatchetSettings.getInstance()).show() })
       .notify(null)
   }
@@ -67,6 +67,10 @@ private const val CREDITS =
   "Built on the open-source <a href='https://github.com/JetBrains/intellij-community'>IntelliJ Community</a> by JetBrains. " +
   "<a href='https://github.com/anthropics/rattle'>Rattle</a> is an open-source language by Anthropic.<br>" +
   "Ratchet IDE is unofficial, and isn't affiliated with either of them."
+
+private const val BUY =
+  "Buy a subscription: <a href='${Config.BUY}'>ratchet-ide.dev/#pricing</a><br>" +
+  "Enterprise: <a href='mailto:${Config.CONTACT}'>contact us</a> at ${Config.CONTACT}"
 
 private const val ANALYTICS = "Send usage analytics to help improve Ratchet IDE"
 private const val ANALYTICS_COMMENT =
@@ -103,6 +107,7 @@ private class WelcomeDialog(settings: RatchetSettings) : RatchetDialog(settings)
     buttonsGroup("How will you use it?") {
       row { cell(personal) }
       row { cell(work) }
+      indent { row { text(BUY) } }
     }
     if (Config.analyticsToken.isNotEmpty()) row { cell(analytics).comment(ANALYTICS_COMMENT) }
     row { cell(terms).comment("<a href='${Config.WEBSITE}/terms.html'>Terms for the ready-made builds</a>. The source code stays under its open-source licenses.") }
@@ -130,12 +135,13 @@ private class SubscriptionDialog(settings: RatchetSettings) : RatchetDialog(sett
     buttonsGroup("How do you use it?") {
       row { cell(personal) }
       row { cell(work) }
+      indent { row { text(BUY) } }
     }
     row { label("License key:") }
     row { scrollCell(key).align(Align.FILL).validationOnApply {
       if (it.text.isNotBlank() && LicenseKey.read(it.text, Config.licensePublicKey) == null) error("This isn't a valid key for Ratchet IDE") else null
     } }.resizableRow()
-    row { browserLink("Subscribe", "${Config.WEBSITE}/#pricing"); browserLink("Terms", "${Config.WEBSITE}/terms.html") }
+    row { browserLink("Terms", "${Config.WEBSITE}/terms.html"); browserLink("Privacy policy", "${Config.WEBSITE}/privacy.html") }
     if (Config.analyticsToken.isNotEmpty()) row { cell(analytics).comment(ANALYTICS_COMMENT) }
     row { comment(CREDITS) }
   }

@@ -67,4 +67,7 @@ internal object Config {
   val analyticsToken: String get() = values.getProperty("posthog.project.token", "").trim()
   val analyticsAddress: String get() = values.getProperty("posthog.address", "").trim()
   const val WEBSITE: String = "https://ratchet-ide.dev"
+  const val BUY: String = "$WEBSITE/#pricing"
+  /** For companies that need more than single subscriptions. */
+  const val CONTACT: String = "ratchet@jonnyzzz.com"
 }
