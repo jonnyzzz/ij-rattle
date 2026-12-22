@@ -93,15 +93,19 @@ index 17e3e6a197a0..d6c1f9dd1fc2 100644
          **kwargs):
 diff --git a/open_source_only.cfg b/open_source_only.cfg
 new file mode 100644
-index 000000000000..c01609987fe7
+index 000000000000..a3afe2757045
 --- /dev/null
 +++ b/open_source_only.cfg
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,9 @@
 +# What is under JetBrains' own agreements: IDEs, their SDKs, and plugins from Marketplace
 +block www.jetbrains.com
 +block download.jetbrains.com
 +block plugins.jetbrains.com
 +block downloads.marketplace.jetbrains.com
++
++# If Maven Central refuses a build for too many requests, its mirror at Google. The checksums are the same
++rewrite ^repo1\.maven\.org/maven2/(.*) repo1.maven.org/maven2/$1
++rewrite ^repo1\.maven\.org/maven2/(.*) maven-central.storage-download.googleapis.com/maven2/$1
 diff --git a/platform-sdk/BUILD b/platform-sdk/BUILD
 new file mode 100644
 index 000000000000..1cec57ad165b

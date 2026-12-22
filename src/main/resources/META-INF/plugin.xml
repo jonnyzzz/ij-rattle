@@ -10,6 +10,8 @@
     documentation with contracts.</p>
     <p>The source code is <a href="https://github.com/jonnyzzz/ij-rattle">on GitHub</a>, where you can also
     <a href="https://github.com/jonnyzzz/ij-rattle/issues">report a problem</a>.</p>
+    <p>If you allow it, the plugin sends usage statistics: a random ID, its version, the IDE's version and the kind of system, and never
+    your code or file names. See the <a href="https://ratchet-ide.dev/privacy.html">privacy policy</a>.</p>
     <p>This is an unofficial community plugin by Eugene Petrenko, <a href="https://jonnyzzz.com">jonnyzzz.com</a>. It isn't
     affiliated with or endorsed by Anthropic or JetBrains.</p>
     ]]></description>
@@ -67,5 +69,14 @@
         <additionalTextAttributes scheme="Darcula" file="colorSchemes/RattleDarcula.xml"/>
         <fileBasedIndex implementation="com.jonnyzzz.rattle.psi.DeclarationIndex"/>
         <fileBasedIndex implementation="com.jonnyzzz.rattle.psi.LibraryIndex"/>
+
+        <notificationGroup id="Rattle and AnTT" displayType="STICKY_BALLOON"/>
+        <applicationConfigurable parentId="language" id="com.jonnyzzz.rattle.usage" displayName="Rattle and AnTT"
+                                 instance="com.jonnyzzz.rattle.usage.UsageSettings"/>
     </extensions>
+
+    <applicationListeners>
+        <listener class="com.jonnyzzz.rattle.usage.SourceFilesInUse"
+                  topic="com.intellij.openapi.actionSystem.ex.AnActionListener"/>
+    </applicationListeners>
 </idea-plugin>

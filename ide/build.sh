@@ -42,6 +42,17 @@ checkout() {
 }
 
 # Our changes to other people's source are the patches in ide/patches, and nothing else
+# Runs a command again if it fails, for servers that refuse a download for a while
+again() {
+  local wait
+  for wait in 30 90; do
+    "$@" && return
+    echo "Failed. Trying again in $wait seconds: $*" >&2
+    sleep "$wait"
+  done
+  "$@"
+}
+
 patches() {
   local folder="$1" patch
   for patch in "$ide/patches/$2"/*.patch; do
@@ -80,19 +91,19 @@ plugins() {
   fi
   unzip -q "$ours" -d "$overlay/plugins"
   # What the Bazel plugin is compiled against, from the source of the platform
-  (cd "$platform" && RUN_WITHOUT_ULTIMATE_ROOT=true ./bazel.cmd build //rattle/sdk:sdk_deploy.jar)
+  (cd "$platform" && RUN_WITHOUT_ULTIMATE_ROOT=true again ./bazel.cmd build //rattle/sdk:sdk_deploy.jar)
   cp -f "$platform/out/bazel-bin/rattle/sdk/sdk_deploy.jar" "$bazel_plugin/platform-sdk/sdk.jar"
   # The plugin's build only takes the build number from it, and knows the platform by the product code IU
   echo "{\"productCode\": \"IU\", \"buildNumber\": \"$(property platform.build)\"}" > "$bazel_plugin/platform-sdk/product-info.json"
   # Its MODULE.bazel still names JetBrains' proprietary IDEs and plugins, as in go_2026_3 and go. None may be an input of what we build
   local inputs
-  inputs="$(cd "$bazel_plugin" && "$platform/bazel.cmd" query 'deps(//:plugin-bazel_zip)' --output=package)"
+  inputs="$(cd "$bazel_plugin" && again "$platform/bazel.cmd" query 'deps(//:plugin-bazel_zip)' --output=package)"
   if grep -E '^@.*_20[0-9]{2}_[0-9]|^@(.*[+])?(devkit|python|go|protoedit)/' <<< "$inputs"; then
     echo "The Bazel plugin would be built with the proprietary parts above" >&2
     exit 1
   fi
   # The launcher of the platform gets the version of Bazel that the plugin's sources ask for
-  (cd "$bazel_plugin" && "$platform/bazel.cmd" build //:plugin-bazel_zip)
+  (cd "$bazel_plugin" && again "$platform/bazel.cmd" build //:plugin-bazel_zip)
   # Its .bazelrc puts Bazel's links into the folder out
   python3 "$ide/unpack_bazel_plugin.py" "$bazel_plugin/out/bazel-bin/plugin-bazel.zip" "$overlay/plugins" "$(property platform.build)"
   ls "$overlay/plugins"
@@ -102,7 +113,7 @@ dist() {
   local flags=("--jvm_flag=-Dbuild.number=$(property platform.build)" "--jvm_flag=-Drattle.version=$version" "--jvm_flag=-Dintellij.build.output.root=$work/out")
   for option in "$@"; do flags+=("--jvm_flag=$option"); done
   # The license texts come from the JARs that this step downloads
-  (cd "$platform" && RUN_WITHOUT_ULTIMATE_ROOT=true ./bazel.cmd build //rattle/installers:ratchet_ide)
+  (cd "$platform" && RUN_WITHOUT_ULTIMATE_ROOT=true again ./bazel.cmd build //rattle/installers:ratchet_ide)
   python3 "$ide/licenses.py" "$(cd "$platform" && RUN_WITHOUT_ULTIMATE_ROOT=true ./bazel.cmd info output_base)/external" "$overlay/legal"
   (cd "$platform" && RUN_WITHOUT_ULTIMATE_ROOT=true ./bazel.cmd run //rattle/installers:ratchet_ide -- "${flags[@]}")
   python3 "$ide/spdx.py" "$work/out/artifacts" "$platform"

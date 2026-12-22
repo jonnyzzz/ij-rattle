@@ -35,6 +35,9 @@ Rattle (`.rt`) and AnTT (`.antt`) are two languages with one set of PSI classes,
 - **References are soft**, and a name that is too ambiguous leads nowhere (`MAX_CHOICES`) rather than to a guess.
 - **Rattle's `library/std` has links to files in `library/third_party`.** Each of these files must count once.
 - **Only `com.intellij.modules.platform` is a dependency**, so that the plugin loads in every IDE. Use no internal API.
+- **`usage/Usage.kt` sends nothing without an explicit yes, and nothing while no Rattle or AnTT file is in use.** JetBrains Marketplace's
+  approval guidelines, 2.2(d) and (e), demand both. `UsageTest` has the names of all values that it sends: the privacy policy lists the same, so
+  change the policy first. PostHog's project token is in the source on purpose: it can only send events.
 - **The plugin's name and ID are both in `build.gradle.kts` and in `plugin.xml`**, and the build's win. The ID
   `com.jonnyzzz.rattle` can't change any more, since it has been uploaded to Marketplace. The name must not have
   "IntelliJ", "IDEA", "JetBrains" or "Plugin" in it (`PluginNameTest`).
@@ -163,6 +166,8 @@ would let them do it, and isn't set up.
   its modules for Java, Kotlin or Python, add those plugins from intellij-community to the IDE and the SDK, after a review of their licenses.
   Those for Go and Code With Me need proprietary plugins, so they stay out.
 - **The IDE has no JetBrains Marketplace.** Its address in `RatchetApplicationInfo.xml` leads nowhere on purpose. (2026-12-22)
+- **`smoke.py` uses a file in the visible IDE, twice:** without an answer to the question about usage statistics, and with a yes. Only the second
+  may ask PostHog's server.
 - **`smoke.py` fails if the IDE asks for a server that isn't in its list.** Name a new one in the privacy policy first.
 - **What `verify.py` reports is new to the IDE.** Find out its origin and license first, and only then add it to `components.txt`.
 - **A bundled plugin is read more strictly than an installed one.** Every module in its `plugin.xml` has to be there, or the IDE
@@ -173,6 +178,7 @@ would let them do it, and isn't set up.
   The terms, and not the code, decide who needs a subscription.
 - **License keys are signed with Ed25519.** The IDE has only the public key. `ide/test/test.sh` checks that it and the service agree.
 - **Analytics need a yes** that nobody has selected for the user, and a random ID that is made only then. It is pseudonymous data, not anonymous.
+  The bundled plugin sends them. The IDE only asks, and stores the answer under the names in the plugin's `Usage.kt`: keep both the same.
   `RATCHET_IDE_ANALYTICS=0` or `DO_NOT_TRACK=1` forbids them on a computer, whatever the settings say.
 - **Values in `ratchet-ide.properties` are public.** Empty ones turn their feature off, as all are now.
 
@@ -182,6 +188,7 @@ would let them do it, and isn't set up.
   system. Then the plugin is to download one. Until then, language features go into the plugin's own PSI. (2026-12-21)
 - **The IDE bundles the platform's LSP client and its settings**, so that users can connect `antt lsp` themselves. The plugin
   still has no LSP code. (2026-12-22)
+- **GitHub Releases is where the IDE's downloads are**, in this repository, each with its sources next to it. (2026-12-22)
 - **The IDE has the plugin's version, and the platform's build number**, as Android Studio does. (2026-12-22)
 - **Learning Rattle in the IDE** is [an epic](https://github.com/jonnyzzz/ij-rattle/issues/5). Copy nothing from the course
   until its author allows it.

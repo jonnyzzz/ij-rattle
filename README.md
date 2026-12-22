@@ -49,6 +49,15 @@ Until then, AnTT's language server can be connected with any LSP client for the 
 [its README](https://github.com/anthropics/rattle/blob/main/antt/README.md) says, and have the client start `antt lsp`
 for `*.antt` files. It adds what needs the real checker: errors, goals, types and formatting.
 
+### Usage statistics, only if you allow them
+
+The plugin asks once whether it may send usage statistics. Only after a yes, and only while you use `.rt` or `.antt` files, it sends one event
+at most every 12 hours to PostHog in the USA: a random ID, the versions of the plugin and the IDE, and the kind of system. It never sends
+code, file names or your name. The [privacy policy](https://ratchet-ide.dev/privacy.html) lists everything.
+
+Change your answer in **Settings | Languages & Frameworks | Rattle and AnTT**, or set the environment variable `RATCHET_IDE_ANALYTICS=0` or
+`DO_NOT_TRACK=1` to rule it out.
+
 ## Screenshots
 
 The code is from [Rattle's `exprc` example](https://github.com/anthropics/rattle/tree/main/rattle/examples/exprc).

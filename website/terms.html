@@ -21,7 +21,8 @@
   production, they need a support subscription after a 30-day trial.</p>
 
 <h2>1. What these terms are for</h2>
-<p>They are between you and Eugene Petrenko, <a href="https://jonnyzzz.com">jonnyzzz.com</a> ("I"). They cover the installers and archives that
+<p>They are between you and Eugene Petrenko, <a href="https://jonnyzzz.com">jonnyzzz.com</a> ("I"). My address and the other details of the seller are in the
+  <a href="https://jonnyzzz.com/impressum">Impressum</a>. They cover the installers and archives that
   I publish under the name Ratchet IDE (the "builds"), and the subscription. If you accept them for a company, you confirm that you may do so.
   JetBrains, Anthropic and Stripe aren't parties to them.</p>
 
@@ -36,6 +37,9 @@
     <code>third-party-libraries.html</code> there, and <code>SOURCES.txt</code> says where the source is.</li>
   <li><strong>Parts under the GPL or the LGPL,</strong> such as the Java runtime and FFmpeg in the browser: you may use them for anything, change them, pass them on, and put your
     version of them into the build. You may change the build for your own use, and reverse engineer it to debug such changes.</li>
+  <li><strong>Microsoft's files in the builds for Windows,</strong> which the Java runtime needs (such as <code>vcruntime140.dll</code>, <code>msvcp140.dll</code> and <code>ucrtbase.dll</code> in
+    <code>jbr\bin</code>), aren't open source. You may use them only unchanged, on Windows and as a part of the IDE. If you pass on the IDE with them, Microsoft's terms for these files apply to you too. Don't change them or their notices, don't reverse engineer them
+    except where the law allows it, and don't use them in harmful software. They come without any warranty from Microsoft, and Microsoft isn't liable for them. The names and marks of Microsoft stay its own.</li>
   <li>If these terms and an open-source license disagree about a part, that license wins.</li>
 </ul>
 
@@ -63,9 +67,9 @@
 <h2>5. Paying and canceling</h2>
 <ul>
   <li>Stripe takes the payment. The price and the period are on its page before you pay. A subscription renews until you cancel it.</li>
-  <li>You can cancel at any time, through <a href="https://jonnyzzz.com/support">my support page</a> or by email. I confirm it by email. It then ends with the period that is paid for.</li>
+  <li>You can cancel at any time: write to <!--email_off--><a href="mailto:gewerbe@jonnyzzz.com?subject=Cancel%20my%20subscription">gewerbe@jonnyzzz.com</a><!--/email_off-->, best from the address that you paid with. I confirm it by email. It then ends with the period that is paid for.</li>
   <li><strong>If you are a consumer in the EU, you can withdraw within 14 days</strong> of buying, without a reason, and get your money back. That also holds if you have already used
-    the IDE. Tell me clearly that you withdraw, by email to <!--email_off--><a href="mailto:ratchet@jonnyzzz.com?subject=Withdrawal%20from%20the%20contract">ratchet@jonnyzzz.com</a><!--/email_off--> or through the same page. It is enough
+    the IDE. Tell me clearly that you withdraw, by email to <!--email_off--><a href="mailto:gewerbe@jonnyzzz.com?subject=Withdrawal%20from%20the%20contract">gewerbe@jonnyzzz.com</a><!--/email_off--> or by post. It is enough
     to send it within the 14 days. I pay everything back within 14 days after that, in the way that you paid, and without a fee.</li>
   <li>You can use these words: "I withdraw from my contract for the subscription of Ratchet IDE. Ordered on: … Name: … Address: … Date: …"</li>
   <li>A gift is paid once and doesn't renew for the buyer.</li>
@@ -83,7 +87,7 @@
 <p>None of this limits liability that the law doesn't let us limit, such as for intent, gross negligence, or injury to life, body or health.</p>
 
 <h2>8. Privacy and analytics</h2>
-<p>The IDE sends usage analytics only if you turn that on. They go to PostHog in the USA. Saying no changes nothing about the IDE, and the environment variable
+<p>The IDE, with its bundled Rattle and AnTT plugin, sends usage analytics only if you turn that on. They go to PostHog in the USA. Saying no changes nothing about the IDE, and the environment variable
   <code>RATCHET_IDE_ANALYTICS=0</code> rules them out for a whole computer. The <a href="privacy.html">privacy policy</a> lists each value. Accepting these terms isn't a consent to analytics.</p>
 <p>Please don't send me code, secrets or other people's data with a question or a bug report. If you do so by mistake, tell me, and I remove it from the systems that I control as soon as I can, unless a law makes me keep it.</p>
 
@@ -112,6 +116,7 @@
 <footer class="wrap">
   <p>© 2026 Eugene Petrenko, <a href="https://jonnyzzz.com">jonnyzzz.com</a>. Ratchet IDE is unofficial. It isn't affiliated with or
     endorsed by Anthropic or JetBrains.</p>
+  <p><a href="https://jonnyzzz.com/impressum">Impressum</a></p>
 </footer>
 </body>
 </html>

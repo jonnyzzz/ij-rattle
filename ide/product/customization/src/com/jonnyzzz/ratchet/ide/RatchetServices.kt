@@ -1,9 +1,6 @@
 package com.jonnyzzz.ratchet.ide
 
-import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.diagnostic.logger
-import com.intellij.openapi.util.SystemInfoRt
-import com.intellij.util.system.CpuArch
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -12,7 +9,10 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.time.Instant
 
-/** All that Ratchet IDE itself sends. Both calls block, are made at most once a day, and may fail without a consequence. */
+/**
+ * All that Ratchet IDE itself sends. It blocks, is done at most once a day, and may fail without a consequence.
+ * The usage analytics are in the bundled Rattle and AnTT plugin, which reports the IDE's version too.
+ */
 internal object RatchetServices {
   private val DAY = Duration.ofDays(1).toSeconds()
 
@@ -30,31 +30,6 @@ internal object RatchetServices {
     val renewed = LicenseKey.read(answer, Config.licensePublicKey) ?: return
     if (renewed.subscription == key.subscription && renewed.expires > key.expires) data.licenseKey = renewed.text
   }
-
-  /** That this installation was used today, with versions and the kind of system. Only after a yes. website/privacy.html lists each field. */
-  fun reportUse(settings: RatchetSettings) {
-    // Forbidden on this computer: an earlier yes and its ID go away for good
-    if (Config.analyticsForbidden(System.getenv())) settings.setAnalytics(false)
-    val data = settings.state
-    val now = Instant.now().epochSecond
-    if (!Config.analyticsAvailable || !data.analytics || data.analyticsId.isEmpty() || now - data.analyticsSent < DAY) return
-    data.analyticsSent = now
-    post("${Config.analyticsAddress}/i/v0/e/", "application/json", useEvent(data.analyticsId))
-  }
-
-  fun useEvent(id: String): String {
-    val info = ApplicationInfo.getInstance()
-    val system = when { SystemInfoRt.isMac -> "macOS"; SystemInfoRt.isWindows -> "Windows"; else -> "Linux" }
-    val properties = mapOf("ide_version" to info.fullVersion, "platform_build" to info.build.asStringWithoutProductCode(),
-                           "system" to system, "processor" to CpuArch.CURRENT.name)
-    return """{"api_key":${json(Config.analyticsToken)},"distinct_id":${json(id)},"event":"ide used","properties":{""" +
-           properties.entries.joinToString("") { "${json(it.key)}:${json(it.value)}," } +
-           // No profile of a person, and no place from the network address
-           """"${'$'}process_person_profile":false,"${'$'}geoip_disable":true}}"""
-  }
-
-  private fun json(text: String): String =
-    text.asSequence().joinToString("", "\"", "\"") { if (it == '"' || it == '\\') "\\$it" else if (it < ' ') " " else it.toString() }
 
   private fun post(address: String, type: String, body: String): String? {
     try {

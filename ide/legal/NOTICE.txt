@@ -23,6 +23,10 @@ https://developer.mozilla.org, under CC-BY-SA 2.5. JetBrains has converted it in
 The Java runtime in the folder "jbr" is JetBrains Runtime, unmodified. It is under the GNU General Public License,
 version 2, with the Classpath Exception. Its license files are in "jbr/legal", and its source is at
 https://github.com/JetBrains/JetBrainsRuntime
+On Windows, it comes with files of Microsoft's Visual C++ runtime and Universal C runtime in "jbr\bin": vcruntime140.dll,
+vcruntime140_1.dll, msvcp140.dll, ucrtbase.dll and those that start with "api-ms-win". They are (c) Microsoft Corporation,
+unmodified, and not open source. You may use them only as a part of this IDE and on Windows:
+https://ratchet-ide.dev/terms.html, section 2.
 
 The browser in the plugin "jcef" is the Chromium Embedded Framework with JetBrains' JCEF, as JetBrains has built it. On
 Windows, Microsoft's d3dcompiler_47.dll and dxil.dll are left out. The licenses of CEF and JCEF are in "cef-license.txt"

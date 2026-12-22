@@ -1,4 +1,4 @@
-<!-- Only for ide/test/probe.sh. Never a part of the IDE -->
+<!-- Only for ide/smoke.py. Never a part of the IDE -->
 <idea-plugin>
   <id>com.jonnyzzz.ratchet.probe</id>
   <name>Ratchet IDE Probe</name>
@@ -8,6 +8,7 @@
   <depends>com.intellij.modules.platform</depends>
   <depends>com.jonnyzzz.rattle</depends>
   <extensions defaultExtensionNs="com.intellij">
+    <postStartupActivity implementation="Use"/>
     <appStarter id="ratchetProbe" implementation="Probe"/>
   </extensions>
 </idea-plugin>
