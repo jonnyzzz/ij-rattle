@@ -4,6 +4,7 @@ import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementResolveResult
+import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiPolyVariantReferenceBase
 import com.intellij.psi.ResolveResult
 import com.intellij.psi.impl.source.resolve.ResolveCache
@@ -320,12 +321,33 @@ object AnttScope {
 
     fun exportedNames(file: PsiElement): List<NamedElement> = members(file)
 
+    /** The file of a module's name: its own for `mod a … where` with nothing below it, or that of the child `mod a`. A block has none. */
+    fun moduleFile(name: NamedElement): SourceFile? {
+        val module = name.parent.takeIf { it.elementType === AnttElements.MODULE } ?: return null
+        val file = module.containingFile as? SourceFile ?: return null
+        if (module.children.any { it is SourceElement && it.elementType in DECLARATIONS }) return null
+        if (generateSequence(module.firstChild) { it.nextSibling }.any { it.text == "where" }) return file.takeIf { stem(it) == name.name }
+        val folder = if (stem(file) == ROOT) file.containingDirectory else file.containingDirectory?.findSubdirectory(stem(file))
+        return folder?.findFile("${name.name}.antt") as? SourceFile
+    }
+
+    /** The names that a file has in its parent's `mod a`, and in its own `mod a … where`. */
+    fun moduleNames(file: SourceFile): List<NamedElement> {
+        val folder = file.containingDirectory ?: return emptyList()
+        if (stem(file) == ROOT) return emptyList()
+        return listOfNotNull(folder.findFile("$ROOT.antt"), folder.parentDirectory?.findFile("${folder.name}.antt"), file)
+            .flatMap { it.children.asIterable() }.filter { it.elementType === AnttElements.MODULE }
+            .flatMap(::declaredNames).filter { moduleFile(it) == file }
+    }
+
+    private fun stem(file: PsiFile) = file.name.removeSuffix(".antt")
+
     /** The files of a module. There are several if several libraries have its name. */
     fun moduleFiles(path: List<String>, from: PsiElement): List<SourceFile> {
         if (path.isEmpty()) return emptyList()
         val manager = from.manager
         fun files(folders: List<VirtualFile>, names: List<String>) = folders
-            .mapNotNull { it.findFileByRelativePath(names.ifEmpty { listOf("Lib") }.joinToString("/") + ".antt") }
+            .mapNotNull { it.findFileByRelativePath(names.ifEmpty { listOf(ROOT) }.joinToString("/") + ".antt") }
             .mapNotNull { manager.findFile(it) as? SourceFile }
 
         val origin = from.containingFile.originalFile.virtualFile
@@ -475,6 +497,8 @@ object AnttScope {
         else -> emptyList()
     }
 
+    /** The file that a library or a crate's folder starts with. */
+    private const val ROOT = "Lib"
     private const val MAX_PATH = 50
 
     /** Every clause has what it declares and passes on. */

@@ -55,7 +55,7 @@ Write the test first, and see it fail. Where to add one:
 | Rare but valid code | `EdgeCasesTest`, with the same markers. Without a `<def>`, the name has to lead nowhere |
 | Unfinished or damaged code, and hangs | `BrokenInputTest` |
 | Typing, pasting, undo, and edits while indexing | `EditingTest` |
-| Renaming a module with its file | `RenameModuleTest`, and `RenameModuleUndoTest` on a real disk, which undo needs |
+| Renaming a module with its file | `RenameModuleTest`, `RenameAnttModuleTest`, and `RenameModuleUndoTest` on a real disk, which undo needs |
 | What the editor shows above a declaration | `UsageCountsTest` |
 | Time that grows faster than the file | `PerformanceTest`, which compares two sizes and not seconds |
 | Rattle's own examples | `ExamplesTest`, on the unmodified copies in `src/test/testData/rattle` |
