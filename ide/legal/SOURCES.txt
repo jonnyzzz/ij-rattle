@@ -1,0 +1,22 @@
+Source code
+
+Ratchet IDE itself, with the scripts that build it: https://github.com/jonnyzzz/ij-rattle, folder "ide". The file
+"versions.properties" there names the exact commits of the IntelliJ Platform and of the Bazel plugin.
+
+These parts are under the GNU GPL or LGPL. The complete source of the exact versions in this IDE is attached to the
+same release that this download is from, at https://github.com/jonnyzzz/ij-rattle/releases
+
+  JetBrains Runtime          GPL 2.0 with the Classpath Exception   folder "jbr"
+  java-compatibility         GPL 2.0 with the Classpath Exception   lib/intellij.libraries.java.compatibility.jar
+  Trove4j                    LGPL 2.1                               lib/trove.jar
+  java-atk-wrapper           LGPL 2.1                               lib/jetbrains.intellij.deps.java.atk.wrapper.linux.jar
+  FFmpeg, and parts of       LGPL 2.1                               plugin "jcef-plugin"
+  Blink, in Chromium
+
+You may change these parts and use Ratchet IDE with your version. The first four are in files of their own that you can
+replace. FFmpeg and Blink are inside the library of CEF: build it anew from the sources of Chromium, CEF and JCEF, and
+replace the folder "jcef" in the plugin. Nothing in the terms of Ratchet IDE forbids that, or reverse engineering to debug
+such a change.
+
+The addresses of the projects under the EPL, the MPL and the CDDL are in "third-party-libraries.html". If you can't find the
+source of a version there, open an issue at https://github.com/jonnyzzz/ij-rattle/issues

@@ -8,6 +8,7 @@ Read only what the task needs:
 - [Changing versions and checksums](docs/development.md#changing-versions)
 - [Release traps](docs/development.md#releasing), and [the workflows](README.md#releasing)
 - [Website, and how to deploy it](docs/development.md#website)
+- [Ratchet IDE, our own build of the IntelliJ Platform](docs/development.md#ratchet-ide)
 - [Decisions](docs/development.md#decisions)
 - [Current state and open points](docs/development.md#current-state)
 - [Features and limits](README.md#features)

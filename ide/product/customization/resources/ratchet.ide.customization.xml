@@ -1,0 +1,14 @@
+<idea-plugin>
+  <dependencies>
+    <module name="intellij.platform.ide"/>
+    <module name="intellij.platform.ide.impl"/>
+  </dependencies>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <applicationService serviceInterface="com.intellij.platform.ide.customization.ExternalProductResourceUrls"
+                        serviceImplementation="com.jonnyzzz.ratchet.ide.RatchetIdeUrls"
+                        overrides="true"/>
+    <registryKey key="ea.auto.report.allowed" defaultValue="false" overrides="true"
+                 description="Error reports are never sent on their own"/>
+  </extensions>
+</idea-plugin>

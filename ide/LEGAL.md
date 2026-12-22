@@ -1,0 +1,57 @@
+# What Ratchet IDE is made of, and on what terms
+
+The decisions about other people's work in Ratchet IDE. Each has its source and the check that holds it. Change a decision
+here first, and then in the build. This is not legal advice, and a lawyer hasn't reviewed it.
+
+## Decisions
+
+| # | Decision | Why | Held by |
+|---|---|---|---|
+| 1 | The IDE is built from the source of [intellij-community](https://github.com/JetBrains/intellij-community), at the commit in `versions.properties`. No JetBrains build of an IDE is repackaged. | JetBrains' own code there is under Apache 2.0, and JetBrains [says](https://www.jetbrains.com/opensource/intellij-platform/) that it allows "royalty-free commercial and non-commercial products on it, including fully-fledged IDEs". `LICENSE.txt` there also has the "JetBrains Open-Source Build Terms". They describe the open-source builds of IntelliJ IDEA and PyCharm, and this is an independent product with its own name. Third-party parts have their own licenses: decision 10. | `build.sh` takes only that commit |
+| 2 | The Bazel plugin is built from the source of [hirschgarten](https://github.com/JetBrains/hirschgarten), Apache 2.0. The plugin's ZIP from Marketplace is never bundled. | A binary from Marketplace is under the agreement that its page there names, which may not allow passing it on. | `build.sh`, `verify` |
+| 3 | IntelliJ IDEA Ultimate, which hirschgarten's build downloads, is only compiled against. `verify` finds no class of it in the result. | It is proprietary. | `verify` allows only the packages of the Bazel plugin's own source and libraries in it |
+| 4 | Every other bundled plugin is built from intellij-community. Nothing from `intellij-plugins`, Ultimate or Marketplace. | Same as 1 | `verify` has the list of allowed plugins |
+| 5 | The runtime is JetBrains Runtime, unmodified. | It is under GPL 2.0 with the Classpath Exception, so it can be passed on with its license files and its source. | `verify`: `jbr/legal` is there. `sources.txt` has the exact source, which the release gets |
+| 5a | The browser is JCEF, as JetBrains has built it but without Microsoft's files (decision 14), in the platform's own plugin for it. It has CEF and Chromium (BSD), with FFmpeg (LGPL 2.1) and many more libraries. | The IDE needs it, for example for Markdown's preview. The licenses allow passing it on with their texts, and FFmpeg's also asks for its source. | `verify`: Chromium's credits are there. `sources.txt` has the sources of JCEF, Chromium and FFmpeg |
+| 6 | The name is **Ratchet IDE**, by Eugene Petrenko, and the domain ratchet-ide.dev. No name has a JetBrains or an Anthropic mark in it, and "unofficial" is on the splash screen, in the description and on the website. | JetBrains' [brand guidelines](https://www.jetbrains.com/company/brand/) forbid its marks in names, imitation, and implied endorsement. Apache 2.0, section 6, grants no trademarks, neither JetBrains' nor Anthropic's. | `verify` |
+| 7 | The icons, the splash screen and the installers' pictures are our own. JetBrains' product logos aren't in the result. | Same as 6 | `verify` looks for the logos by name |
+| 8 | JetBrains' agreements and privacy policy are left out, and the product's settings turn off its statistics and error reports. What it sends hasn't been measured yet. | They are contracts with JetBrains, which isn't the vendor. | `verify`, and the smoke test |
+| 9 | Users may install plugins from JetBrains Marketplace themselves. | JetBrains [says](https://www.jetbrains.com/opensource/intellij-platform/) that its plugins can be "installed on any IDE built on the platform". Each plugin's own license applies to its user. | |
+| 10 | Third-party libraries are listed with their licenses, inside the IDE and as an SPDX file in the release. The platform's own list leaves out JetBrains' libraries and native files, so `components.txt` has every package and native file. | Apache 2.0, section 4, and the libraries' own licenses | `verify`, `spdx.py` |
+| 11 | Nothing is taken from Cursive, Android Studio or another IDE on the platform. | We don't need it, and Cursive isn't open source | Review |
+| 12 | The code in `ide/` is our own, under Apache 2.0. Where the platform's API needs a certain shape, it follows the open-source products in intellij-community, and says so. | | Review |
+| 13 | Left out for lack of a license: the terminal's trained model for completion (`completion-ranking-sh`) and its database of commands (`completion-db-with-extensions`). JetBrains publishes both without a license. | Being downloadable isn't permission. | `without_unlicensed.py`, `verify` |
+| 14 | Left out as proprietary: Microsoft's `d3dcompiler_47.dll` and `dxil.dll` in JCEF for Windows. Windows has the first one itself. | Their terms are for those who have the Windows SDK. | `without_unlicensed.py`, `verify` |
+| 15 | Left out for their content: TextMate (grammars under many licenses), GitHub and GitLab (JetBrains' accounts for signing in), Grazie and the MCP server (LGPL 3 libraries, language models). | Each needs a review of its own first. | `verify` |
+| 16 | LSP support is the platform's own client and the plugin LSP Connection Manager, both from intellij-community. | Apache 2.0 | `verify` |
+| 16a | The documentation from MDN stays, with its attribution. | CC-BY-SA 2.5 allows it with attribution and the same license. | `license-texts.txt`, `NOTICE.txt` |
+| 17 | **JetBrains Marketplace Licensing** (`com.intellij.marketplace`), which paid plugins need, isn't bundled. Users can install it from Marketplace, which offers it for our build number. | It is proprietary, under JetBrains' user agreement. Bundling needs JetBrains' written permission. | `verify` |
+
+## What the release has to have
+
+- In `license/`: `LICENSE.txt`, `NOTICE.txt`, `SOURCES.txt`, the list of third-party libraries, `license-texts.txt`,
+  `component-notices.txt` and `chromium-credits.html`
+- In `jbr/legal/`: the runtime's licenses
+- Next to the downloads: an SPDX file for each, the source archives of `sources.txt`, and `SHA256SUMS`
+
+`verify.py` checks the first two in each download, and the workflow adds the rest.
+
+## Reviews
+
+Codex reviewed the plan and then a real build, on 2026-12-22. After the second review: the source may be published, and
+**downloads may not** until the open points below are settled. So the workflow encrypts its builds.
+
+## Open points for a person
+
+- **The name "Ratchet IDE" isn't cleared by a lawyer.** It replaces an earlier name with "Rattle", Anthropic's name for its language, and
+  still sounds like it. Other developer tools are called Ratchet. Only the US register was searched, on 2026-12-22: no mark there is for a
+  development environment of that name. The EU's register is still to search.
+- **The Bazel plugin compiles against IntelliJ IDEA Ultimate**, which its own build downloads. Nothing of it gets into the result, but
+  whether its terms allow this use for another product is a question for JetBrains or a lawyer.
+- **Sounds, icons and word lists** of the platform have no license of their own. We rely on the license of their repository.
+- **The versions of some native files** in the platform can't be matched to an exact commit of their source.
+- **The network traffic** of the first start hasn't been recorded, so there is no privacy statement yet.
+- **LGPL parts inside Chromium:** whether its sources and our description are enough to rebuild them hasn't been tried.
+- **Some word lists and generated data in libraries**, such as cglib's `words.txt`, have no origin written down.
+- **A lawyer's review**, before the IDE is sold or promoted.
+- **Signing:** see the README. Without certificates, macOS and Windows warn about the downloads.

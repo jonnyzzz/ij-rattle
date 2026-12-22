@@ -1,0 +1,217 @@
+name: IDE
+
+# Builds Ratchet IDE from source for all systems, and starts each build on the system that it is for.
+# Anyone can download the artifacts of a public repository, but what these builds have in them may only be passed on together with
+# the sources, in a release. So the artifacts are encrypted with the secret IDE_BUILD_KEY. Pull requests from forks don't have it.
+# Run by hand on main with "release", it also makes a draft of a release. A person publishes it: see ide/README.md.
+on:
+  push:
+    branches: [main, "ide-check/**"]
+    paths: [ide/**, .github/workflows/ide.yml]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Make a draft of a release, with the last released version of the plugin
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  IDE_BUILD_KEY: ${{ secrets.IDE_BUILD_KEY }}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !inputs.release }}
+
+jobs:
+  version:
+    name: Choose the version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      # The IDE has the version of the plugin in it. A release takes the released plugin, and another build is of the next version
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release || false }}
+        run: |
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v1." --jq '.[].ref')
+          last=$(sed -nE 's#^refs/tags/v1\.([0-9]+)$#\1#p' <<< "$tags" | sort -n | tail -1)
+          if [ "$RELEASE" = true ]; then version="1.$last"; else version="1.$((last + 1))"; fi
+          echo "version=$version" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build for ${{ matrix.os }}
+    needs: version
+    # The platform's build makes the downloads for all systems on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: mac
+            options: -Dintellij.build.target.arch=aarch64 -Dintellij.build.skip.build.steps=mac_dmg
+          - os: linux
+          - os: windows
+    env:
+      RATTLE_VERSION: ${{ needs.version.outputs.version }}
+      RATCHET_IDE_WORK: /mnt/ratchet-ide
+    steps:
+      - name: Make room
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo mkdir -p "$RATCHET_IDE_WORK" && sudo chown "$USER" "$RATCHET_IDE_WORK"
+          df -h / /mnt
+          free -h
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: true
+      - run: python3 -m pip install --user --break-system-packages brotli==1.2.0
+      - run: ide/build.sh sources
+      - name: Get the released plugin
+        if: inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$RATTLE_VERSION" --repo "$GITHUB_REPOSITORY" --pattern "ij-rattle-$RATTLE_VERSION.zip" --dir "$RUNNER_TEMP"
+          echo "RATTLE_PLUGIN_ZIP=$RUNNER_TEMP/ij-rattle-$RATTLE_VERSION.zip" >> "$GITHUB_ENV"
+      - run: ide/build.sh plugins
+      - run: ide/build.sh dist -Dintellij.build.target.os=${{ matrix.os }} ${{ matrix.options }}
+      - if: always()
+        run: df -h / /mnt
+      - name: Encrypt
+        run: |
+          cd "$RATCHET_IDE_WORK/out/artifacts"
+          rm -f ./*.sha* ./*.product-info.json
+          "$GITHUB_WORKSPACE/ide/crypt.sh" encrypt ratchet-ide-*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-${{ matrix.os }}
+          path: /mnt/ratchet-ide/out/artifacts/*.enc
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  check:
+    name: Check on ${{ matrix.name }}
+    needs: [version, build]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS arm64, runner: macos-latest, os: mac, suffix: -aarch64.sit }
+          - { name: Linux x64, runner: ubuntu-24.04, os: linux, suffix: .tar.gz }
+          - { name: Linux arm64, runner: ubuntu-24.04-arm, os: linux, suffix: -aarch64.tar.gz }
+          - { name: Windows x64, runner: windows-2025, os: windows, suffix: .win.zip }
+          - { name: Windows arm64, runner: windows-11-arm, os: windows, suffix: -aarch64.win.zip }
+    defaults:
+      run:
+        shell: bash
+    env:
+      ARCHIVE: built/ratchet-ide-${{ needs.version.outputs.version }}${{ matrix.suffix }}
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built-${{ matrix.os }}
+          path: built
+      - name: Unpack
+        run: |
+          ide/crypt.sh decrypt "$ARCHIVE.enc"
+          mkdir ready
+          case "$RUNNER_OS" in
+            macOS) ditto -xk "$ARCHIVE" ready; ide="ready/Ratchet IDE.app" ;;
+            Linux) tar xzf "$ARCHIVE" -C ready; ide="$(echo ready/*)" ;;
+            Windows) 7z x -bso0 -oready "$ARCHIVE"; ide=ready ;;
+          esac
+          echo "IDE=$ide" >> "$GITHUB_ENV"
+      # Windows has no python3
+      - name: Check what is in it
+        run: $(command -v python3 || command -v python) ide/verify.py "$IDE"
+      - name: Start it
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy xvfb libxtst6 libxi6 libxrender1 libnss3 libgbm1 libasound2t64
+          xvfb-run -a -s "-screen 0 1600x1000x24" python3 ide/smoke.py "$IDE"
+      - name: Start it
+        if: runner.os == 'macOS'
+        run: python3 ide/smoke.py "$IDE"
+      - name: Start it
+        if: runner.os == 'Windows'
+        run: python ide/smoke.py "$IDE"
+      - name: Make the disk image
+        if: runner.os == 'macOS'
+        run: |
+          codesign --verify --deep "$IDE"
+          ln -s /Applications ready/Applications
+          for attempt in 1 2 3; do
+            hdiutil create -volname "Ratchet IDE" -srcfolder ready -fs HFS+ -format UDZO -ov "${ARCHIVE%.sit}.dmg" && break
+            sleep 10
+          done
+          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/dmg" "${ARCHIVE%.sit}.dmg"
+          python3 ide/verify.py "$RUNNER_TEMP/dmg/Ratchet IDE.app"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+          ide/crypt.sh encrypt "${ARCHIVE%.sit}.dmg"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: runner.os == 'macOS'
+        with:
+          name: built-dmg
+          path: built/*.dmg.enc
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  draft:
+    name: Make a draft of the release
+    if: inputs.release && github.ref == 'refs/heads/main'
+    needs: [version, check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: built-*
+          path: release
+          merge-multiple: true
+      - run: ide/crypt.sh decrypt release/*.enc
+      - name: Get the sources for the GPL and the LGPL
+        run: |
+          platform() { sed -n "s/^platform\.$1=//p" ide/versions.properties; }
+          git init -q platform
+          git -C platform fetch -q --depth 1 "$(platform repository)" "$(platform commit)"
+          git -C platform checkout -q FETCH_HEAD
+          python3 ide/sources.py platform release
+      - name: Create the draft
+        run: |
+          # The disk image has the same application
+          rm release/*.sit
+          cp ide/legal/SOURCES.txt ide/legal/NOTICE.txt release/
+          (cd release && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+          cat > notes.md <<NOTES
+          Ratchet IDE $VERSION, with the plugin Rattle and AnTT $VERSION. Unofficial: not affiliated with JetBrains or Anthropic.
+
+          The downloads aren't signed, so macOS and Windows warn before the first start.
+          The source archives here are those of the parts under the GPL and the LGPL: see SOURCES.txt.
+          NOTES
+          gh release create "ide-v$VERSION" release/* --target "$GITHUB_SHA" --title "Ratchet IDE $VERSION" --notes-file notes.md \
+            --draft --prerelease --latest=false
+          echo "The draft is ready. Read ide/README.md before you publish it." >> "$GITHUB_STEP_SUMMARY"

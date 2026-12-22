@@ -1,0 +1,59 @@
+name: IDE platform update
+
+# Looks for a new stable build of the IntelliJ Platform once a day, and proposes it as a pull request with a full build of Ratchet IDE.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  # To start the build of the branch: a push with this workflow's token doesn't
+  actions: write
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  update:
+    name: Look for a new platform
+    if: github.repository == 'jonnyzzz/ij-rattle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Update ide/versions.properties and propose it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 ide/update.py | tee "$RUNNER_TEMP/changes"
+          if git diff --quiet; then
+            echo "Up to date" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          build="$(sed -n 's/^platform.build=//p' ide/versions.properties)"
+          # The Bazel plugin may move without the platform, so the branch's name has all commits in it
+          branch="ide-platform/$build-$(git hash-object ide/versions.properties | cut -c1-8)"
+          if git ls-remote --exit-code origin "refs/heads/$branch" > /dev/null; then
+            echo "Already proposed in the branch $branch" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git switch -c "$branch"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -am "Update the IDE's platform to $build"
+          git push origin "$branch"
+          gh workflow run ide.yml --ref "$branch"
+          {
+            echo "New commits for Ratchet IDE:"
+            echo '```'
+            cat "$RUNNER_TEMP/changes"
+            echo '```'
+            echo "The build of this branch: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/ide.yml?query=branch%3A$branch"
+            echo
+            echo "Before merging, check that it passed, and read what is new in its inventory of third-party components."
+          } > "$RUNNER_TEMP/body"
+          # Needs "Allow GitHub Actions to create and approve pull requests" in the repository's settings. An issue doesn't
+          gh pr create --head "$branch" --title "Update the IDE's platform to $build" --body-file "$RUNNER_TEMP/body" ||
+            gh issue create --title "Update the IDE's platform to $build: branch $branch" --body-file "$RUNNER_TEMP/body"

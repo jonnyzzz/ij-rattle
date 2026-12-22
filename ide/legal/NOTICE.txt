@@ -1,0 +1,39 @@
+Ratchet IDE
+Copyright 2026 Eugene Petrenko
+https://ratchet-ide.dev
+
+Ratchet IDE is unofficial. It is not affiliated with, sponsored or endorsed by JetBrains s.r.o. or Anthropic PBC.
+
+This software includes code from IntelliJ IDEA
+Copyright (C) JetBrains s.r.o.
+https://www.jetbrains.com/idea/
+
+It is built from the open source code of the IntelliJ Platform, with changes in how the product is put together:
+https://github.com/JetBrains/intellij-community, Apache License 2.0
+
+The Bazel plugin is built from https://github.com/JetBrains/hirschgarten and https://github.com/JetBrains/intellij-aspect,
+Apache License 2.0, Copyright (C) JetBrains s.r.o. and contributors. Its plugin.xml and the layout of its files are changed.
+
+The documentation of HTML, CSS, JavaScript and the Web APIs is by Mozilla Contributors, from MDN Web Docs,
+https://developer.mozilla.org, under CC-BY-SA 2.5. JetBrains has converted it into JSON files.
+
+The Java runtime in the folder "jbr" is JetBrains Runtime, unmodified. It is under the GNU General Public License,
+version 2, with the Classpath Exception. Its license files are in "jbr/legal", and its source is at
+https://github.com/JetBrains/JetBrainsRuntime
+
+The browser in the plugin "jcef" is the Chromium Embedded Framework with JetBrains' JCEF, as JetBrains has built it. On
+Windows, Microsoft's d3dcompiler_47.dll and dxil.dll are left out. The licenses of CEF and JCEF are in "cef-license.txt"
+and "jcef-license.txt" in this folder, and those of Chromium's own components in "chromium-credits.html". FFmpeg, which is a part of it, is
+under the GNU Lesser General Public License, version 2.1. Sources: https://github.com/JetBrains/jcef and
+https://chromium.googlesource.com/chromium/src
+
+The terminal has Ghostty's terminal library, https://github.com/ghostty-org/ghostty, MIT License,
+Copyright (c) 2024 Mitchell Hashimoto, Ghostty contributors
+
+The other libraries are listed with their licenses in "third-party-libraries.html". The texts of the licenses are in
+"license-texts.txt", and the notices of the libraries in "component-notices.txt". Where to get the source code of the
+parts that are under the GNU licenses is in "SOURCES.txt".
+
+The license of Ratchet IDE, in "LICENSE.txt", covers the parts written for it. It doesn't replace the licenses above.
+
+IntelliJ IDEA and JetBrains are trademarks of JetBrains s.r.o. All other trademarks belong to their owners.

@@ -100,7 +100,7 @@ plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. O
 - **The domain is set in Settings | Pages**, and not in a `CNAME` file, which GitHub ignores when a workflow deploys.
 - **The page repeats what the README says** about features, limits, installing and supported IDEs. Change both together.
 - **It loads nothing from other sites** and has no scripts, cookies or analytics.
-- **The standalone IDE in development gets a new name**, without "Rattle", which is Anthropic's. Don't call it or the website "Rattle IDE" in public. The plugin stays "Rattle and AnTT", and
+- **The standalone IDE is called Ratchet IDE**, without "Rattle", which is Anthropic's. The plugin stays "Rattle and AnTT", and
   the page must keep saying that both are unofficial.
 - **Nothing commercial on the website:** no prices, payment links, sponsoring or services. The plugin, its description and
   its README have no prices either: JetBrains Marketplace's Developer Agreement, 4.4, forbids any fees for a free plugin.
@@ -147,10 +147,26 @@ The recipient's subscription then ends after the year, unless they have added a 
 **Canceling is by hand too:** cancel the subscription at the end of its period when the subscriber writes. Stripe's customer portal
 would let them do it, and isn't set up.
 
+## Ratchet IDE
+
+`ide/` builds our own IDE from the source of the IntelliJ Platform. [Its README](../ide/README.md) says how, and
+[LEGAL.md](../ide/LEGAL.md) has the decisions about other people's code. Read that before you add anything to the IDE.
+
+- **Bundle nothing that isn't built from open source**, and nothing from Marketplace.
+- **What `verify.py` reports is new to the IDE.** Find out its origin and license first, and only then add it to `components.txt`.
+- **A bundled plugin is read more strictly than an installed one.** Every module in its `plugin.xml` has to be there, or the IDE
+  leaves the whole plugin out with only a warning in the log. So `smoke.py` compares the loaded plugins with the list.
+- **The name Ratchet IDE isn't cleared by a lawyer yet**: see the open points in LEGAL.md.
+
 ## Decisions
 
 - **No LSP client, and no download or build of Rattle's tools**, until there are official binaries for every operating
   system. Then the plugin is to download one. Until then, language features go into the plugin's own PSI. (2026-12-21)
+- **The IDE bundles the platform's LSP client and its settings**, so that users can connect `antt lsp` themselves. The plugin
+  still has no LSP code. (2026-12-22)
+- **The IDE has the plugin's version, and the platform's build number**, as Android Studio does. (2026-12-22)
+- **Learning Rattle in the IDE** is [an epic](https://github.com/jonnyzzz/ij-rattle/issues/5). Copy nothing from the course
+  until its author allows it.
 - **`.rs` files stay with the IDE's Rust support.**
 
 ## Current state
@@ -162,7 +178,7 @@ As of 2026-12-22:
   uploaded by hand, so don't run the Publish workflow for it. Once it is approved: clear "pre-release" on the GitHub release
   and make it the latest, and make Marketplace the first way to install in the README
   and on the website, which now say that the review is going on.
-- **The website is live.** Still open: `www` has no DNS record, the domain isn't verified in the GitHub account, and
+- **The website is live** at its new domain. Still open: `www` leads to a 404, the domain isn't verified in the GitHub account, and
   Enforce HTTPS is off, as [above](#website).
 - **The Publish workflow has never run.** It needs the secret `JETBRAINS_MARKETPLACE_TOKEN`.
 - **Untested:** the plugin next to [another one called Rattle](https://plugins.jetbrains.com/plugin/37583)

@@ -1,0 +1,24 @@
+<!-- What the core of the IDE consists of. The sets are the platform's own. The bundled plugins are in RatchetIdeProperties. -->
+<idea-plugin xmlns:xi="http://www.w3.org/2001/XInclude">
+  <id>com.intellij</id>
+  <name>IDEA CORE</name>
+  <module value="com.intellij.modules.platform"/>
+  <module value="com.intellij.modules.lang"/>
+  <module value="com.intellij.modules.lang.actions"/>
+
+  <xi:include href="/META-INF/intellij.moduleSets.ide.common.xml"/>
+  <xi:include href="/META-INF/intellij.moduleSets.compose.runtime.xml"/>
+  <xi:include href="/META-INF/intellij.moduleSets.platform.resources.defaults.xml"/>
+  <!-- The Bazel plugin needs intellij.platform.rd.community -->
+  <xi:include href="/META-INF/intellij.moduleSets.rd.common.xml"/>
+
+  <content namespace="jetbrains">
+    <!-- The project view and New File, which each product adds by itself -->
+    <module name="intellij.platform.customization.min"/>
+    <!-- Ours. A module of its own, because it replaces a service of the core, which has to be there before -->
+    <module name="ratchet.ide.customization" loading="embedded"/>
+  </content>
+  <content>
+    <module name="intellij.libraries.sqlite"/>
+  </content>
+</idea-plugin>

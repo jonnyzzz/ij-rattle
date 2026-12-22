@@ -1,0 +1,193 @@
+# What a built Ratchet IDE may consist of. verify.py reports everything that isn't here.
+#
+#   package | the start of a Java package | what it is | its license
+#   native  | the name of a native file, with * | what it is | its license
+#   file    | the name of another file that needs an approval | what it is | its license
+#
+# "platform" is source code of intellij-community that the build compiles, "hirschgarten" is that of the Bazel plugin.
+# The licenses of libraries are those in their own repositories or Maven metadata.
+
+# --- Ours
+package | com/jonnyzzz | this repository | Apache 2.0
+
+# --- The platform, and its plugins
+package | com/intellij | platform, hirschgarten | Apache 2.0
+#         com/intellij has two other origins: com/intellij/util/ui in intellij.libraries.java.compatibility.jar is
+#         https://github.com/JetBrains/intellij-deps-java-compatibility, GPL 2.0 with the Classpath Exception, and com/intellij/aspect is
+#         https://github.com/JetBrains/intellij-aspect, Apache 2.0
+package | externalApp | platform | Apache 2.0
+package | git4idea | platform | Apache 2.0
+package | icons | platform | Apache 2.0
+package | andel | platform: fleet | Apache 2.0
+package | fleet | platform: fleet | Apache 2.0
+package | com/jetbrains/jsonSchema | platform | Apache 2.0
+package | com/jetbrains/rhizomedb | platform: fleet | Apache 2.0
+package | org/intellij | platform, and the library markdown | Apache 2.0
+package | org/jetbrains | platform, hirschgarten, and JetBrains' libraries: annotations, compose, diogen, jewel, nativecerts, skiko, zip-signer | Apache 2.0
+package | org/editorconfig | platform | Apache 2.0
+package | org/toml | platform | Apache 2.0
+
+# --- JetBrains' libraries that come as binaries. Their Maven metadata or repositories say Apache 2.0, where nothing else is written
+package | com/jediterm | https://github.com/JetBrains/jediterm | Apache 2.0, LGPL 3.0 as an option
+package | com/jetbrains | https://github.com/JetBrains/JetBrainsRuntimeApi, and those below | Apache 2.0
+package | com/jetbrains/JBR | https://github.com/JetBrains/JetBrainsRuntimeApi | Apache 2.0
+package | com/jetbrains/cef | https://github.com/JetBrains/jcef | BSD 3-Clause
+package | com/jetbrains/exported | https://github.com/JetBrains/JetBrainsRuntimeApi | Apache 2.0
+package | com/jetbrains/fus | com.jetbrains.fus.reporting | Apache 2.0
+package | com/jetbrains/infra | https://github.com/JetBrains/download-pgp-verifier | Apache 2.0
+package | com/jetbrains/plugin | https://github.com/JetBrains/plugin-blockmap-patches | Apache 2.0
+package | com/jetbrains/rd | https://github.com/JetBrains/rd | Apache 2.0
+package | com/pty4j | https://github.com/JetBrains/pty4j | EPL 1.0
+package | io/ktor | https://github.com/ktorio/ktor | Apache 2.0
+package | jetbrains/buildServer | https://github.com/JetBrains/TeamCity.ServiceMessages | Apache 2.0
+package | kotlin | Kotlin | Apache 2.0
+package | kotlinx | Kotlin's libraries | Apache 2.0
+package | one/util | https://github.com/amaembo/streamex | Apache 2.0
+package | gnu/trove | https://github.com/JetBrains/intellij-deps-trove4j | LGPL 2.1
+package | org/GNOME | https://github.com/JetBrains/intellij-deps-java-atk-wrapper | LGPL 2.1
+
+# --- Other libraries. All are in third-party-libraries.html, with their licenses
+package | _COROUTINE | kotlinx.coroutines | Apache 2.0
+package | android/annotation | gRPC | Apache 2.0
+package | androidx | Jetpack Compose | Apache 2.0
+package | coil3 | Coil | Apache 2.0
+package | com/amazon | Ion | Apache 2.0
+package | com/dd | plist library | MIT
+package | com/dynatrace | hash4j | Apache 2.0
+package | com/esotericsoftware | Kryo | BSD 3-Clause
+package | com/fasterxml | Jackson | Apache 2.0
+package | com/github | Caffeine, JSVG, proxy-vole | Apache 2.0, MIT
+package | com/google | Guava, Gson, Protobuf, gRPC, Bazel's protocols | Apache 2.0, BSD 3-Clause
+package | com/googlecode | JavaEWAH, in JGit | Apache 2.0
+package | com/hankcs | Aho-Corasick | Apache 2.0
+package | com/hierynomus | sshj | Apache 2.0
+package | com/jayway | JsonPath | Apache 2.0
+package | com/jcraft | JZlib, jsch-agent-proxy | BSD 3-Clause
+package | com/jgoodies | JGoodies | BSD 2-Clause
+package | com/michaelbaranov | Microba | BSD 3-Clause
+package | com/networknt | json-schema-validator | Apache 2.0
+package | com/opencsv | opencsv | Apache 2.0
+package | com/sampullara | cli-parser | Apache 2.0
+package | com/sun | JNA, JAXB, Activation | Apache 2.0, CDDL 1.1
+package | com/thaiopensource | Jing | BSD 3-Clause
+package | com/thoughtworks | XStream | BSD 3-Clause
+package | com/typesafe | Typesafe Config | Apache 2.0
+package | delight | Rhino sandbox | Apache 2.0
+package | dk/brics | Automaton | BSD 2-Clause
+package | io/github | ClassGraph, semver, mxparser | MIT, Apache 2.0
+package | io/grpc | gRPC | Apache 2.0
+package | io/netty | Netty | Apache 2.0
+package | io/opentelemetry | OpenTelemetry | Apache 2.0
+package | io/perfmark | PerfMark, in gRPC | Apache 2.0
+package | it/unimi | fastutil | Apache 2.0
+package | javax/activation | JavaBeans Activation Framework | CDDL 1.1
+package | javax/annotation | Common Annotations | CDDL 1.1
+package | javax/xml | JAXB | CDDL 1.1
+package | jp/gr | ISO RELAX | MIT
+package | net/i2p | EdDSA, in sshj | CC0
+package | net/jcip | JCIP annotations | Creative Commons 2.5 Attribution
+package | net/jpountz | LZ4 | Apache 2.0
+package | net/miginfocom | MigLayout | BSD 3-Clause
+package | net/minidev | json-smart, in JsonPath | Apache 2.0
+package | net/n3 | NanoXML | zlib/libpng
+package | net/schmizz | sshj | Apache 2.0
+package | net/sf | cglib | Apache 2.0
+package | nonapi/io | ClassGraph | MIT
+package | okio | Okio | Apache 2.0
+package | org/HdrHistogram | HdrHistogram | CC0
+package | org/apache | Apache's libraries | Apache 2.0
+package | org/bouncycastle | Bouncy Castle | MIT
+package | org/cef | JCEF | BSD 3-Clause
+package | org/codehaus | Aalto, Plexus | Apache 2.0
+package | org/commonmark | commonmark-java | BSD 2-Clause
+package | org/ec4j | ec4j | Apache 2.0
+package | org/eclipse | JGit, LSP4J, Maven Resolver, Xtext's xbase.lib | Eclipse Distribution License 1.0, EPL 2.0
+package | org/freedesktop | dbus-java and libsecret bindings | MIT
+package | org/h2 | MVStore | MPL 2.0 or EPL 1.0
+package | org/imgscalr | imgscalr | Apache 2.0
+package | org/ini4j | ini4j | Apache 2.0
+package | org/iso_relax | ISO RELAX | MIT
+package | org/java_websocket | Java-WebSocket | MIT
+package | org/jaxen | Jaxen | BSD 3-Clause
+package | org/jcodings | JCodings, in Joni | MIT
+package | org/jdom | JDOM | JDOM License
+package | org/joni | Joni | MIT
+package | org/jsoup | jsoup | MIT
+package | org/jspecify | JSpecify | Apache 2.0
+package | org/jvnet | WinP | MIT
+package | org/kohsuke | RNGOM | MIT
+package | org/mozilla | Rhino | MPL 2.0
+package | org/nibor | autolink-java | MIT
+package | org/objectweb | ASM | BSD 3-Clause
+package | org/picocontainer | PicoContainer | BSD 3-Clause
+package | org/relaxng | RELAX NG datatype | BSD 3-Clause
+package | org/slf4j | SLF4J | MIT
+package | org/snakeyaml | SnakeYAML Engine | Apache 2.0
+package | org/sonatype | Maven Resolver | Apache 2.0
+package | org/sqlite | sqlite-jdbc's classes | Apache 2.0
+package | org/tartarus | Snowball, in Lucene | BSD 3-Clause
+package | org/tukaani | XZ for Java | CC0
+package | org/w3c | DOM, in Xerces | W3C, Apache 2.0
+package | org/xmlpull | XmlPull | CC0
+package | org/yaml | SnakeYAML | Apache 2.0
+package | tools/jackson | Jackson 3 | Apache 2.0
+
+# --- Native files of the platform. Their sources are in intellij-community, mostly in the folder native
+native  | ratchet-ide* | XPlatLauncher, the platform's launcher, with our icon | Apache 2.0
+native  | restarter* | native/restarter | Apache 2.0
+native  | fsnotifier* | native/fsNotifier, native/WinFsNotifier | Apache 2.0
+native  | printenv | native/MacEnvReader | Apache 2.0
+native  | libnst64.dylib | native/MacTouchBar | Apache 2.0
+native  | libmacscreenmenu64.dylib | native/MacScreenMenu | Apache 2.0
+native  | elevator.exe | native/WinElevator | Apache 2.0
+native  | launcher.exe | native/WinElevator | Apache 2.0
+native  | WinProcessListHelper.exe | native/WinProcessListHelper | Apache 2.0
+native  | WinShellIntegrationBridge.dll | native/WinShellIntegration | Apache 2.0
+native  | wslproxy | native/WslTools | Apache 2.0
+native  | wslhash | native/WslTools | Apache 2.0
+native  | ttyfix | native/WslTools | Apache 2.0
+native  | libsqliteij.* | platform/sqlite, with SQLite in the public domain | Apache 2.0
+native  | sqliteij.dll | the same | Apache 2.0
+
+# --- Native files of the libraries
+native  | *netty_tcnative* | Netty's tcnative with BoringSSL, in gRPC | Apache 2.0, and BoringSSL's: OpenSSL, ISC, MIT
+native  | *netty_transport_native_epoll* | Netty, in gRPC | Apache 2.0
+native  | libatk-wrapper-*.so | java-atk-wrapper | LGPL 2.1
+native  | liblz4-java.* | lz4-java, with LZ4 | Apache 2.0, BSD 2-Clause
+native  | libsqlitejdbc.* | sqlite-jdbc, with SQLite in the public domain | Apache 2.0
+native  | sqlitejdbc.dll | the same | Apache 2.0
+native  | sendctrlc*.exe | WinP | MIT
+native  | winp*.dll | WinP | MIT
+native  | *jnidispatch.* | JNA, with libffi | Apache 2.0, MIT
+native  | *skiko-*.* | Skiko, with Skia | Apache 2.0, BSD 3-Clause
+native  | icudtl.dat | ICU, in Skiko and Chromium | Unicode
+native  | libpty.* | pty4j | EPL 1.0
+native  | pty4j-unix-spawn-helper | pty4j | EPL 1.0
+native  | winpty* | winpty, in pty4j | MIT
+native  | conpty.dll | Windows Terminal, in pty4j | MIT
+native  | OpenConsole.exe | Windows Terminal, in pty4j | MIT
+native  | cyglaunch.exe | pty4j, built with Cygwin | EPL 1.0
+native  | win-helper.dll | pty4j | EPL 1.0
+native  | libghostty-vt.* | Ghostty's terminal library | MIT
+native  | ghostty-vt.dll | the same | MIT
+
+# --- JCEF: CEF and Chromium. Their licenses are in license/chromium-credits.html
+native  | jcef Helper* | JCEF | BSD 3-Clause
+native  | jcef_helper* | JCEF | BSD 3-Clause
+native  | cef_server* | JCEF | BSD 3-Clause
+native  | *jcef.* | JCEF | BSD 3-Clause
+native  | *shared_mem_helper.* | JCEF | BSD 3-Clause
+native  | Chromium Embedded Framework | CEF | BSD 3-Clause and others
+native  | libcef.* | CEF | BSD 3-Clause and others
+native  | libcef_sandbox.dylib | CEF | BSD 3-Clause
+native  | chrome_elf.dll | Chromium | BSD 3-Clause
+native  | chrome-sandbox | Chromium | BSD 3-Clause
+native  | libEGL.* | ANGLE | BSD 3-Clause
+native  | libGLESv2.* | ANGLE | BSD 3-Clause
+native  | *vk_swiftshader.* | SwiftShader | Apache 2.0
+native  | libvulkan.so.1 | Vulkan's loader | Apache 2.0
+native  | dxcompiler.dll | Microsoft's open-source DirectX Shader Compiler, on LLVM | NCSA
+native  | vulkan-1.dll | Vulkan's loader | Apache 2.0
+
+# --- Other files
+file    | Roboto-Light.ttf | Google's font Roboto | Apache 2.0

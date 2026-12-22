@@ -6,3 +6,6 @@ out/
 .idea/
 *.iml
 .DS_Store
+!ide/product/**/*.iml
+ide/.work/
+__pycache__/

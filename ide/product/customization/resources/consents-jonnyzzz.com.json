@@ -1,0 +1,10 @@
+[
+  {
+    "consentId": "ratchet.ide.none",
+    "version": "1.0",
+    "printableName": "None",
+    "text": "Ratchet IDE asks for no consents, because it collects no data. Without any entry the platform's settings page for consents fails, so this one is marked as deleted, and isn't shown.",
+    "accepted": false,
+    "deleted": true
+  }
+]
