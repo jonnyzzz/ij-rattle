@@ -40,6 +40,15 @@ class LicenseTest {
       String result = of.invoke(statuses, c[0], c[1], c[2], now).toString();
       check(result.startsWith((String) c[3]), c[3] + " expected, and not " + result);
     }
+    // Who forbids analytics on a computer
+    Class<?> config = Class.forName("com.jonnyzzz.ratchet.ide.Config");
+    Method forbidden = config.getMethod("analyticsForbidden", Map.class);
+    forbidden.setAccessible(true);
+    Object[][] environments = {
+      {Map.of(), false}, {Map.of("RATCHET_IDE_ANALYTICS", "0"), true}, {Map.of("RATCHET_IDE_ANALYTICS", " OFF "), true}, {Map.of("RATCHET_IDE_ANALYTICS", "1"), false},
+      {Map.of("DO_NOT_TRACK", "1"), true}, {Map.of("DO_NOT_TRACK", "0"), false}, {Map.of("DO_NOT_TRACK", ""), false}, {Map.of("RATCHET_IDE_ANALYTICS", "1", "DO_NOT_TRACK", "1"), true},
+    };
+    for (Object[] e : environments) check(forbidden.invoke(config.getField("INSTANCE").get(null), e[0]).equals(e[1]), e[0] + " has to give " + e[1]);
     System.out.println(checks + " checks of license keys and the trial passed");
   }
 }

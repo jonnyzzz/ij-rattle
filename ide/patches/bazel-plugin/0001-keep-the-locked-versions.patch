@@ -1,0 +1,15 @@
+The lock file of the plugin's sources may be behind their MODULE.bazel, which fails the build. This keeps the locked
+versions with their checksums, and doesn't resolve them anew.
+
+diff --git a/MODULE.bazel b/MODULE.bazel
+index 535aee868728..bd18c8e13cb1 100644
+--- a/MODULE.bazel
++++ b/MODULE.bazel
+@@ -62,6 +62,7 @@ maven.install(
+         "org.jetbrains:annotations",
+         "net.java.dev.jna:jna-platform",
+     ],
++    fail_if_repin_required = False,
+     lock_file = "//:maven_install.json",
+     repositories = [
+         "https://cache-redirector.jetbrains.com/maven-central",

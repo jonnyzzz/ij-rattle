@@ -17,13 +17,13 @@
 <main class="wrap text">
 <h1>Privacy policy</h1>
 <p class="note">December 22, 2026</p>
-<p class="lead">Ratchet IDE never sends your code, file names or name to me. It sends usage analytics only if you say yes, and you can change that at any time.</p>
+<p class="lead">Analytics and license checks never send your code, file names or name. Ratchet IDE sends usage analytics only if you say yes, and you can change that at any time.</p>
 
 <h2>Who is responsible</h2>
 <p>Eugene Petrenko, <a href="https://jonnyzzz.com">jonnyzzz.com</a>. Write to me through <a href="https://jonnyzzz.com/support">my support page</a>.</p>
 
 <h2>Usage analytics in the IDE, only with your consent</h2>
-<p><strong>No build does this yet.</strong> Once one does, the IDE asks you at its first start, and nothing is selected for you. If you say yes, it sends this at most once a day:</p>
+<p><strong>No build does this yet.</strong> Once a build does, the IDE asks you at its first start, and nothing is selected for you. If you say yes, it sends this at most once a day:</p>
 <div class="scroll"><table>
   <tr><th>Value</th><th>Example</th><th>Why</th></tr>
   <tr><td>A random ID of the installation</td><td><code>3f0c…</code></td><td>To count how many installations are in use, and for how long</td></tr>
@@ -33,31 +33,45 @@
 <ul>
   <li><strong>The ID is random.</strong> It isn't made from your computer, name, network or license. It appears only after your yes, and a no deletes it from your computer.</li>
   <li><strong>It is still personal data.</strong> The ID stays the same from day to day, so the data is pseudonymous and not anonymous. I don't connect it with you, your license or your payment.</li>
-  <li><strong>Where it goes:</strong> to <a href="https://posthog.com">PostHog</a>, which stores it for me in the USA. PostHog takes part in the EU-US Data
-    Privacy Framework, and its <a href="https://posthog.com/dpa">data processing agreement</a> has the EU's Standard Contractual Clauses. Like every server, PostHog's receives your IP address with the request. I have it dropped, and no place is worked out from it.</li>
+  <li><strong>To rule it out for a whole computer,</strong> set the environment variable <code>RATCHET_IDE_ANALYTICS=0</code>, or <code>DO_NOT_TRACK=1</code>. Then the IDE
+    sends no analytics, makes no ID, removes an earlier one and doesn't ask, whatever its settings say. It can still renew a license key. Companies can set it for everybody. Without it, the IDE still sends nothing before your yes.</li>
+  <li><strong>Where it goes:</strong> to <a href="https://posthog.com">PostHog</a>, which stores it for me in the USA. PostHog works for me under its
+    <a href="https://posthog.com/dpa">data processing agreement</a>. The USA doesn't protect data in the same way as the EU. Like every server, PostHog's receives your IP address with the request. The IDE asks it not to work out a place from the
+    address and not to make a profile of a person. Before the first build with analytics, I turn on PostHog's setting that keeps the address out of the stored data.</li>
   <li><strong>Legal basis:</strong> your consent, Article 6(1)(a) of the GDPR. To take it back, open <strong>Help | Ratchet IDE Subscription and Privacy</strong>. That doesn't change what was allowed before.</li>
-  <li><strong>How long:</strong> at most 12 months.</li>
+  <li><strong>How long:</strong> for a year. PostHog then deletes it with its monthly cleanup, which can take about two more months, and its backups two weeks after that.</li>
+  <li><strong>Who gets it:</strong> only PostHog and I. I don't sell it or use it for ads, and no decision about you is made from it.</li>
 </ul>
 
+<h2>When you write to me</h2>
+<p>I use your address and message to answer you, and delete them when that is done and no law makes me keep them. The basis is our contract, or my interest in answering, Article 6(1)(b) and (f).</p>
+
 <h2>Your license key</h2>
-<p>If you enter a license key, the IDE sends that key to my license service, at most once a day and only in the last weeks before its end, to renew it. The key has
+<p>If you enter a license key, the IDE sends that key to my license service, at most once a day, from 20 days before its end until 30 days after, to renew it. The key has
   Stripe's number of your subscription and its plan and end, but not your name or email address. The service runs at Cloudflare, asks Stripe whether the subscription
-  is active, and stores nothing. The basis is our contract, Article 6(1)(b).</p>
+  is active, and has no storage of its own. Like every server, Cloudflare's gets your IP address. The basis is our contract, Article 6(1)(b).</p>
 
 <h2>Paying</h2>
 <p><a href="https://stripe.com/privacy">Stripe</a> takes your payment, email address and billing details. I can see them there, except for your full card number.
+  If your company or somebody who gives you a gift buys the subscription, I get from them what they enter about you.
   I keep what tax law makes me keep, for as long as it says.</p>
 
 <h2>Other connections that the IDE makes</h2>
-<p>JetBrains' statistics and automatic error reports are turned off. The IDE contacts others when you use what needs them, and their privacy policies apply:
-  JetBrains Marketplace, when you look for, install or update plugins, your Git servers, and the addresses that Bazel, language servers and web previews open.</p>
+<p>JetBrains' statistics and automatic error reports are turned off, and the IDE doesn't use JetBrains Marketplace. It contacts others when you use what needs them, and their
+  privacy policies apply: your Git servers, plugin repositories that you add, <a href="https://www.schemastore.org">schemastore.org</a> for the list of schemas for JSON and YAML files
+  (off in <strong>Settings | Languages &amp; Frameworks | Schemas and DTDs | Remote JSON Schemas</strong>), and the addresses that Bazel, language servers and web previews open.</p>
+
+<p>If you report a bug from the Help menu, your browser opens GitHub with the text of the report in the address. Read it before you send it. Everybody can see it then.</p>
 
 <h2>This website</h2>
 <p>It has no cookies, scripts or analytics. GitHub hosts it and Cloudflare delivers it. Both receive your IP address and browser's name to do so, and to keep the site safe.</p>
 
 <h2>Your rights</h2>
-<p>You can ask for access, correction, deletion, restriction or a copy of your data, object to its use, and complain to a data protection authority. For analytics, I can only
-  find your data with the random ID, so send it with your request. It is in <code>ratchet-ide.xml</code>, in the IDE's settings folder.</p>
+<p>You can ask for access, correction, deletion or restriction, and for a copy of your data to take elsewhere. You can take back a consent at any time, and complain to the data
+  protection authority where you live. <strong>You can also object</strong> to a use that is based on my interests, for reasons of your own situation. You don't have to give any data for
+  analytics. Without those for paying and the license key, I can't give you a subscription.</p>
+<p>For analytics, I can only find your data with the random ID. <strong>Help | Ratchet IDE Subscription and Privacy</strong> shows it. Copy it before you turn analytics off, because
+  that deletes it from your computer. Don't send me the whole settings file: it also has your license key.</p>
 </main>
 <footer class="wrap">
   <p>© 2026 Eugene Petrenko, <a href="https://jonnyzzz.com">jonnyzzz.com</a>. Ratchet IDE is unofficial. It isn't affiliated with or

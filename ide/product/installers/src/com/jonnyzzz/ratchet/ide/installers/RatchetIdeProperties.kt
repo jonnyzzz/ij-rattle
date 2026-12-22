@@ -54,7 +54,9 @@ class RatchetIdeProperties(private val home: Path) : ProductProperties() {
       // JetBrains' agreements, and the logos of its products
       layout.excludeFromModule("intellij.platform.resources",
                                listOf("eua*.html", "cwmGuestEua.html", "PrivacyPolicy*.html", "privacyEap.html", "consents*.json"))
-      layout.excludeFromModule("intellij.platform.icons", listOf("idea_logo_welcome*.png", "ultimate/ideaUltimatePromo*.svg", "ultimate/pycharm*.svg"))
+      layout.excludeFromModule("intellij.platform.icons", listOf("idea_logo_welcome*.png", "ultimate/ideaUltimatePromo*.svg", "ultimate/pycharm*.svg",
+                                                                   "modifiers/jetbrains*.svg", "welcome/learnTab/jetBrainsAcademy*.svg"))
+      layout.excludeFromModule("intellij.settingsSync.core", "icons/expui/jetBrains*.svg")
       layout.excludeFromModule("intellij.platform.ide.impl", "images/*Banner*.png")
     }
 

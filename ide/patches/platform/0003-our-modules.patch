@@ -1,0 +1,16 @@
+Adds the modules of ide/product to the project, in the order that the platform's own tool keeps.
+
+diff --git a/.idea/modules.xml b/.idea/modules.xml
+index d471ab7b0eff..75405309d281 100644
+--- a/.idea/modules.xml
++++ b/.idea/modules.xml
+@@ -2468,6 +2468,8 @@
+       <module fileurl="file://$PROJECT_DIR$/plugins/kotlin/util/test-generator-all/kotlin.util.test-generator-all.iml" filepath="$PROJECT_DIR$/plugins/kotlin/util/test-generator-all/kotlin.util.test-generator-all.iml" />
+       <module fileurl="file://$PROJECT_DIR$/plugins/kotlin/util/test-generator-api/kotlin.util.test-generator-api.iml" filepath="$PROJECT_DIR$/plugins/kotlin/util/test-generator-api/kotlin.util.test-generator-api.iml" />
+       <module fileurl="file://$PROJECT_DIR$/plugins/kotlin/util/test-generator-fir/kotlin.util.test-generator-fir.iml" filepath="$PROJECT_DIR$/plugins/kotlin/util/test-generator-fir/kotlin.util.test-generator-fir.iml" />
++      <module fileurl="file://$PROJECT_DIR$/rattle/customization/ratchet.ide.customization.iml" filepath="$PROJECT_DIR$/rattle/customization/ratchet.ide.customization.iml" />
++      <module fileurl="file://$PROJECT_DIR$/rattle/installers/ratchet.ide.installers.iml" filepath="$PROJECT_DIR$/rattle/installers/ratchet.ide.installers.iml" />
+     </modules>
+   </component>
+ </project>
+\ No newline at end of file

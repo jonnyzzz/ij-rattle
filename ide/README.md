@@ -32,7 +32,7 @@ On macOS, add `-Dintellij.build.skip.build.steps=mac_dmg` if the disk image hang
 
 ## How it works
 
-1. `build.sh sources` gets the commits in `versions.properties`, takes out what has no license (`without_unlicensed.py`), and copies
+1. `build.sh sources` gets the commits in `versions.properties`, applies the patches in `patches`, and copies
    `product/`, `images/generated/` and `legal/` into the platform's project as the folder `rattle`.
 2. `build.sh plugins` builds our plugin, and the Bazel plugin from [its source](https://github.com/JetBrains/hirschgarten).
    `unpack_bazel_plugin.py` changes its layout to that of a bundled plugin.

@@ -157,6 +157,13 @@ would let them do it, and isn't set up.
 [LEGAL.md](../ide/LEGAL.md) has the decisions about other people's code. Read that before you add anything to the IDE.
 
 - **Bundle nothing that isn't built from open source**, and nothing from Marketplace.
+- **Change other people's source only with a patch in `ide/patches`**, one for each reason, with the reason at its top. If a patch doesn't fit after an
+  update of the platform, make it anew from the changed source with `git diff`.
+- **The Bazel plugin compiles against our own platform**, `ide/product/sdk`, and its build can't reach JetBrains' servers for IDEs and plugins. To bring back
+  its modules for Java, Kotlin or Python, add those plugins from intellij-community to the IDE and the SDK, after a review of their licenses.
+  Those for Go and Code With Me need proprietary plugins, so they stay out.
+- **The IDE has no JetBrains Marketplace.** Its address in `RatchetApplicationInfo.xml` leads nowhere on purpose. (2026-12-22)
+- **`smoke.py` fails if the IDE asks for a server that isn't in its list.** Name a new one in the privacy policy first.
 - **What `verify.py` reports is new to the IDE.** Find out its origin and license first, and only then add it to `components.txt`.
 - **A bundled plugin is read more strictly than an installed one.** Every module in its `plugin.xml` has to be there, or the IDE
   leaves the whole plugin out with only a warning in the log. So `smoke.py` compares the loaded plugins with the list.
@@ -166,6 +173,7 @@ would let them do it, and isn't set up.
   The terms, and not the code, decide who needs a subscription.
 - **License keys are signed with Ed25519.** The IDE has only the public key. `ide/test/test.sh` checks that it and the service agree.
 - **Analytics need a yes** that nobody has selected for the user, and a random ID that is made only then. It is pseudonymous data, not anonymous.
+  `RATCHET_IDE_ANALYTICS=0` or `DO_NOT_TRACK=1` forbids them on a computer, whatever the settings say.
 - **Values in `ratchet-ide.properties` are public.** Empty ones turn their feature off, as all are now.
 
 ## Decisions

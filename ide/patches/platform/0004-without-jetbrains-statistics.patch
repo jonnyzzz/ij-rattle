@@ -1,0 +1,19 @@
+JetBrains' usage statistics are off without the user's consent, but the IDE still gets their settings from resources.jetbrains.com
+at each start. This stops the job that does it, and with it any sending. See LEGAL.md, decision 8.
+
+diff --git a/platform/statistics/src/com/intellij/internal/statistic/updater/StatisticsJobsScheduler.kt b/platform/statistics/src/com/intellij/internal/statistic/updater/StatisticsJobsScheduler.kt
+index 51e19ed8d2c4..fcecc44685d7 100644
+--- a/platform/statistics/src/com/intellij/internal/statistic/updater/StatisticsJobsScheduler.kt
++++ b/platform/statistics/src/com/intellij/internal/statistic/updater/StatisticsJobsScheduler.kt
+@@ -36,9 +36,8 @@ internal class StatisticsJobsScheduler : ApplicationActivity {
+   private val sendJobs = ConcurrentHashMap<String, Job>()
+ 
+   init {
+-    if (ApplicationManager.getApplication().isUnitTestMode) {
+-      throw ExtensionNotApplicableException.create()
+-    }
++    // Ratchet IDE isn't JetBrains' product, and neither sends its statistics nor asks for their settings
++    throw ExtensionNotApplicableException.create()
+   }
+ 
+   override suspend fun execute() {

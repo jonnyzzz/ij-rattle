@@ -19,6 +19,17 @@ LICENSES = ("Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "EPL-1.0", "EPL
             "Classpath-exception-2.0", "CC-BY-2.5", "CC0-1.0", "OFL-1.1", "Unicode-3.0", "Zlib", "W3C", "Plexus", "NCSA", "CC-BY-SA-2.5", "OpenSSL", "ISC")
 NOTICE = re.compile(r"^(META-INF/|META-INF/licenses?/|licenses?/)?[^/]*(licen[sc]e|notice|copying|copyright)[^/]*(\.txt|\.md|\.html)?$", re.I)
 
+# These are in files that aren't JARs, or whose JARs have no notice
+MORE = {
+    "JNA": "java-native-access/jna/5.19.1/LICENSE",
+    "libffi, in JNA": "java-native-access/jna/5.19.1/native/libffi/LICENSE",
+    "Skiko": "JetBrains/skiko/v0.156.0/LICENSE",
+    "Skia, in Skiko. The libraries inside Skia, such as HarfBuzz, ICU, FreeType and libpng, are also in Chromium: see chromium-credits.html": "JetBrains/skia/m156-24300fbbcb/LICENSE",
+    "Ghostty's terminal library": "JetBrains/ghostty/108cacb17/LICENSE",
+}
+# The platform's build only uses these for plugins that the IDE doesn't have
+NOT_IN_THE_IDE = ("hunspell-", "openhtmltopdf-", "languagetool", "language-", "model-license", "junit", "testng")
+
 jars, output = map(pathlib.Path, sys.argv[1:])
 line = "=" * 100
 
@@ -30,14 +41,19 @@ for name in LICENSES:
 
 notices = {}
 for jar in sorted(jars.glob("*/file/*.jar")):
-    if jar.name.endswith("-sources.jar"): continue
+    if jar.name.endswith("-sources.jar") or jar.name.startswith(NOT_IN_THE_IDE): continue
     try:
         with zipfile.ZipFile(jar) as file:
             for name in file.namelist():
                 if NOTICE.match(name) and not name.endswith((".class", "/")):
-                    text = file.read(name).decode("utf-8", "replace").replace("\r\n", "\n").strip()
+                    data = file.read(name)
+                    if b"\0" in data: continue  # Not a text
+                    text = data.decode("utf-8", "replace").replace("\r\n", "\n").strip()
                     if text: notices.setdefault(hashlib.sha256(text.encode()).digest(), (text, []))[1].append(jar.name)
     except zipfile.BadZipFile: pass
+for name, address in MORE.items():
+    text = subprocess.run(["curl", "-fsSL", "--retry", "5", "--retry-all-errors", f"https://raw.githubusercontent.com/{address}"], check=True, capture_output=True).stdout
+    notices.setdefault(hashlib.sha256(text).digest(), (text.decode().strip(), []))[1].append(name)
 if len(notices) < 50: sys.exit(f"Only {len(notices)} notices in the JARs in {jars}")
 (output / "component-notices.txt").write_text(
     "The license and notice files of the libraries that the build of Ratchet IDE uses. Some of these libraries aren't in the IDE.\n\n"

@@ -1,0 +1,17 @@
+JCEF for Windows has two proprietary libraries of Microsoft. Windows 10 and 11 have d3dcompiler_47.dll themselves, and
+Chromium takes that one. dxil.dll is only for WebGPU. See LEGAL.md, decision 14.
+
+diff --git a/platform/build-scripts/src/org/jetbrains/intellij/build/CommunityRepositoryModules.kt b/platform/build-scripts/src/org/jetbrains/intellij/build/CommunityRepositoryModules.kt
+index cc376ac52320..a091a8588db2 100644
+--- a/platform/build-scripts/src/org/jetbrains/intellij/build/CommunityRepositoryModules.kt
++++ b/platform/build-scripts/src/org/jetbrains/intellij/build/CommunityRepositoryModules.kt
+@@ -387,6 +387,9 @@ private fun jcefPlugin(os: OsFamily, arch: JvmArchitecture): PluginLayout {
+       // Unix ZIP does not have root `jcef` directory
+       val jcefOutputDir = extracted.resolve("jcef").takeIf { Files.exists(it) } ?: extracted
+       copyDir(sourceDir = jcefOutputDir, targetDir = targetDir.resolve("jcef"), overwrite = true)
++      for (name in listOf("d3dcompiler_47.dll", "dxil.dll")) {
++        Files.deleteIfExists(targetDir.resolve("jcef").resolve(name))
++      }
+     }
+ 
+     spec.enableSymlinksAndExecutableResources()

@@ -8,11 +8,14 @@ This software includes code from IntelliJ IDEA
 Copyright (C) JetBrains s.r.o.
 https://www.jetbrains.com/idea/
 
-It is built from the open source code of the IntelliJ Platform, with changes in how the product is put together:
+It is built from the open source code of the IntelliJ Platform. Every change to it is a patch in the folder "ide/patches" of
+https://github.com/jonnyzzz/ij-rattle:
 https://github.com/JetBrains/intellij-community, Apache License 2.0
 
 The Bazel plugin is built from https://github.com/JetBrains/hirschgarten and https://github.com/JetBrains/intellij-aspect,
-Apache License 2.0, Copyright (C) JetBrains s.r.o. and contributors. Its plugin.xml and the layout of its files are changed.
+Apache License 2.0, Copyright (C) JetBrains s.r.o. and contributors. It is
+changed: compiled against this IDE's platform, without the parts for Java, Kotlin, Go, Python and others, and with another
+plugin.xml and layout of its files. JetBrains hasn't built or checked it.
 
 The documentation of HTML, CSS, JavaScript and the Web APIs is by Mozilla Contributors, from MDN Web Docs,
 https://developer.mozilla.org, under CC-BY-SA 2.5. JetBrains has converted it into JSON files.
@@ -24,10 +27,12 @@ https://github.com/JetBrains/JetBrainsRuntime
 The browser in the plugin "jcef" is the Chromium Embedded Framework with JetBrains' JCEF, as JetBrains has built it. On
 Windows, Microsoft's d3dcompiler_47.dll and dxil.dll are left out. The licenses of CEF and JCEF are in "cef-license.txt"
 and "jcef-license.txt" in this folder, and those of Chromium's own components in "chromium-credits.html". FFmpeg, which is a part of it, is
-under the GNU Lesser General Public License, version 2.1. Sources: https://github.com/JetBrains/jcef and
+under the GNU Lesser General Public License, version 2.1, and so are parts of Blink, Chromium's engine. You may change and replace
+them: "SOURCES.txt" says how. Sources: https://github.com/JetBrains/jcef and
 https://chromium.googlesource.com/chromium/src
 
-The terminal has Ghostty's terminal library, https://github.com/ghostty-org/ghostty, MIT License,
+The terminal has Ghostty's terminal library, https://github.com/ghostty-org/ghostty, in JetBrains' version
+https://github.com/JetBrains/ghostty, MIT License,
 Copyright (c) 2024 Mitchell Hashimoto, Ghostty contributors
 
 The other libraries are listed with their licenses in "third-party-libraries.html". The texts of the licenses are in

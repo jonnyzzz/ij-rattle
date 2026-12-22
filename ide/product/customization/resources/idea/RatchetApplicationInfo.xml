@@ -7,5 +7,9 @@
   <icon svg="/ratchet_ide.svg" svg-small="/ratchet_ide_16.svg"/>
   <names product="Ratchet IDE" fullname="Ratchet IDE" script="ratchet-ide" motto="An unofficial IDE for Rattle and AnTT, by jonnyzzz.com"/>
 
+  <!-- No JetBrains Marketplace: ide/LEGAL.md, decision 9. The name ends in .invalid, which leads nowhere by RFC 2606, so nothing is sent.
+       Plugins can be installed from a file, or from a repository that the user adds -->
+  <plugins url="https://no-marketplace.invalid"/>
+
   <essential-plugin>com.jonnyzzz.rattle</essential-plugin>
 </component>

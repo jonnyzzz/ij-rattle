@@ -24,6 +24,8 @@ internal class RatchetSettings : PersistentStateComponent<RatchetSettings.Data> 
     /** Random, made only after a yes to analytics, and removed with a no. It comes from nothing about the computer or the user. */
     @JvmField var analyticsId: String = ""
     @JvmField var analyticsSent: Long = 0
+    /** When the user has said yes, to be able to show that they did. */
+    @JvmField var analyticsAllowedAt: Long = 0
   }
 
   private var data = Data()
@@ -42,7 +44,9 @@ internal class RatchetSettings : PersistentStateComponent<RatchetSettings.Data> 
     if (use == Use.WORK && data.trialStart == 0L) data.trialStart = Instant.now().epochSecond
   }
 
-  fun setAnalytics(allowed: Boolean) {
+  fun setAnalytics(answer: Boolean) {
+    val allowed = answer && !Config.analyticsForbidden(System.getenv())
+    if (allowed != data.analytics || !allowed) data.analyticsAllowedAt = if (allowed) Instant.now().epochSecond else 0
     data.analytics = allowed
     data.analyticsId = when {
       !allowed -> ""
@@ -65,7 +69,21 @@ internal object Config {
   val licensePublicKey: String get() = values.getProperty("license.public.key", "").trim()
   val licenseService: String get() = values.getProperty("license.service", "").trim()
   val analyticsToken: String get() = values.getProperty("posthog.project.token", "").trim()
+  /** True if this build can send analytics at all, and nobody has forbidden it on this computer. */
+  val analyticsAvailable: Boolean get() = analyticsToken.isNotEmpty() && !analyticsForbidden(System.getenv())
   val analyticsAddress: String get() = values.getProperty("posthog.address", "").trim()
+
+  /**
+   * `RATCHET_IDE_ANALYTICS=0` turns analytics off, whatever the settings say, and the IDE doesn't ask then. A company can set it for all
+   * its computers. `DO_NOT_TRACK=1`, which many tools know, does the same.
+   */
+  fun analyticsForbidden(environment: Map<String, String>): Boolean {
+    val own = environment["RATCHET_IDE_ANALYTICS"]?.trim()?.lowercase()
+    if (own != null && own in setOf("0", "false", "off", "no")) return true
+    val common = environment["DO_NOT_TRACK"]?.trim()?.lowercase()
+    return !common.isNullOrEmpty() && common != "0" && common != "false"
+  }
+
   const val WEBSITE: String = "https://ratchet-ide.dev"
   const val BUY: String = "$WEBSITE/#pricing"
   /** For companies that need more than single subscriptions. */

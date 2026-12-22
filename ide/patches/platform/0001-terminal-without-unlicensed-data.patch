@@ -1,0 +1,44 @@
+The terminal has two data files that JetBrains publishes without a license or a source: a trained model that sorts
+completion suggestions, and a database of shell commands. Without them the terminal completes files, and the commands
+that its own code knows. See LEGAL.md, decision 13.
+
+diff --git a/plugins/terminal/intellij.terminal.iml b/plugins/terminal/intellij.terminal.iml
+index f64dd9fc4d29..2952ac7576b1 100644
+--- a/plugins/terminal/intellij.terminal.iml
++++ b/plugins/terminal/intellij.terminal.iml
+@@ -62,10 +62,8 @@
+     <orderEntry type="module" module-name="intellij.libraries.kotlinx.serialization.json" />
+     <orderEntry type="module" module-name="intellij.libraries.caffeine" />
+     <orderEntry type="module" module-name="intellij.platform.refactoring" />
+-    <orderEntry type="module" module-name="intellij.terminal.libraries.completionDbWithExtensions" />
+     <orderEntry type="module" module-name="intellij.platform.util.coroutines" />
+     <orderEntry type="module" module-name="intellij.platform.util.text.matching" />
+-    <orderEntry type="module" module-name="intellij.libraries.completion.ranking.sh" />
+     <orderEntry type="module" module-name="intellij.platform.feedback" />
+     <orderEntry type="module" module-name="intellij.libraries.kotlinx.datetime" />
+     <orderEntry type="module" module-name="intellij.platform.diagnostic.telemetry" />
+diff --git a/plugins/terminal/resources/META-INF/plugin.xml b/plugins/terminal/resources/META-INF/plugin.xml
+index cf786ba85aac..1b7d96660ac1 100644
+--- a/plugins/terminal/resources/META-INF/plugin.xml
++++ b/plugins/terminal/resources/META-INF/plugin.xml
+@@ -108,8 +108,6 @@
+     <module name="intellij.terminal.agentsProvider"/>
+   </content>
+   <content>
+-    <module name="intellij.libraries.completion.ranking.sh" loading="embedded"/>
+-    <module name="intellij.terminal.libraries.completionDbWithExtensions" loading="embedded"/>
+   </content>
+ 
+   <resource-bundle>messages.TerminalBundle</resource-bundle>
+diff --git a/plugins/terminal/resources/META-INF/terminal.xml b/plugins/terminal/resources/META-INF/terminal.xml
+index b4eac7b05bca..ef775042ed40 100644
+--- a/plugins/terminal/resources/META-INF/terminal.xml
++++ b/plugins/terminal/resources/META-INF/terminal.xml
+@@ -115,7 +115,6 @@
+                             id="terminalPowerShell"
+                             implementationClass="org.jetbrains.plugins.terminal.block.completion.powershell.PowerShellCompletionContributor"
+                             order="first, before shShebang, before liveTemplates, after ml_context"/>
+-    <completion.ml.model implementation="org.jetbrains.plugins.terminal.block.completion.ml.ShMLRankingProvider"/>
+     <weigher key="completion"
+              id="terminalCommandSpecGen2"
+              order="before stats"

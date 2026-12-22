@@ -28,6 +28,10 @@ descriptor, count = re.subn(r"(<description><!\[CDATA\[)", r"\1<p>Built from Jet
                            "bundled. JetBrains hasn't built or checked this copy.</p>", descriptor)
 assert count == 1, "The Bazel plugin's description has changed"
 
+# JetBrains stays the author. This says who has changed and built this copy
+descriptor, count = re.subn(r"<name>Bazel</name>", "<name>Bazel (built by jonnyzzz.com)</name>", descriptor)
+assert count == 1, "The Bazel plugin's name has changed"
+
 missing = []
 for tag, name in re.findall(r'(<module name="([^"]+)"[^>]*/>)', descriptor):
     if (lib / "modules" / f"{name}.jar").exists():

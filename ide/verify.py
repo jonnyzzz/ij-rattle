@@ -35,6 +35,7 @@ BAZEL_PACKAGES = ("org/jetbrains/bazel/", "org/jetbrains/bsp/", "com/intellij/ba
                   "com/fasterxml/jackson/")
 
 FORBIDDEN = {
+    "JetBrains' logo": r"(^|/)jetbrains(academy)?(_dark|@[^/]*)?\.(svg|png)$",
     "an agreement or a privacy policy of JetBrains": r"(^|/)(eua\w*|cwmGuestEua|privacy(Policy|Eap)\w*|consents)\.(html|json)$",
     "a logo of a JetBrains product": r"(^|/)(idea_logo\w*|\w*Banner(Logo)?|ideaUltimatePromo\w*|pycharm\w*|(idea|intellij[-_]?idea)[-_]?(ce|ic|iu)?(_16|@2x)?)"
                                      r"(@2x)?\.(png|svg|icns|ico)$",
@@ -101,6 +102,8 @@ def main():
                     continue
                 data = jar.read(name)
                 check_file(relative, name, data)
+                # The name of before, with Anthropic's mark in it
+                if re.search(rb"rattle[ -]ide\b", data, re.I): problems.add(f"the old name Rattle IDE: {name} in {relative}")
                 if name == "META-INF/plugin.xml" and relative.startswith("plugins/"):
                     plugins.add(re.search(rb"<id>([^<]+)</id>", data)[1].decode())
 
@@ -117,6 +120,11 @@ def main():
             if library.get("license") not in LICENSES: problems.add(f"a license that isn't approved: {library}")
     legal = root / ("jbr/Contents/Home/legal" if ide != root else "jbr/legal")
     if not (legal / "java.base/LICENSE").is_file(): problems.add("no licenses of the runtime in jbr")
+
+    # Marketplace is off: LEGAL.md, decision 9
+    application = [zipfile.ZipFile(jar).read("idea/RatchetApplicationInfo.xml") for jar in root.glob("lib/**/*.jar")
+                   if "idea/RatchetApplicationInfo.xml" in zipfile.ZipFile(jar).namelist()]
+    if len(application) != 1 or b'<plugins url="https://no-marketplace.invalid"' not in application[0]: problems.add("JetBrains Marketplace isn't turned off")
 
     info = json.loads((root / ("Resources/product-info.json" if ide != root else "product-info.json")).read_text())
     if info["name"] != "Ratchet IDE": problems.add(f"the name is {info['name']}")

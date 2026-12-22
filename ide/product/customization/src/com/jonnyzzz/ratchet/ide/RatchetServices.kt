@@ -22,18 +22,22 @@ internal object RatchetServices {
     val key = settings.key ?: return
     val now = Instant.now()
     if (Config.licenseService.isEmpty() || now.epochSecond - data.licenseChecked < DAY) return
-    if (Duration.between(now, key.expires) > Duration.ofDays(20)) return
+    // From 20 days before the end of the key until 30 days after it. Then the user has to enter a new one
+    val left = Duration.between(now, key.expires)
+    if (left > Duration.ofDays(20) || left < Duration.ofDays(-30)) return
     data.licenseChecked = now.epochSecond
     val answer = post("${Config.licenseService}/license/renew", "text/plain", key.text) ?: return
     val renewed = LicenseKey.read(answer, Config.licensePublicKey) ?: return
     if (renewed.subscription == key.subscription && renewed.expires > key.expires) data.licenseKey = renewed.text
   }
 
-  /** That this installation was used today, with versions and the kind of system. Only after a yes. PRIVACY.md lists each field. */
+  /** That this installation was used today, with versions and the kind of system. Only after a yes. website/privacy.html lists each field. */
   fun reportUse(settings: RatchetSettings) {
+    // Forbidden on this computer: an earlier yes and its ID go away for good
+    if (Config.analyticsForbidden(System.getenv())) settings.setAnalytics(false)
     val data = settings.state
     val now = Instant.now().epochSecond
-    if (!data.analytics || data.analyticsId.isEmpty() || Config.analyticsToken.isEmpty() || now - data.analyticsSent < DAY) return
+    if (!Config.analyticsAvailable || !data.analytics || data.analyticsId.isEmpty() || now - data.analyticsSent < DAY) return
     data.analyticsSent = now
     post("${Config.analyticsAddress}/i/v0/e/", "application/json", useEvent(data.analyticsId))
   }

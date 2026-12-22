@@ -75,17 +75,17 @@ private const val BUY =
 private const val ANALYTICS = "Send usage analytics to help improve Ratchet IDE"
 private const val ANALYTICS_COMMENT =
   "Once a day: a random ID of this installation, the IDE's version, and the kind of system. Never your code, file names or name. " +
-  "It goes to PostHog in the USA. You can change this at any time in the Help menu. <a href='${Config.WEBSITE}/privacy.html'>Privacy policy</a>"
+  "It goes to PostHog in the USA. You can change this at any time in the Help menu, or set RATCHET_IDE_ANALYTICS=0. <a href='${Config.WEBSITE}/privacy.html'>Privacy policy</a>"
 
 private abstract class RatchetDialog(protected val settings: RatchetSettings) : DialogWrapper(null, false) {
-  protected val personal = JBRadioButton("Personal use, learning, open source or evaluation: free", settings.state.use == Use.PERSONAL)
-  protected val work = JBRadioButton("Use at work or in production: free for 30 days, then with a subscription", settings.state.use == Use.WORK)
+  protected val personal = JBRadioButton("Personal use, unpaid learning, teaching or open source: free", settings.state.use == Use.PERSONAL)
+  protected val work = JBRadioButton("Paid work or use in production: free for 30 days, then with a subscription", settings.state.use == Use.WORK)
   // Never selected for the user: consent has to be an action of theirs
   protected val analytics = JBCheckBox(ANALYTICS, settings.state.analytics)
 
   protected fun save() {
     settings.choose(if (work.isSelected) Use.WORK else Use.PERSONAL)
-    if (Config.analyticsToken.isNotEmpty()) settings.setAnalytics(analytics.isSelected)
+    if (Config.analyticsAvailable) settings.setAnalytics(analytics.isSelected)
   }
 }
 
@@ -109,7 +109,7 @@ private class WelcomeDialog(settings: RatchetSettings) : RatchetDialog(settings)
       row { cell(work) }
       indent { row { text(BUY) } }
     }
-    if (Config.analyticsToken.isNotEmpty()) row { cell(analytics).comment(ANALYTICS_COMMENT) }
+    if (Config.analyticsAvailable) row { cell(analytics).comment(ANALYTICS_COMMENT) }
     row { cell(terms).comment("<a href='${Config.WEBSITE}/terms.html'>Terms for the ready-made builds</a>. The source code stays under its open-source licenses.") }
   }
 
@@ -142,7 +142,9 @@ private class SubscriptionDialog(settings: RatchetSettings) : RatchetDialog(sett
       if (it.text.isNotBlank() && LicenseKey.read(it.text, Config.licensePublicKey) == null) error("This isn't a valid key for Ratchet IDE") else null
     } }.resizableRow()
     row { browserLink("Terms", "${Config.WEBSITE}/terms.html"); browserLink("Privacy policy", "${Config.WEBSITE}/privacy.html") }
-    if (Config.analyticsToken.isNotEmpty()) row { cell(analytics).comment(ANALYTICS_COMMENT) }
+    if (Config.analyticsAvailable) row { cell(analytics).comment(ANALYTICS_COMMENT) }
+    // For a request to see or delete the data: PostHog has nothing else to find it by
+    if (settings.state.analyticsId.isNotEmpty()) row("Analytics ID:") { textField().applyToComponent { text = settings.state.analyticsId; isEditable = false }.align(Align.FILL) }
     row { comment(CREDITS) }
   }
 

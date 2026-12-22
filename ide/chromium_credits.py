@@ -3,7 +3,8 @@
 
     chromium_credits.py <the platform's sources> <the HTML file>
 
-It is the page chrome://credits of exactly the JCEF build that the platform bundles, from that for Linux x64. It needs the program brotli.
+It is the page chrome://credits of exactly the JCEF build that the platform bundles, from that for Linux x64.
+Those for the other four systems name the same components (compared for 263-b21). It needs the program brotli.
 """
 import io
 import pathlib

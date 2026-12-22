@@ -230,6 +230,7 @@ jobs:
         run: |
           # The disk image has the same application
           rm release/*.sit
+          for file in release/*.sit.spdx.json; do sed 's/-aarch64\.sit/-aarch64.dmg/g' "$file" > "${file%.sit.spdx.json}.dmg.spdx.json"; rm "$file"; done
           cp ide/legal/SOURCES.txt ide/legal/NOTICE.txt release/
           (cd release && sha256sum * > SHA256SUMS && cat SHA256SUMS)
           cat > notes.md <<NOTES
