@@ -102,9 +102,8 @@ plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. O
 - **It loads nothing from other sites** and has no scripts, cookies or analytics.
 - **The standalone IDE in development gets a new name**, without "Rattle", which is Anthropic's. Don't call it or the website "Rattle IDE" in public. The plugin stays "Rattle and AnTT", and
   the page must keep saying that both are unofficial.
-- **Prices are only on the website.** The subscription is a support contract for the IDE, and never for the plugin: JetBrains
-  Marketplace's Developer Agreement, 4.4, forbids any fees for a free plugin. Keep prices and links to them out of the plugin, its
-  description, its Marketplace page and the README.
+- **Nothing commercial on the website:** no prices, payment links, sponsoring or services. The plugin, its description and
+  its README have no prices either: JetBrains Marketplace's Developer Agreement, 4.4, forbids any fees for a free plugin.
 
 The repository settings that it needs, once:
 
@@ -128,7 +127,7 @@ none and says that the domain isn't eligible for HTTPS. For GitHub's own certifi
 
 ### Subscriptions
 
-They are payment links of Stripe. Change a price or a text there and on the page together.
+They are payment links of Stripe. The website no longer shows them.
 
 | Offer | Price | Payment link |
 |---|---|---|
