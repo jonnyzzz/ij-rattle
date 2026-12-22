@@ -56,6 +56,10 @@
         <lang.documentationProvider language="AnTT" implementationClass="com.jonnyzzz.rattle.features.SourceDocumentation"/>
         <completion.contributor language="Rattle" implementationClass="com.jonnyzzz.rattle.features.SourceCompletion"/>
         <completion.contributor language="AnTT" implementationClass="com.jonnyzzz.rattle.features.SourceCompletion"/>
+        <configurationType implementation="com.jonnyzzz.rattle.run.SourceRunConfigurationType"/>
+        <runConfigurationProducer implementation="com.jonnyzzz.rattle.run.SourceRunProducer"/>
+        <runLineMarkerContributor language="Rattle" implementationClass="com.jonnyzzz.rattle.run.SourceRunMarkers"/>
+        <runLineMarkerContributor language="AnTT" implementationClass="com.jonnyzzz.rattle.run.SourceRunMarkers"/>
         <codeInsight.lineMarkerProvider language="Rattle" implementationClass="com.jonnyzzz.rattle.features.ProofLineMarkers"/>
         <codeInsight.lineMarkerProvider language="AnTT" implementationClass="com.jonnyzzz.rattle.features.ProofLineMarkers"/>
         <codeInsight.daemonBoundCodeVisionProvider implementation="com.jonnyzzz.rattle.features.UsageCounts"/>
