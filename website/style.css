@@ -74,8 +74,26 @@ li { margin-top: .6rem; max-width: 62ch; overflow-wrap: break-word; }
 #support { padding-block: clamp(3rem, 7vw, 5rem); }
 footer { border-top: 1px solid var(--line); padding-block: 1.6rem 2.5rem; color: var(--quiet); font-size: .92rem; }
 
+#pricing { padding-top: clamp(3rem, 7vw, 5rem); }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-block: 2.4rem 3rem; }
+.plan { display: flex; flex-direction: column; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 1.5rem; }
+.plan .button { margin-top: auto; }
+.plan p:not(.price) { margin-bottom: 1.4rem; }
+.price { font-size: 2rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.price span { color: var(--quiet); font-size: 1rem; font-weight: 400; letter-spacing: 0; }
+
+/* Terms and privacy */
+.text { padding-block: 2rem 4rem; }
+.text h1 { font-size: clamp(2rem, 5vw, 3rem); max-width: none; }
+.text h2 { font-size: 1.4rem; margin-top: 2.4rem; }
+.text ul, .text p { max-width: 70ch; }
+.text li { margin-top: .5rem; }
+.scroll { overflow-x: auto; margin-top: 1rem; max-width: 60rem; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: .5rem .8rem; text-align: left; vertical-align: top; }
+
 @media (max-width: 60rem) {
-  .editors, .shot, .columns { grid-template-columns: minmax(0, 1fr); }
+  .editors, .shot, .columns, .plans { grid-template-columns: minmax(0, 1fr); }
   .shot { gap: 1.1rem; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
