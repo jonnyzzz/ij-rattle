@@ -26,6 +26,9 @@ def main():
     options, plugins, project = temp / "config/options", temp / "plugins", temp / "examples"
     options.mkdir(parents=True)
     shutil.copytree(here.parents[2] / "src/test/testData/rattle/rattle/examples", project)
+    # The icons for running something need Bazel's root, which would also start a sync of the Bazel plugin
+    (project / "MODULE.bazel").touch()
+    (temp / "config/disabled_plugins.txt").write_text("org.jetbrains.bazel\n")
 
     # It takes the place of the one in the IDE, if its version is higher
     contents = ide / "Contents"

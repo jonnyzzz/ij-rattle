@@ -32,6 +32,7 @@ JetBrains Marketplace is still reviewing it.
 - Renaming a module, in Rattle or AnTT, also renames its file and the folder of its submodules, and the other way round
 - Safe Delete, which removes a declaration with its comments, or in AnTT with its equations, and shows its usages first if there are any
 - Introduce Variable in Rattle, for an expression that can be computed right before its statement
+- Icons in the gutter that run a program or a test, or check a contract or a proof, with `bazel` or `antt` from your `PATH`
 - Usage counts above functions, types and definitions, such as `3 usages`. A click lists them
 - Gutter icons that lead from a function to its proofs in `proofs/`, and back
 - Go to Class and Go to Symbol, the structure view and breadcrumbs
@@ -86,6 +87,10 @@ The code is from [Rattle's `exprc` example](https://github.com/anthropics/rattle
 **Find Usages** in code, specs and proofs:
 
 ![A list of the 19 usages of a definition, in .antt and .rt files](docs/screenshots/usages.png)
+
+**Run icons** next to functions with a contract, beside those that lead to the proofs:
+
+![Two functions in Rattle with a green run icon in the gutter](docs/screenshots/run.png)
 
 **Usage counts** above declarations:
 
@@ -169,7 +174,7 @@ Agreement in it.
 ## Thanks
 
 - [Dima Loktev (@ptmt)](https://github.com/ptmt), whose plugin [ptmt/rattle-intellij-plugin](https://github.com/ptmt/rattle-intellij-plugin) gave the ideas for the usage counts, Safe Delete and Introduce Variable,
-  and the code that renames a module with its file. [NOTICE.md](NOTICE.md) has its license.
+  and the code that renames a module with its file, and that runs checks from the gutter. [NOTICE.md](NOTICE.md) has its license.
 
 ## Support and services
 

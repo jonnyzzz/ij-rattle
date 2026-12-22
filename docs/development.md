@@ -18,6 +18,7 @@ Rattle (`.rt`) and AnTT (`.antt`) are two languages with one set of PSI classes,
 | `psi/Modules.kt`, `psi/Types.kt`, `psi/RattleReference.kt` | What a name in Rattle means: modules and imports, simple types, then the rest |
 | `psi/AnttReference.kt` | What a name in AnTT means, also in a clause |
 | `psi/Crates.kt` | A crate's folder, and the names that Rattle's build generates: `expr-impl-UnOp-eval` is `eval` of `impl UnOp` in `src/expr.rt`. The links between code and proofs rest on these. |
+| `run/` | The commands behind the icons in the gutter. `Commands` picks them, by the text of `BUILD.bazel` |
 | `features/`, `Editing.kt`, `Indents.kt` | The IDE's features, registered in `plugin.xml` |
 
 ## What must stay true
@@ -57,6 +58,7 @@ Write the test first, and see it fail. Where to add one:
 | Unfinished or damaged code, and hangs | `BrokenInputTest` |
 | Typing, pasting, undo, and edits while indexing | `EditingTest` |
 | Renaming a module with its file | `RenameModuleTest`, `RenameAnttModuleTest`, and `RenameModuleUndoTest` on a real disk, which undo needs |
+| Running something from the gutter | `RunTest` |
 | Deleting a declaration | `SafeDeleteTest` |
 | Introducing a variable | `IntroduceVariableTest` |
 | What the editor shows above a declaration | `UsageCountsTest` |
