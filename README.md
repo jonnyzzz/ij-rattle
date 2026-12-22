@@ -55,7 +55,7 @@ The plugin depends only on the IntelliJ Platform, and needs version 2026.2 (buil
 ./gradlew verifyPlugin   # checks the plugin against the IDEs above
 ```
 
-The lexers can be tested on all of Rattle's own sources, given a checkout of them:
+The lexers, the parsers and the index can be tested on all of Rattle's own sources, given a checkout of them:
 
 ```shell
 ./gradlew test -PrattleSources=../rattle
@@ -81,9 +81,12 @@ This adds the JetBrains Runtime and Android Studio only for the current operatin
 
 ## Releasing
 
-GitHub Actions has three workflows:
+GitHub Actions has four workflows:
 
 - **Build** runs on each push and pull request. It compiles the plugin, runs the tests, and verifies it against the IDEs above.
+- **Rattle sources** runs on each push and pull request too. It reads all of Rattle's own `.rt` and `.antt` files with the
+  plugin's lexers, parsers and index, at the commit that [the workflow](.github/workflows/rattle.yml) names. Run it by hand
+  to try another commit or branch, such as `main`.
 - **Release** is run by hand on `main`. It does the same, and makes a GitHub pre-release with the plugin's ZIP. The version is
   `1.<build counter>`, from 1.141 on, and each run counts, also one that fails.
 - **Publish to JetBrains Marketplace** is run by hand with the version of a GitHub release. It uploads that release's ZIP as
