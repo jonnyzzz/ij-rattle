@@ -1,4 +1,4 @@
-name: IDE
+name: Ratchet IDE and plugin
 
 # Builds Ratchet IDE from source for all systems, and starts each build on the system that it is for.
 # Anyone can download the artifacts of a public repository, but what these builds have in them may only be passed on together with
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: Make a draft of a release, with the last released version of the plugin
+        description: Make a draft of a pre-release, with the IDE for all systems and the plugin
         type: boolean
         default: false
 
@@ -22,7 +22,7 @@ env:
   IDE_BUILD_KEY: ${{ secrets.IDE_BUILD_KEY }}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ide-${{ github.ref }}-${{ inputs.release || false }}
   cancel-in-progress: ${{ !inputs.release }}
 
 jobs:
@@ -32,16 +32,14 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      # The IDE has the version of the plugin in it. A release takes the released plugin, and another build is of the next version
+      # The IDE has the version of the plugin in it, which is the next one
       - id: version
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE: ${{ inputs.release || false }}
         run: |
           tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v1." --jq '.[].ref')
           last=$(sed -nE 's#^refs/tags/v1\.([0-9]+)$#\1#p' <<< "$tags" | sort -n | tail -1)
-          if [ "$RELEASE" = true ]; then version="1.$last"; else version="1.$((last + 1))"; fi
-          echo "version=$version" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+          echo "version=1.$((last + 1))" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
 
   service:
     name: Test the license service
@@ -51,9 +49,33 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: node --test service/worker.test.mjs
 
+  # Once, so that all IDEs and the release have the same file. The workflow Build tests it
+  plugin:
+    name: Build the plugin
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: true
+      - run: ./gradlew --console=plain buildPlugin "-PpluginVersion=${{ needs.version.outputs.version }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plugin
+          path: build/distributions/ij-rattle-${{ needs.version.outputs.version }}.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
   build:
     name: Build for ${{ matrix.os }}
-    needs: version
+    needs: [version, plugin]
     # The platform's build makes the downloads for all systems on Linux
     runs-on: ubuntu-latest
     timeout-minutes: 180
@@ -97,13 +119,11 @@ jobs:
           common --jobs=4 --local_resources=memory=8000 --local_resources=cpu=4
           common --worker_max_multiplex_instances=JvmCompile=3
           RC
-      - name: Get the released plugin
-        if: inputs.release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download "v$RATTLE_VERSION" --repo "$GITHUB_REPOSITORY" --pattern "ij-rattle-$RATTLE_VERSION.zip" --dir "$RUNNER_TEMP"
-          echo "RATTLE_PLUGIN_ZIP=$RUNNER_TEMP/ij-rattle-$RATTLE_VERSION.zip" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plugin
+          path: ${{ runner.temp }}/plugin
+      - run: echo "RATTLE_PLUGIN_ZIP=$RUNNER_TEMP/plugin/ij-rattle-$RATTLE_VERSION.zip" >> "$GITHUB_ENV"
       - run: ide/build.sh plugins
       - name: Check the license keys
         if: matrix.os == 'linux'
@@ -218,6 +238,10 @@ jobs:
           pattern: built-*
           path: release
           merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plugin
+          path: release
       - run: ide/crypt.sh decrypt release/*.enc
       - name: Get the sources for the GPL and the LGPL
         run: |
@@ -234,11 +258,11 @@ jobs:
           cp ide/legal/SOURCES.txt ide/legal/NOTICE.txt release/
           (cd release && sha256sum * > SHA256SUMS && cat SHA256SUMS)
           cat > notes.md <<NOTES
-          Ratchet IDE $VERSION, with the plugin Rattle and AnTT $VERSION. Unofficial: not affiliated with JetBrains or Anthropic.
+          A preview of Ratchet IDE $VERSION, with the plugin Rattle and AnTT $VERSION. Unofficial: not affiliated with JetBrains or Anthropic.
 
           The downloads aren't signed, so macOS and Windows warn before the first start.
           The source archives here are those of the parts under the GPL and the LGPL: see SOURCES.txt.
           NOTES
-          gh release create "ide-v$VERSION" release/* --target "$GITHUB_SHA" --title "Ratchet IDE $VERSION" --notes-file notes.md \
+          gh release create "ide-v$VERSION" release/* --target "$GITHUB_SHA" --title "Ratchet IDE $VERSION (preview)" --notes-file notes.md \
             --draft --prerelease --latest=false
           echo "The draft is ready. Read ide/README.md before you publish it." >> "$GITHUB_STEP_SUMMARY"

@@ -52,6 +52,9 @@ A later review the same day was about the terms, the privacy policy, analytics a
   the computer. The variables are there in addition.
 - **We may sell an IDE with JetBrains' runtime and browser,** and don't have to rebuild Chromium ourselves. We do have to give everything that
   others need to rebuild it with changed LGPL parts, and that isn't proven yet.
+- **JetBrains' own builds of the Bazel plugin can't be bundled.** They are only on Marketplace, under the
+  [Toolbox User Agreement](https://www.jetbrains.com/legal/docs/toolbox/user.html), which can't be sublicensed and forbids providing the product to others. There are no
+  builds on GitHub. So we build it from its Apache 2.0 source.
 - **The Bazel plugin** no longer needs JetBrains' proprietary SDK. `build.sh` checks its inputs.
 - **Selling before the release** needs more than the website has. See the open points.
 
@@ -67,7 +70,8 @@ A later review the same day was about the terms, the privacy policy, analytics a
 - **Microsoft's runtime files on Windows (14a):** the publisher has to accept the licenses of Visual Studio Community, which is free for one person's own
   applications, and of the Windows SDK. Or JetBrains confirms in writing that we may pass the files on. Without one of the two, publish no Windows build.
 - **Selling to consumers in the EU:** the website needs a delivery date for the IDE, a "withdraw from
-  the contract" function online (required since 2026-06-19), and prices that say if VAT is included. Subscriptions are on sale already.
+  the contract" function online (required since 2026-06-19), and prices that say if VAT is included. Subscriptions aren't on sale until then. Canceling works in Stripe's
+  customer portal, which asks subscribers to sign in: German law may want a way without that.
 - **Contracts for the data:** the data processing agreements with PostHog, Stripe and Cloudflare, and what the transfer to the USA is based on.
 - **A lawyer's review** of the terms and the privacy policy, after that.
 - **The sources of the runtime and the browser** have to be compared with the binaries of each system, and be next to the downloads.

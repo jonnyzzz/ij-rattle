@@ -1,7 +1,7 @@
 package com.jonnyzzz.rattle.usage
 
 import com.intellij.ide.BrowserUtil
-import com.intellij.ide.plugins.PluginManagerCore
+import com.intellij.ide.plugins.cl.PluginAwareClassLoader
 import com.intellij.ide.util.PropertiesComponent
 import com.intellij.notification.NotificationAction
 import com.intellij.notification.NotificationGroupManager
@@ -14,7 +14,6 @@ import com.intellij.openapi.actionSystem.ex.AnActionListener
 import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.diagnostic.logger
-import com.intellij.openapi.extensions.PluginId
 import com.intellij.openapi.options.BoundConfigurable
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogPanel
@@ -111,7 +110,7 @@ internal object Usage {
     return environment["DO_NOT_TRACK"]?.trim()?.lowercase() !in setOf(null, "", "0", "false")
   }
 
-  private val version: String get() = PluginManagerCore.getPlugin(PluginId.getId("com.jonnyzzz.rattle"))?.version ?: "unknown"
+  private val version: String get() = (Usage::class.java.classLoader as? PluginAwareClassLoader)?.pluginDescriptor?.version ?: "unknown"
 
   /** A UUID of version 7, which starts with the time. */
   private fun eventId(now: Instant): UUID {

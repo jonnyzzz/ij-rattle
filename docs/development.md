@@ -151,8 +151,12 @@ For Ratchet IDE, as payment links of Stripe. They are on since 2026-12-22, and s
 
 The recipient's subscription then ends after the year, unless they have added a payment method.
 
-**Canceling is by hand too:** cancel the subscription at the end of its period when the subscriber writes. Stripe's customer portal
-would let them do it, and isn't set up.
+**Canceling:** subscribers do it in Stripe's customer portal, configuration `bpc_1UpY0CKreBQXYrvDPLInfHV6`. Its login page is linked on the website and
+in the terms, and sends a link to the address of the subscription. It ends the subscription with the period that is paid for. Emails to
+gewerbe@jonnyzzz.com are the other way.
+
+**Nothing is on sale until the IDE has a release.** The website's buttons are off, with a tooltip that says so (2026-12-22). To turn them on, put back
+the links to the payment links, and change section 4 of the terms.
 
 ## Ratchet IDE
 

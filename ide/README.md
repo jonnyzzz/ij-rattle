@@ -47,7 +47,7 @@ so that compatibility works as in JetBrains' IDEs. As in Android Studio, the ful
 
 ## The workflows
 
-- **IDE** (`ide.yml`) builds everything on Linux, then checks and starts each build on its own system.
+- **Ratchet IDE and plugin** (`ide.yml`) builds the plugin and the IDE for all systems on Linux, then checks and starts each build on its own system.
   Its artifacts are encrypted with the secret `IDE_BUILD_KEY`, because the builds may not be passed on yet. To start one yourself,
   build it locally.
 - **IDE platform update** (`ide-update.yml`) looks for a new stable platform once a day, and proposes it in a branch with a full build.
@@ -61,10 +61,10 @@ comes from and what its license is, and only then add it.
 
 Read the open points in [LEGAL.md](LEGAL.md#open-points-for-a-person) first. **They block a release.** Then:
 
-1. Release the plugin. The IDE takes the last released one, and its version.
-2. Run the workflow **IDE** on `main` with **release** on. It makes a draft, `ide-v<version>`, with the downloads, their SPDX files,
-   checksums, and the source archives that the GPL and the LGPL ask for.
-3. Try the downloads from the draft, and publish it. Published releases can't be changed.
+1. Run the workflow **Ratchet IDE and plugin** on `main` with **release** on. It builds the plugin once, puts it into the IDE for each system, starts each
+   IDE, and makes a draft of a pre-release, `ide-v<version>`: the plugin, the downloads, their SPDX files, checksums, and the source archives that the
+   GPL and the LGPL ask for. The version is the next one of the plugin. Only people who can write to the repository see a draft.
+2. Try the downloads from the draft, and publish it. Published releases can't be changed.
 
 **Signing:** the downloads aren't signed. macOS then says that the app is damaged or from an unknown developer, and Windows
 SmartScreen warns. That needs an Apple Developer ID and a Windows certificate.
