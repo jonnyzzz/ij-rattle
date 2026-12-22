@@ -6,6 +6,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.search.searches.ReferencesSearch
 import com.intellij.psi.util.elementType
+import com.intellij.refactoring.RefactoringActionHandler
 import com.intellij.refactoring.safeDelete.NonCodeUsageSearchInfo
 import com.intellij.refactoring.safeDelete.SafeDeleteProcessor
 import com.intellij.refactoring.safeDelete.SafeDeleteProcessorDelegateBase
@@ -24,8 +25,12 @@ private fun isDeletable(element: PsiElement): Boolean =
     element is NamedElement && !element.kind.isLocal && element.kind != Kind.MODULE && element.declaration.elementType !== AnttElements.MODULE
 
 /** Offers Safe Delete for the declarations of both languages. */
-class SourceRefactoringSupport : RefactoringSupportProvider() {
+open class SourceRefactoringSupport : RefactoringSupportProvider() {
     override fun isSafeDeleteAvailable(element: PsiElement): Boolean = isDeletable(element)
+}
+
+class RattleRefactoringSupport : SourceRefactoringSupport() {
+    override fun getIntroduceVariableHandler(): RefactoringActionHandler = IntroduceVariable()
 }
 
 class SafeDelete : SafeDeleteProcessorDelegateBase() {
