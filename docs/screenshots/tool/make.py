@@ -22,7 +22,7 @@ def main():
     ide, plugin, file, line, picture = sys.argv[1:]
     ide, picture = pathlib.Path(ide).resolve(), pathlib.Path(picture).resolve()
     here = pathlib.Path(__file__).resolve().parent
-    temp = pathlib.Path(tempfile.mkdtemp(prefix="rattle-shot-"))
+    temp = pathlib.Path(tempfile.mkdtemp(prefix="rattle-shot-")).resolve()  # /var is a link on macOS, and a file opened through it could be outside the project
     options, plugins, project = temp / "config/options", temp / "plugins", temp / "examples"
     options.mkdir(parents=True)
     shutil.copytree(here.parents[2] / "src/test/testData/rattle/rattle/examples", project)
