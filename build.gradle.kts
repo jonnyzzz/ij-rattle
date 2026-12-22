@@ -47,7 +47,7 @@ intellijPlatform {
 
     pluginConfiguration {
         id = "com.jonnyzzz.rattle"
-        name = "RattleJ"
+        name = "Rattle and AnTT"
         version = project.version.toString()
 
         ideaVersion {

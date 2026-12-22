@@ -1,4 +1,4 @@
-# RattleJ
+# Rattle and AnTT Plugin
 
 Copyright 2026 Eugene Petrenko, https://jonnyzzz.com  
 Licensed under the Apache License, Version 2.0

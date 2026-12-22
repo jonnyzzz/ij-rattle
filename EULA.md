@@ -1,8 +1,8 @@
-# RattleJ – End User License Agreement (EULA)
+# Rattle and AnTT Plugin – End User License Agreement (EULA)
 
 Last modified: December 22, 2026
 
-RattleJ is made by Eugene Petrenko, [jonnyzzz.com](https://jonnyzzz.com).
+The "Rattle and AnTT" plugin is made by Eugene Petrenko, [jonnyzzz.com](https://jonnyzzz.com).
 
 This EULA is concluded between You and the Developer with respect to the Plugin. If You accept it on behalf of an entity,
 You represent that You have authority to bind that entity, and "You" refers to that entity. JetBrains and Anthropic are not
@@ -24,7 +24,7 @@ Based on the [JetBrains Marketplace Standard EULA template](https://plugins.jetb
 
 **"JetBrains"** means JetBrains s.r.o., with its registered office at Na Hrebenech II 1718/8, Prague, 14000, Czech Republic.
 
-**"Plugin"** means the RattleJ plugin, in the form in which the Developer distributes it, such as ZIP archives and JAR files.
+**"Plugin"** means the "Rattle and AnTT" plugin, in the form in which the Developer distributes it, such as ZIP archives and JAR files.
 
 **"Source Code"** means the source code, scripts, and build files of the Plugin, at <https://github.com/jonnyzzz/ij-rattle>.
 

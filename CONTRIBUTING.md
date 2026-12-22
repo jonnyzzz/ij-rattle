@@ -1,6 +1,6 @@
-# Contributing to RattleJ
+# Contributing to the Rattle and AnTT Plugin
 
-Contributions to RattleJ are welcome: fixes, features, tests and documentation.
+Contributions to the "Rattle and AnTT" plugin are welcome: fixes, features, tests and documentation.
 
 ## Before you start
 
@@ -43,13 +43,13 @@ For a feature, say what you need it for, and not just how it should work.
 *Version 1.0, effective 2026-12-22*
 
 This Contributor License Agreement ("Agreement") covers all present and future
-Contributions You make to RattleJ. You need to accept it only once; it applies to
+Contributions You make to the "Rattle and AnTT" plugin. You need to accept it only once; it applies to
 every Contribution You submit after acceptance.
 
 ### 1. Definitions
 
 "Contribution" means any original work of authorship intentionally submitted by You for
-inclusion in RattleJ. This includes patches, code, documentation, tests, scenarios,
+inclusion in the "Rattle and AnTT" plugin. This includes patches, code, documentation, tests, scenarios,
 configuration, and other materials intentionally submitted for incorporation through
 project-managed channels (pull requests, issue trackers, code review comments, or other
 written or electronic communication). General discussion, bug reports, feature requests,
@@ -62,7 +62,7 @@ capacity. Section 6(d) says what applies if a company, employer, or other legal 
 or may own rights in a Contribution.
 
 "Project Owner" means Eugene Petrenko (@jonnyzzz, [jonnyzzz.com](https://jonnyzzz.com)), or a successor steward of the
-RattleJ project that receives this Agreement and the rights granted under it by written
+"Rattle and AnTT" plugin project that receives this Agreement and the rights granted under it by written
 transfer. If stewardship of the project changes, the transfer will be announced publicly
 before new Contributions are accepted under this Agreement.
 
@@ -81,12 +81,12 @@ non-exclusive, worldwide, royalty-free license to review, reproduce, run, test, 
 modify, and prepare internal evaluation copies of that Contribution solely as reasonably
 necessary to evaluate, discuss, and decide whether to accept it.
 
-If the Project Owner accepts the Contribution for inclusion in RattleJ – whether as
+If the Project Owner accepts the Contribution for inclusion in the "Rattle and AnTT" plugin – whether as
 submitted or in modified form, and whether by merge, squash, cherry-pick, direct commit,
 or other incorporation into the repository or released materials – You assign to the
 Project Owner, to the maximum extent permitted by applicable law, all right, title, and
 interest that You own in the copyright of the portion of the Contribution that is actually
-incorporated into RattleJ, whether directly or in modified form.
+incorporated into the "Rattle and AnTT" plugin, whether directly or in modified form.
 
 Where such assignment is not effective under applicable law, You instead grant the Project
 Owner a perpetual, worldwide, irrevocable, royalty-free, transferable, sublicensable
@@ -158,7 +158,7 @@ respect.
 
 ### 7. Project License
 
-Accepted Contributions may be distributed as part of RattleJ under the Apache
+Accepted Contributions may be distributed as part of the "Rattle and AnTT" plugin under the Apache
 License 2.0. Because Section 3 assigns copyright in accepted Contributions, or grants the
 fallback license described there where assignment is ineffective, the Project Owner may also
 distribute, sublicense, or relicense accepted Contributions under other open-source or
@@ -192,4 +192,4 @@ remain in effect to the fullest extent permitted by applicable law.
 By submitting a Contribution to this repository, You acknowledge that You have read and
 agree to the terms of this Contributor License Agreement.
 
-*RattleJ is maintained by Eugene Petrenko, [jonnyzzz.com](https://jonnyzzz.com).*
+*The "Rattle and AnTT" plugin is maintained by Eugene Petrenko, [jonnyzzz.com](https://jonnyzzz.com).*

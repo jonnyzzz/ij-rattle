@@ -8,7 +8,7 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 class PluginNameTest : BasePlatformTestCase() {
     fun testNames() {
         val plugin = PluginManagerCore.getPlugin(PluginId.getId("com.jonnyzzz.rattle"))!!
-        assertEquals("RattleJ", plugin.name)
+        assertEquals("Rattle and AnTT", plugin.name)
         assertEquals("jonnyzzz.com", plugin.vendor)
         assertTrue(plugin.name.length <= 30)
         assertTrue(plugin.description!!.contains("https://github.com/jonnyzzz/ij-rattle"))
