@@ -73,6 +73,9 @@ The code is from [Rattle's `exprc` example](https://github.com/anthropics/rattle
 
 ![A list of the 19 usages of a definition, in .antt and .rt files](docs/screenshots/usages.png)
 
+<sub>Screenshots of JetBrains IDEs: Copyright © 2026 JetBrains s.r.o., used with permission. IntelliJ IDEA and the IntelliJ IDEA logo
+are trademarks of [JetBrains s.r.o.](https://www.jetbrains.com)</sub>
+
 ## Compatibility
 
 The plugin depends only on the IntelliJ Platform, and needs version 2026.2 (build 262) or later.

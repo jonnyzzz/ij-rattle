@@ -100,8 +100,11 @@ plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. O
 - **The domain is set in Settings | Pages**, and not in a `CNAME` file, which GitHub ignores when a workflow deploys.
 - **The page repeats what the README says** about features, limits, installing and supported IDEs. Change both together.
 - **It loads nothing from other sites** and has no scripts, cookies or analytics.
-- **"Rattle IDE" is only the website's name.** The plugin stays "Rattle and AnTT", and the page must keep saying that it is
-  unofficial.
+- **"Rattle IDE" is the website's name, and that of the standalone IDE in development.** The plugin stays "Rattle and AnTT", and
+  the page must keep saying that both are unofficial.
+- **Prices are only on the website.** The subscription is a support contract for Rattle IDE, and never for the plugin: JetBrains
+  Marketplace's Developer Agreement, 4.4, forbids any fees for a free plugin. Keep prices and links to them out of the plugin, its
+  description, its Marketplace page and the README.
 
 The repository settings that it needs, once:
 
@@ -122,6 +125,28 @@ And in DNS:
 DNS is at Cloudflare. As of 2026-12-22 the domain is proxied there, so visitors get Cloudflare's certificate, and GitHub has
 none and says that the domain isn't eligible for HTTPS. For GitHub's own certificate, and Enforce HTTPS, set the records to
 **DNS only**. Browsers open `.dev` domains only over HTTPS, so the site is then unreachable until GitHub has the certificate.
+
+### Subscriptions
+
+They are payment links of Stripe. Change a price or a text there and on the page together.
+
+| Offer | Price | Payment link |
+|---|---|---|
+| Monthly | EUR 12.99 a month | `plink_1UpRTMKreBQXYrvDE6uou1Wa` |
+| Yearly | EUR 126.89 a year | `plink_1UpRTNKreBQXYrvDj8HxpBGp` |
+| A year as a gift | EUR 126.89 once | `plink_1UpRTOKreBQXYrvDSrwoXu45` |
+| To activate a gift | Free for 365 days | `plink_1UpRTPKreBQXYrvDxE3fZ53F`, a turned-off example |
+
+**Each gift needs work by hand**, since nothing on the site runs code. After a payment for a gift, in Stripe:
+
+1. Create a payment link like the example: the yearly price, a free trial of 365 days, no payment method needed for the trial,
+   cancel if there is none at its end, and at most 1 payment. The API can copy all of its settings.
+2. Send the link to the buyer's email address from the payment. Never publish it: whoever opens it first gets the year.
+
+The recipient's subscription then ends after the year, unless they have added a payment method.
+
+**Canceling is by hand too:** cancel the subscription at the end of its period when the subscriber writes. Stripe's customer portal
+would let them do it, and isn't set up.
 
 ## Decisions
 
