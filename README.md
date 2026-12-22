@@ -1,5 +1,7 @@
 # Rattle and AnTT
 
+**Website: [rattle-ide.dev](https://rattle-ide.dev)**
+
 [![Build](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml/badge.svg)](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml)
 
 **Rattle and AnTT** is a plugin for **IntelliJ IDEA**, **Android Studio** and other IntelliJ-based IDEs. It supports
@@ -10,8 +12,6 @@ It is an unofficial community plugin by Eugene Petrenko, [jonnyzzz.com](https://
 or endorsed by Anthropic or JetBrains.
 [Sponsor it on GitHub](https://github.com/sponsors/jonnyzzz), see [other ways to support it](https://jonnyzzz.com/support),
 or [work with me](https://jonnyzzz.com/services).
-
-The plugin's website is [rattle-ide.dev](https://rattle-ide.dev).
 
 **Watch the plugin in 55 seconds:**
 
