@@ -33,7 +33,7 @@ Rattle (`.rt`) and AnTT (`.antt`) are two languages with one set of PSI classes,
 - **Lookahead and recursion have limits** (`MAX_AHEAD`, `MAX_DEPTH`), and long scans call `ProgressManager.checkCanceled()`.
   Without them, broken code hangs the editor.
 - **`UsageCounts` runs for each declaration of an open file**, so it leaves out names that are in too many files, and operators, which would mean reading
-  every file. It says nothing instead of "no usages", because some uses can't be followed.
+  every file. AnTT's names may be in more files than Rattle's, since following them needs no types. It says nothing instead of "no usages", because some uses can't be followed.
 - **Code from others is named in `NOTICE.md`**, with its license, and at the top of the file that has it. The plugin's ZIP includes `NOTICE.md`.
 - **References are soft**, and a name that is too ambiguous leads nowhere (`MAX_CHOICES`) rather than to a guess.
 - **Rattle's `library/std` has links to files in `library/third_party`.** Each of these files must count once.
