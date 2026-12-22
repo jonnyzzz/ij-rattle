@@ -119,8 +119,9 @@ And in DNS:
 | `www` | CNAME | `jonnyzzz.github.io` |
 | `_github-pages-challenge-jonnyzzz` | TXT | from the account's **Settings | Pages | Add a domain**. Keep it, so that nobody else can take the domain on GitHub |
 
-DNS is at Cloudflare. Keep these records on **DNS only**, not proxied, or GitHub can't issue and renew the certificate.
-Browsers open `.dev` domains only over HTTPS, so the site can't be seen there until GitHub has the certificate.
+DNS is at Cloudflare. As of 2026-12-22 the domain is proxied there, so visitors get Cloudflare's certificate, and GitHub has
+none and says that the domain isn't eligible for HTTPS. For GitHub's own certificate, and Enforce HTTPS, set the records to
+**DNS only**. Browsers open `.dev` domains only over HTTPS, so the site is then unreachable until GitHub has the certificate.
 
 ## Decisions
 
@@ -137,7 +138,8 @@ As of 2026-12-22:
   uploaded by hand, so don't run the Publish workflow for it. Once it is approved: clear "pre-release" on the GitHub release
   and make it the latest, and make Marketplace the first way to install in the README
   and on the website, which now say that the review is going on.
-- **The website's repository settings are made**, except for Enforce HTTPS, which needs the DNS records [above](#website) first.
+- **The website is live.** Still open: `www` has no DNS record, the domain isn't verified in the GitHub account, and
+  Enforce HTTPS is off, as [above](#website).
 - **The Publish workflow has never run.** It needs the secret `JETBRAINS_MARKETPLACE_TOKEN`.
 - **Untested:** the plugin next to [another one called Rattle](https://plugins.jetbrains.com/plugin/37583)
   (`ai.dev.tools.rattle.rattle`), which is for the same files.
