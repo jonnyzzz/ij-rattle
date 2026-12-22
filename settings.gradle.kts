@@ -28,4 +28,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "rattle-intellij"
+rootProject.name = "ij-rattle"

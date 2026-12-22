@@ -48,8 +48,9 @@ jobs:
       - run: ./gradlew check buildPlugin verifyPluginProjectConfiguration verifyPluginStructure
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rattle-intellij
-          path: build/distributions/*.zip
+          # As it is, with its own name, so that an IDE can install what one downloads
+          archive: false
+          path: build/distributions/ij-rattle-${{ env.ORG_GRADLE_PROJECT_pluginVersion }}.zip
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()

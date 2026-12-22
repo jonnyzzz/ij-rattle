@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml/badge.svg)](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml)
 
-`rattle-intellij` is a plugin for **IntelliJ IDEA**, **Android Studio** and other IntelliJ-based IDEs. It supports
+`ij-rattle` is a plugin for **IntelliJ IDEA**, **Android Studio** and other IntelliJ-based IDEs. It supports
 [Rattle](https://github.com/anthropics/rattle), a Rust-like, dependently-typed language, and AnTT, the language of its
 contracts and proofs.
 
@@ -49,7 +49,7 @@ The plugin depends only on the IntelliJ Platform, and needs version 2026.2 (buil
 ## Building
 
 ```shell
-./gradlew buildPlugin    # makes build/distributions/rattle-intellij-*.zip
+./gradlew buildPlugin    # makes build/distributions/ij-rattle-<version>.zip
 ./gradlew check          # runs the tests
 ./gradlew runIde         # starts an IDE with the plugin
 ./gradlew verifyPlugin   # checks the plugin against the IDEs above
@@ -87,9 +87,10 @@ GitHub Actions has four workflows:
 - **Rattle sources** runs on each push and pull request too. It reads all of Rattle's own `.rt` and `.antt` files with the
   plugin's lexers, parsers and index, at the commit that [the workflow](.github/workflows/rattle.yml) names. Run it by hand
   to try another commit or branch, such as `main`.
-- **Release** is run by hand on `main`. It does the same as Build, and makes a GitHub pre-release with the plugin's ZIP. The
-  version is `1.<build counter>`: 1.141 for the first release, and then one more than the last release's. A run that fails
-  uses up no version. To rehearse a release, push to the branch `release-check`: that makes a draft, checks it, and deletes it.
+- **Release** is run by hand on `main`. It does the same as Build, and makes a GitHub pre-release with
+  `ij-rattle-<version>.zip`, `EULA.md`, `LICENSE.md` and `NOTICE.md`. The ZIP has these three too. The version is
+  `1.<build counter>`: 1.141 for the first release, and then one more than the last release's. A run that fails uses up no
+  version. To rehearse a release, push to the branch `release-check`: that makes a draft, checks it, and deletes it.
 - **Publish to JetBrains Marketplace** is run by hand with the version of a GitHub release. It uploads that release's ZIP as
   it is, and then marks the release as the latest.
 
@@ -106,5 +107,5 @@ secret `JETBRAINS_MARKETPLACE_TOKEN`. JetBrains Marketplace takes a plugin's fir
 
 ## License
 
-[Apache License 2.0](LICENSE). [NOTICE](NOTICE) credits [Rattle](https://github.com/anthropics/rattle), some of whose
+[Apache License 2.0](LICENSE.md), which the [EULA](EULA.md) refers to. [NOTICE](NOTICE.md) credits [Rattle](https://github.com/anthropics/rattle), some of whose
 examples are in [the tests](src/test/testData/rattle).

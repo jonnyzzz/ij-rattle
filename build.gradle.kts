@@ -37,6 +37,11 @@ tasks.test {
     providers.gradleProperty("rattleSources").orNull?.let { systemProperty("rattle.sources", file(it).absolutePath) }
 }
 
+// Into the plugin's folder, and so into its ZIP
+tasks.prepareSandbox {
+    from(listOf("EULA.md", "LICENSE.md", "NOTICE.md")) { into(pluginName) }
+}
+
 intellijPlatform {
     buildSearchableOptions = false
 

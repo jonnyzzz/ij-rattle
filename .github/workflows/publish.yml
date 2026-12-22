@@ -28,7 +28,7 @@ jobs:
       - name: Download the release
         run: |
           [[ "$VERSION" =~ ^1\.[0-9]+$ ]] || { echo "::error::Give a version such as 1.141"; exit 1; }
-          gh release download "v$VERSION" --pattern "rattle-intellij-$VERSION.zip"
+          gh release download "v$VERSION" --pattern "ij-rattle-$VERSION.zip"
       - name: Upload it to JetBrains Marketplace
         env:
           MARKETPLACE_TOKEN: ${{ secrets.JETBRAINS_MARKETPLACE_TOKEN }}
@@ -37,7 +37,7 @@ jobs:
           curl --silent --show-error --fail-with-body \
             --header "Authorization: Bearer $MARKETPLACE_TOKEN" \
             --form-string xmlId=com.jonnyzzz.rattle-intellij \
-            --form "file=@rattle-intellij-$VERSION.zip" \
+            --form "file=@ij-rattle-$VERSION.zip" \
             https://plugins.jetbrains.com/api/updates/upload
       - name: Mark the GitHub release as the latest
         run: gh release edit "v$VERSION" --prerelease=false --latest
