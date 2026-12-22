@@ -225,9 +225,23 @@ object Modules {
     }
 
     /** The declarations of that name right in a type or a trait. */
-    fun membersIn(type: PsiElement, name: String): List<NamedElement> =
-        type.children.filter { it.elementType === RattleElements.BLOCK }.flatMap { it.children.asIterable() }.filterIsInstance<NamedElement>()
-            .filter { it.name == name && !it.kind.isLocal }
+    fun membersIn(type: PsiElement, name: String): List<NamedElement> = membersIn(type).filter { it.name == name }
+
+    fun membersIn(type: PsiElement): List<NamedElement> =
+        type.children.filter { it.elementType === RattleElements.BLOCK }.flatMap { it.children.asIterable() }.filterIsInstance<NamedElement>().filter { !it.kind.isLocal }
+
+    /** All that [module] declares, and passes on with `pub use`. */
+    fun members(module: PsiElement): List<NamedElement> = members(module, mutableSetOf())
+
+    private fun members(module: PsiElement, seen: MutableSet<PsiElement>): List<NamedElement> {
+        val body = body(module) ?: return emptyList()
+        if (!seen.add(body)) return emptyList()
+        fun isPassedOn(mention: PsiElement) = PsiTreeUtil.findFirstParent(mention) { it.elementType === RattleElements.USE }?.text?.startsWith("pub") == true
+        val imports = imports(body)
+        return declared(body).values.flatten() +
+            imports.named.values.flatten().filter(::isPassedOn).flatMap(::meaning).filterIsInstance<NamedElement>() +
+            imports.globs.filter(::isPassedOn).flatMap(::meaning).flatMap { if (it is SourceFile || it.elementType === RattleElements.MODULE) members(it, seen) else membersIn(it) }
+    }
 
     // Files
 

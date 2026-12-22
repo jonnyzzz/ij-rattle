@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Makes a screenshot of the plugin in a real IDE, on Rattle's own examples from the tests.
 
-    make.py <Ratchet IDE.app> <the plugin's ZIP> <file in the examples> <line> <picture.png>
+    make.py <Ratchet IDE.app> <the plugin's ZIP> <file in the examples> <line> <picture.png> [<text>]
+
+With a text, it shows the completion behind the first such text from that line on.
 
 Build the plugin with a version above the one in the IDE: ./gradlew buildPlugin -PpluginVersion=1.999
 Only for macOS. Settings and the project are in a new temporary folder, so an installed IDE isn't affected.
@@ -19,7 +21,7 @@ WAIT = 15  # Seconds, for the highlighting and the counts
 
 
 def main():
-    ide, plugin, file, line, picture = sys.argv[1:]
+    ide, plugin, file, line, picture = sys.argv[1:6]
     ide, picture = pathlib.Path(ide).resolve(), pathlib.Path(picture).resolve()
     here = pathlib.Path(__file__).resolve().parent
     temp = pathlib.Path(tempfile.mkdtemp(prefix="rattle-shot-")).resolve()  # /var is a link on macOS, and a file opened through it could be outside the project
@@ -51,6 +53,7 @@ def main():
     (options / "other.xml").write_text('<application><component name="PropertyService"><![CDATA[{"keyToString": {"com.jonnyzzz.rattle.analytics": "no"}}]]></component></application>')
     environment = os.environ | {"RATCHET_IDE_PROPERTIES": str(temp / "idea.properties"), "JAVA_TOOL_OPTIONS": "-Didea.trust.all.projects=true", "DO_NOT_TRACK": "1",
                                 "SHOT_FILE": str(project / file), "SHOT_LINE": line, "SHOT_WAIT": str(WAIT), "SHOT_OUT": str(picture)}
+    if len(sys.argv) > 6: environment["SHOT_COMPLETE"] = sys.argv[6]
     picture.unlink(missing_ok=True)
     with open(temp / "output.txt", "wb") as output:
         running = subprocess.Popen([next((contents / "MacOS").iterdir()), project], env=environment, stdout=output, stderr=output)

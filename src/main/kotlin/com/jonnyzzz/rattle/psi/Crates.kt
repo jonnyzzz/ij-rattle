@@ -45,6 +45,17 @@ class Crate(val folder: VirtualFile, val manager: PsiManager) {
             CachedValueProvider.Result.create(Names(code, proofs), DeclarationIndex.tracker(project), VirtualFileManager.VFS_STRUCTURE_MODIFICATIONS)
         }
 
+    /** What the `impl`s and traits of the crate have, by the name of the type or the trait. */
+    val members: Map<String, List<Place>>
+        get() = CachedValuesManager.getCachedValue(manager.findDirectory(folder)!!) {
+            val project = manager.project
+            val crate = Crate(folder, manager)
+            val members = crate.folders.flatMap { crate.files("src", "rt", it) }.flatMap { file ->
+                DeclarationIndex.declarations(file, project).values.flatten().filter { it.container != null }.map { it.container!! to Place(file, it) }
+            }.groupBy({ it.first }, { it.second })
+            CachedValueProvider.Result.create(members, DeclarationIndex.tracker(project), VirtualFileManager.VFS_STRUCTURE_MODIFICATIONS)
+        }
+
     private fun placeFor(name: String): Place? {
         val names = names.code
         var prefix = name
@@ -67,7 +78,7 @@ class Crate(val folder: VirtualFile, val manager: PsiManager) {
 
     fun file(path: String): SourceFile? = folder.findFileByRelativePath(path)?.let { manager.findFile(it) as? SourceFile }
 
-    private fun files(root: String, extension: String): List<VirtualFile> {
+    private fun files(root: String, extension: String, folder: VirtualFile = this.folder): List<VirtualFile> {
         val files = mutableListOf<VirtualFile>()
         folder.findChild(root)?.let { root -> VfsUtilCore.iterateChildrenRecursively(root, null) { file ->
             if (!file.isDirectory && file.extension == extension) files.add(file)

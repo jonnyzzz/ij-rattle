@@ -151,9 +151,13 @@ object RattleScope {
     private fun associatedOrField(type: PsiElement, name: String) = Modules.membersIn(type, name).filter { it.kind != Kind.GHOST }.ifEmpty { associated(type, name) }
 
     /** What the traits in `T: A + B` have, also those behind a `where`. */
-    private fun ofBounds(parameter: PsiElement, name: String): List<NamedElement> {
-        val owner = parameter.parent ?: return emptyList()
-        fun bounds(first: PsiElement?): List<PsiElement> {
+    private fun ofBounds(parameter: PsiElement, name: String): List<NamedElement> =
+        bounds(parameter).firstNotNullOfOrNull { trait -> Modules.membersIn(trait, name).takeIf { it.isNotEmpty() } }.orEmpty()
+
+    /** The traits in `T: A + B`, also those behind a `where`. */
+    internal fun bounds(parameter: PsiElement): Sequence<PsiElement> {
+        val owner = parameter.parent ?: return emptySequence()
+        fun mentions(first: PsiElement?): List<PsiElement> {
             val found = mutableListOf<PsiElement>()
             var angles = 0
             for (part in generateSequence(first) { it.nextSibling }) {
@@ -167,10 +171,8 @@ object RattleScope {
         }
         val name0 = (parameter as NamedElement).name
         val where = owner.children.filter { it is ReferenceElement && it.text == name0 && next(it)?.text == ":" }
-        for (bound in (listOf(parameter) + where).flatMap { bounds(it.nextSibling) }) {
-            for (trait in if (Modules.qualifier(bound) != null) Modules.meaning(bound) else targets(bound)) if (trait.elementType === RattleElements.TRAIT) Modules.membersIn(trait, name).let { if (it.isNotEmpty()) return it }
-        }
-        return emptyList()
+        return (listOf(parameter) + where).asSequence().flatMap { mentions(it.nextSibling) }
+            .flatMap { bound -> if (Modules.qualifier(bound) != null) Modules.meaning(bound) else targets(bound) }.filter { it.elementType === RattleElements.TRAIT }
     }
 
     /** Traits declare it, if there are only a few of them that may be meant. */
@@ -214,7 +216,7 @@ object RattleScope {
      * Those in the same file, or else in the same crate, or else in the standard library, or else anywhere if they
      * aren't too many to choose from.
      */
-    private fun nearest(element: PsiElement, name: String, accepts: (Place) -> Boolean): List<NamedElement> {
+    internal fun nearest(element: PsiElement, name: String, accepts: (Place) -> Boolean): List<NamedElement> {
         val project = element.project
         val all = withoutLinks(DeclarationIndex.places(name, GlobalSearchScope.allScope(project)) { it.isRattle && accepts(it) })
         fun choose(): List<Place> {
@@ -272,6 +274,6 @@ object RattleScope {
     private fun bindings(pattern: PsiElement) = PsiTreeUtil.findChildrenOfType(pattern, NamedElement::class.java)
 
     private val MEMBER_OWNERS = setOf(RattleElements.IMPL, RattleElements.TRAIT, RattleElements.STRUCT, RattleElements.ENUM)
-    private val STANDARD_LIBRARY = listOf("std", "core", "alloc")
+    internal val STANDARD_LIBRARY = listOf("std", "core", "alloc")
     private const val MAX_CHOICES = 8
 }

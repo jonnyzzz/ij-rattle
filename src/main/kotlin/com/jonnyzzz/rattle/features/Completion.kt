@@ -25,9 +25,13 @@ import com.jonnyzzz.rattle.psi.AnttScope
 import com.jonnyzzz.rattle.psi.Crate
 import com.jonnyzzz.rattle.psi.DeclarationIndex
 import com.jonnyzzz.rattle.psi.Kind
+import com.jonnyzzz.rattle.psi.Members
+import com.jonnyzzz.rattle.psi.Modules
 import com.jonnyzzz.rattle.psi.NamedElement
 import com.jonnyzzz.rattle.psi.RattleScope
 import com.jonnyzzz.rattle.psi.SourceFile
+import com.jonnyzzz.rattle.psi.Types
+import com.jonnyzzz.rattle.psi.back
 
 /** Completes names, keywords and attributes, and AnTT's symbols from names such as `\to`. */
 class SourceCompletion : CompletionContributor() {
@@ -122,10 +126,28 @@ class SourceCompletion : CompletionContributor() {
                 DeclarationIndex.find(name, element.project, crate.scope).filter { it.containingFile is RattleFile && accepts(it) }.forEach { add(it, 1.0) }
             }
         }
+        // `use a::{b, c}`
+        if (before?.text != "::" && Modules.qualifier(element) != null) return Members.behind(element).forEach { add(it, 20.0) }
         when {
-            before.elementType === RattleTokens.DOT -> return crateNames { it.kind == Kind.FIELD || it.kind == Kind.FUNCTION && it.container != null }
+            before.elementType === RattleTokens.DOT -> {
+                val type = Types.of(back(before))
+                val members = type?.let { Members.ofValue(it, element) }.orEmpty()
+                val numbered = type?.let { Types.inside(it).map(Types::numbered).firstOrNull { parts -> parts.isNotEmpty() } }.orEmpty()
+                numbered.forEachIndexed { index, part -> result.addElement(LookupElementBuilder.create(index.toString()).withTypeText(Members.typeText(part), true)) }
+                members.forEach { add(it, 20.0) }
+                if (members.isNotEmpty() || numbered.isNotEmpty()) {
+                    val names = members.mapTo(mutableSetOf()) { it.name }
+                    crate?.let(Members::ofTraits).orEmpty().filter { it.name !in names }.forEach { add(it, 1.0) }
+                    return
+                }
+                return crateNames { it.kind == Kind.FIELD || it.kind == Kind.FUNCTION && it.container != null }
+            }
             before?.text == "::" -> {
+                val members = Members.behind(element)
+                members.forEach { add(it, 20.0) }
                 val owner = PsiTreeUtil.prevVisibleLeaf(before)?.text
+                // Those with `#[macro_export]` are in the root, wherever they are written
+                if (members.isNotEmpty()) return if (owner == "crate") crateNames { it.kind == Kind.MACRO } else Unit
                 return crateNames { it.container == owner || it.container == null && (owner == "crate" || it.containingFile.name == "$owner.rt") }
             }
         }
@@ -145,7 +167,8 @@ class SourceCompletion : CompletionContributor() {
     }
 
     private fun lookup(element: NamedElement, name: String = element.name!!): LookupElement =
-        LookupElementBuilder.create(element, name).withIcon(element.kind.icon).withTypeText(element.container ?: element.containingFile.name, true)
+        LookupElementBuilder.create(element, name).withIcon(element.kind.icon).withTailText(Members.parameters(element))
+            .withTypeText(Members.typeOf(element) ?: element.container ?: element.containingFile.name, true)
 
     companion object {
         private const val MAX_SYMBOL = 12

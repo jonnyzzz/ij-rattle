@@ -7,9 +7,13 @@ import com.intellij.psi.PsiErrorElement
 import com.intellij.psi.PsiManager
 import com.intellij.psi.PsiPolyVariantReference
 import com.intellij.psi.util.PsiTreeUtil
+import com.intellij.psi.util.elementType
 import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.jonnyzzz.rattle.psi.Members
 import com.jonnyzzz.rattle.psi.ReferenceElement
+import com.jonnyzzz.rattle.psi.Types
+import com.jonnyzzz.rattle.psi.back
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.extension
@@ -32,6 +36,17 @@ class SourcesResolveTest : BasePlatformTestCase() {
         val names = mutableMapOf<String, Int>()
         val resolved = mutableMapOf<String, Int>()
         val broken = sortedSetOf<String>()
+        // How often completion knows what may stand behind a `.` or a `::`, and how often the name in the code is among that
+        val offered = mutableMapOf<String, Int>()
+        val right = mutableMapOf<String, Int>()
+        fun complete(name: ReferenceElement) {
+            val sign = back(name)?.text?.takeIf { it == "." || it == "::" } ?: return
+            if (PsiTreeUtil.findFirstParent(name) { it.elementType === RattleElements.CLAUSE || it.elementType === RattleElements.GHOST } != null) return
+            val found = if (sign == "::") Members.behind(name) else Types.of(back(back(name)))?.let { Members.ofValue(it, name) }.orEmpty()
+            if (found.isEmpty()) return
+            offered.merge(sign, 1, Int::plus)
+            if (found.any { it.name == name.text.removePrefix("r#") }) right.merge(sign, 1, Int::plus)
+        }
         var count = 0
         fun visit(file: VirtualFile) {
             if (file.isDirectory) return file.children.forEach(::visit)
@@ -45,6 +60,7 @@ class SourcesResolveTest : BasePlatformTestCase() {
             for (name in PsiTreeUtil.findChildrenOfType(psi, ReferenceElement::class.java)) {
                 if (name.text in UNDECLARED) continue
                 names.merge(extension, 1, Int::plus)
+                if (extension == "rt" && count % 5 == 0) complete(name)
                 if ((name.reference as PsiPolyVariantReference).multiResolve(false).isNotEmpty()) resolved.merge(extension, 1, Int::plus)
             }
         }
@@ -53,6 +69,12 @@ class SourcesResolveTest : BasePlatformTestCase() {
         println("Checked $count files of Rattle's tests, ${broken.size} with syntax errors: ${broken.joinToString()}")
         val shares = names.keys.associateWith { 100.0 * (resolved[it] ?: 0) / names.getValue(it) }
         for ((extension, share) in shares) println("Checked ${names[extension]} names in .$extension files of Rattle's tests, %.1f%% lead to a declaration".format(share))
+        for ((sign, all) in offered) {
+            val share = 100.0 * (right[sign] ?: 0) / all
+            println("Checked $all lists of what may follow a $sign in Rattle's tests, %.1f%% have the name that does".format(share))
+            assertTrue("$sign: $share% of $all", all > 200 && share >= 88)
+        }
+        assertEquals(setOf(".", "::"), offered.keys)
         assertTrue("$count files", count > 1500)
         assertEmpty(broken - SYNTAX_ERRORS)
         for ((extension, least) in LEAST) assertTrue("$extension: ${shares[extension]}%", (shares[extension] ?: 0.0) >= least)

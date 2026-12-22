@@ -38,7 +38,7 @@ JetBrains Marketplace is still reviewing it.
 - Gutter icons that lead from a function to its proofs in `proofs/`, and back
 - Go to Class and Go to Symbol, the structure view and breadcrumbs
 - Quick documentation, with a function's contract or a definition's type
-- Completion of names, keywords and attributes, and of AnTT's symbols: type `\to` for `→` or `\==` for `≡`
+- Completion of names, keywords and attributes, after `.` and `::` with what the type or the module has, and of AnTT's symbols: type `\to` for `→` or `\==` for `≡`
 - Indents for new lines, errors for unpaired brackets, bracket matching, folding, and line and block comments
 
 The plugin finds names by scopes, imports and simple types, and doesn't infer types as the compiler does. So a method call
@@ -93,6 +93,10 @@ The code is from [Rattle's `exprc` example](https://github.com/anthropics/rattle
 **Run icons** next to functions with a contract, beside those that lead to the proofs:
 
 ![Two functions in Rattle with a green run icon in the gutter](docs/screenshots/run.png)
+
+**Completion** behind a `.` or a `::`, with what the type has:
+
+![A list of the variants of the enum Instr, behind Instr::](docs/screenshots/completion.png)
 
 **Usage counts** above declarations:
 
@@ -188,7 +192,7 @@ Agreement in it.
 
 ## Thanks
 
-- [Dima Loktev (@ptmt)](https://github.com/ptmt), whose plugin [ptmt/rattle-intellij-plugin](https://github.com/ptmt/rattle-intellij-plugin) gave the ideas for the usage counts, Safe Delete and Introduce Variable,
+- [Dima Loktev (@ptmt)](https://github.com/ptmt), whose plugin [ptmt/rattle-intellij-plugin](https://github.com/ptmt/rattle-intellij-plugin) gave the ideas for the usage counts, Safe Delete, Introduce Variable and completion by type,
   and the code that renames a module with its file, that runs checks from the gutter, and that formats files. [NOTICE.md](NOTICE.md) has its license.
 
 ## Support and services
