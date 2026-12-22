@@ -1,5 +1,5 @@
 #!/bin/bash
-# Checks that the IDE and the license service agree about license keys. Needs Node.js, a JDK 21, and the sources from `build.sh sources`
+# Checks that the IDE and the license service agree about license keys. Needs Node.js, a JDK 25, and the sources from `build.sh sources`
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 platform="${RATCHET_IDE_WORK:-$here/../.work}/platform"

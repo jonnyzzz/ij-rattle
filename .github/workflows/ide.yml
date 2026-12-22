@@ -73,18 +73,30 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
           sudo mkdir -p "$RATCHET_IDE_WORK" && sudo chown "$USER" "$RATCHET_IDE_WORK"
+          sudo fallocate -l 12G /swap-ide && sudo chmod 600 /swap-ide && sudo mkswap -q /swap-ide && sudo swapon /swap-ide
           df -h / /mnt
           free -h
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 21
+          # 21 for our plugin. The IDE's own classes are for 25
+          java-version: |
+            25
+            21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-read-only: true
       - run: python3 -m pip install --user --break-system-packages brotli==1.2.0
       - run: ide/build.sh sources
+      # The platform's settings are for computers with much more memory. Here, the whole machine went away in the middle of a build
+      - name: Let Bazel use less memory
+        run: |
+          cat > "$RATCHET_IDE_WORK/platform/.bazelrc-user.bazelrc" <<'RC'
+          startup --host_jvm_args=-Xmx4g
+          common --jobs=4 --local_resources=memory=8000 --local_resources=cpu=4
+          common --worker_max_multiplex_instances=JvmCompile=3
+          RC
       - name: Get the released plugin
         if: inputs.release
         env:
@@ -95,8 +107,11 @@ jobs:
       - run: ide/build.sh plugins
       - name: Check the license keys
         if: matrix.os == 'linux'
-        run: RATCHET_IDE_WORK="$RATCHET_IDE_WORK" ide/test/test.sh
-      - run: ide/build.sh dist -Dintellij.build.target.os=${{ matrix.os }} ${{ matrix.options }}
+        run: PATH="$JAVA_HOME_25_X64/bin:$PATH" ide/test/test.sh
+      - name: Build the IDE
+        run: |
+          while sleep 60; do echo "memory, swap (MB used of all): $(free -m | awk 'NR>1 {printf "%s/%s ", $3, $2}')"; done &
+          ide/build.sh dist -Dintellij.build.target.os=${{ matrix.os }} ${{ matrix.options }}
       - if: always()
         run: df -h / /mnt
       - name: Encrypt
