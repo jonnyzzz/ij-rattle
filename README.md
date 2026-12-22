@@ -29,6 +29,7 @@ JetBrains Marketplace is still reviewing it.
 - Colors for variables, mutable variables, parameters, fields, calls and type parameters, and for tactics in AnTT
 - AnTT inside Rattle: the braces of `requires`, `ensures`, `ghost`, `prove!` and the other clauses are read as AnTT
 - Go to Declaration, Find Usages and Rename, also from a contract to the definitions in `specs/`
+- Usage counts above functions, types and definitions, such as `3 usages`. A click lists them
 - Gutter icons that lead from a function to its proofs in `proofs/`, and back
 - Go to Class and Go to Symbol, the structure view and breadcrumbs
 - Quick documentation, with a function's contract or a definition's type
@@ -36,7 +37,8 @@ JetBrains Marketplace is still reviewing it.
 - Indents for new lines, errors for unpaired brackets, bracket matching, folding, and line and block comments
 
 The plugin finds names by scopes, imports and simple types, and doesn't infer types as the compiler does. So a method call
-may offer several targets or none, and names that only a build generates may lead nowhere. In a `.rt` file, the comment
+may offer several targets or none, and names that only a build generates may lead nowhere. A declaration has no usage count if its name
+is in too many files, or if the plugin finds no use of it. In a `.rt` file, the comment
 actions always use Rattle's `//`, even in a clause. The plugin leaves `.rs` files to the IDE's Rust support. It reads the
 AnTT kernel's own `.core.antt` files as ordinary AnTT, so it may report brackets there that are fine.
 
@@ -81,6 +83,10 @@ The code is from [Rattle's `exprc` example](https://github.com/anthropics/rattle
 **Find Usages** in code, specs and proofs:
 
 ![A list of the 19 usages of a definition, in .antt and .rt files](docs/screenshots/usages.png)
+
+**Usage counts** above declarations:
+
+![Two enums in Rattle, with 16 usages and 28 usages written above them](docs/screenshots/usage-counts.png)
 
 <sub>Screenshots of JetBrains IDEs: Copyright © 2026 JetBrains s.r.o., used with permission. IntelliJ IDEA and the IntelliJ IDEA logo
 are trademarks of [JetBrains s.r.o.](https://www.jetbrains.com)</sub>
@@ -156,6 +162,11 @@ secret `JETBRAINS_MARKETPLACE_TOKEN`. JetBrains Marketplace takes a plugin's fir
 [docs/development.md](docs/development.md) says how the plugin works inside, and what to mind when changing it.
 See [CONTRIBUTING.md](CONTRIBUTING.md), also for how to report a problem. A pull request accepts the Contributor License
 Agreement in it.
+
+## Thanks
+
+- [@ptmt](https://github.com/ptmt), whose [rattle-intellij-plugin](https://github.com/ptmt/rattle-intellij-plugin) gave the idea for the usage counts.
+  The code here is our own.
 
 ## Support and services
 

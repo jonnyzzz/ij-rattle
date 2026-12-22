@@ -32,6 +32,8 @@ Rattle (`.rt`) and AnTT (`.antt`) are two languages with one set of PSI classes,
   `AnttDeclarations`, `Crate.pathInFile`, and the order of `Kind`, which is stored by its ordinal.
 - **Lookahead and recursion have limits** (`MAX_AHEAD`, `MAX_DEPTH`), and long scans call `ProgressManager.checkCanceled()`.
   Without them, broken code hangs the editor.
+- **`UsageCounts` runs for each declaration of an open file**, so it leaves out names that are in too many files, and operators, which would mean reading
+  every file. It says nothing instead of "no usages", because some uses can't be followed.
 - **References are soft**, and a name that is too ambiguous leads nowhere (`MAX_CHOICES`) rather than to a guess.
 - **Rattle's `library/std` has links to files in `library/third_party`.** Each of these files must count once.
 - **Only `com.intellij.modules.platform` is a dependency**, so that the plugin loads in every IDE. Use no internal API.
@@ -52,6 +54,7 @@ Write the test first, and see it fail. Where to add one:
 | Rare but valid code | `EdgeCasesTest`, with the same markers. Without a `<def>`, the name has to lead nowhere |
 | Unfinished or damaged code, and hangs | `BrokenInputTest` |
 | Typing, pasting, undo, and edits while indexing | `EditingTest` |
+| What the editor shows above a declaration | `UsageCountsTest` |
 | Time that grows faster than the file | `PerformanceTest`, which compares two sizes and not seconds |
 | Rattle's own examples | `ExamplesTest`, on the unmodified copies in `src/test/testData/rattle` |
 
@@ -219,4 +222,4 @@ As of 2026-12-22:
 - **Untested:** the plugin next to [another one called Rattle](https://plugins.jetbrains.com/plugin/37583)
   (`ai.dev.tools.rattle.rattle`), which is for the same files.
 - **The screenshots and the [video](https://youtu.be/Q4tq-J0325A)** show 1.142 and Rattle's `exprc` example. The script that
-  made them isn't in the repository. Marketplace wants at least 1200 × 760 pixels, and these are 2560 × 1600.
+  made them isn't in the repository. `docs/screenshots/tool/make.py` makes new ones, such as `usage-counts.png`, in Ratchet IDE. The video doesn't show the counts yet. Marketplace wants at least 1200 × 760 pixels, and these are 2560 × 1600.
