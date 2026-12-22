@@ -6,7 +6,7 @@
 [Rattle](https://github.com/anthropics/rattle), a Rust-like, dependently-typed language, and AnTT, the language of its
 contracts and proofs.
 
-It is an unofficial community plugin by [jonnyzzz.com](https://jonnyzzz.com).
+It is an unofficial community plugin by Eugene Petrenko, [jonnyzzz.com](https://jonnyzzz.com).
 [Sponsor it on GitHub](https://github.com/sponsors/jonnyzzz), see [other ways to support it](https://jonnyzzz.com/support),
 or [work with me](https://jonnyzzz.com/services).
 
@@ -91,12 +91,19 @@ GitHub Actions has four workflows:
   `ij-rattle-<version>.zip`, `EULA.md`, `LICENSE.md` and `NOTICE.md`. The ZIP has these three too. The version is
   `1.<build counter>`: 1.141 for the first release, and then one more than the last release's. A run that fails uses up no
   version. To rehearse a release, push to the branch `release-check`: that makes a draft, checks it, and deletes it.
+  Releases are meant to be [immutable](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases),
+  with **Settings | General | Releases | Enable release immutability**: their files and tags can't change once published.
 - **Publish to JetBrains Marketplace** is run by hand with the version of a GitHub release. It uploads that release's ZIP as
   it is, and then marks the release as the latest.
 
 Publishing needs a permanent token from [My Tokens](https://plugins.jetbrains.com/author/me/tokens) in the repository
 secret `JETBRAINS_MARKETPLACE_TOKEN`. JetBrains Marketplace takes a plugin's first version only by hand, at
 [Upload plugin](https://plugins.jetbrains.com/plugin/add).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), also for how to report a problem. A pull request accepts the Contributor License
+Agreement in it.
 
 ## Support and services
 
@@ -107,5 +114,5 @@ secret `JETBRAINS_MARKETPLACE_TOKEN`. JetBrains Marketplace takes a plugin's fir
 
 ## License
 
-[Apache License 2.0](LICENSE.md), which the [EULA](EULA.md) refers to. [NOTICE](NOTICE.md) credits [Rattle](https://github.com/anthropics/rattle), some of whose
+[Apache License 2.0](LICENSE.md). The plugin comes "as is", as the [EULA](EULA.md) says in detail. [NOTICE](NOTICE.md) credits [Rattle](https://github.com/anthropics/rattle), some of whose
 examples are in [the tests](src/test/testData/rattle).
