@@ -165,7 +165,7 @@ Agreement in it.
 
 ## Thanks
 
-- [Dmitrii Loktev (@ptmt)](https://github.com/ptmt), whose plugin [ptmt/rattle-intellij-plugin](https://github.com/ptmt/rattle-intellij-plugin) gave the idea for the usage counts.
+- [Dima Loktev (@ptmt)](https://github.com/ptmt), whose plugin [ptmt/rattle-intellij-plugin](https://github.com/ptmt/rattle-intellij-plugin) gave the idea for the usage counts.
   The code here is our own.
 
 ## Support and services
