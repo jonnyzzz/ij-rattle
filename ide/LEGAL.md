@@ -72,6 +72,10 @@ A later review the same day was about the terms, the privacy policy, analytics a
 - **Selling to consumers in the EU:** the website needs a delivery date for the IDE, a "withdraw from
   the contract" function online (required since 2026-06-19), and prices that say if VAT is included. Subscriptions aren't on sale until then. Canceling works in Stripe's
   customer portal, which asks subscribers to sign in: German law may want a way without that.
+- **Is the subscription "digital content" or a "digital service"?** Only for content does the right to withdraw end when the buyer agrees to get it at once. For a
+  service that is updated all the time, it may stay for the whole 14 days. The EU court decided so for a
+  streaming subscription that adapts to its user ([C-234/25](https://curia.europa.eu/site/upload/docs/application/pdf/2026-07/cp260097en.pdf), 2026-07-09).
+  A lawyer has to say which one ours is.
 - **Contracts for the data:** the data processing agreements with PostHog, Stripe and Cloudflare, and what the transfer to the USA is based on.
 - **A lawyer's review** of the terms and the privacy policy, after that.
 - **The sources of the runtime and the browser** have to be compared with the binaries of each system, and be next to the downloads.

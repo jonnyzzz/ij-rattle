@@ -17,6 +17,7 @@ for page in "$out"/*.html; do
     case "$link" in
       https:*|mailto:*) ;;
       '#'*) grep -q "id=\"${link#?}\"" "$page" || { echo "No such place: $link" >&2; exit 1; } ;;
+      *'#'*) grep -q "id=\"${link#*#}\"" "$out/${link%%#*}" || { echo "No such place: $link" >&2; exit 1; } ;;
       *) test -f "$out/$link" || { echo "No such file: $link" >&2; exit 1; } ;;
     esac
   done

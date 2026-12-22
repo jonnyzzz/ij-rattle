@@ -153,7 +153,12 @@ The recipient's subscription then ends after the year, unless they have added a 
 
 **Canceling:** subscribers do it in Stripe's customer portal, configuration `bpc_1UpY0CKreBQXYrvDPLInfHV6`. Its login page is linked on the website and
 in the terms, and sends a link to the address of the subscription. It ends the subscription with the period that is paid for. Emails to
-gewerbe@jonnyzzz.com are the other way.
+gewerbe@jonnyzzz.com are only for when that fails. The website explains the steps under `#cancel`: change it together with the settings of the portal.
+**The portal gives no money back.** Look at each cancellation in the first 14 days: if the buyer can still withdraw, refund it in Stripe within 14 days.
+
+**The 14 days, before sales start:** the right to withdraw from a digital product ends only if the buyer agrees to that before paying, and gets a confirmation by email
+(§ 356 (6) BGB). The payment links don't ask for it yet. Set `consent_collection.terms_of_service=required` and `custom_text.terms_of_service_acceptance`, and only
+once the license key really comes at once. Gifts too.
 
 **Nothing is on sale until the IDE has a release.** The website's buttons are off, with a tooltip that says so (2026-12-22). To turn them on, put back
 the links to the payment links, and change section 4 of the terms.

@@ -106,3 +106,8 @@ th, td { border: 1px solid var(--line); padding: .5rem .8rem; text-align: left; 
   .shot { gap: 1.1rem; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+#cancel { margin-top: 2.5rem; }
+#cancel li, #cancel p { max-width: 46rem; margin-bottom: .4rem; }
+#cancel .button { display: inline-block; margin: .8rem 0; }
+#withdraw { margin-top: 1.8rem; }
