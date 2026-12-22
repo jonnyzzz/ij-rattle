@@ -47,8 +47,11 @@ object Modules {
     private fun body(module: PsiElement): PsiElement? =
         if (module is SourceFile) module else module.children.firstOrNull { it.elementType === RattleElements.BLOCK && it.firstChild.elementType === RattleTokens.LBRACE } ?: file(module)
 
+    /** Whether it is `mod a { .. }`, which has no file. */
+    fun isInBraces(module: PsiElement): Boolean = body(module)?.let { it !is SourceFile } ?: false
+
     /** The file of `mod a;`. */
-    private fun file(module: PsiElement): RattleFile? {
+    fun file(module: PsiElement): RattleFile? {
         val name = (module as? NamedElement)?.name ?: return null
         return child(around(module), name)
     }
@@ -258,6 +261,19 @@ object Modules {
         val position = position(module) ?: return module
         if (position.names.isEmpty()) return module
         return module(position.folder, position.names.dropLast(1), module) ?: module
+    }
+
+    /** The `mod a;` that [file] belongs to, which may stand in the braces of another module. A crate's root has none. */
+    fun declaration(file: RattleFile): NamedElement? {
+        val position = position(file) ?: return null
+        for (known in position.names.indices.reversed()) {
+            var module: PsiElement = module(position.folder, position.names.take(known), file) ?: continue
+            for (name in position.names.drop(known)) {
+                module = body(module)?.let(::declared)?.get(name)?.firstOrNull { it.elementType === RattleElements.MODULE } ?: return null
+            }
+            return (module as? NamedElement)?.takeIf { !isInBraces(it) && file(it) == file }
+        }
+        return null
     }
 
     private fun child(module: PsiElement, name: String): RattleFile? {
