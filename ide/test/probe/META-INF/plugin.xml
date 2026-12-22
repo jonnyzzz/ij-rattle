@@ -1,0 +1,13 @@
+<!-- Only for ide/test/probe.sh. Never a part of the IDE -->
+<idea-plugin>
+  <id>com.jonnyzzz.ratchet.probe</id>
+  <name>Ratchet IDE Probe</name>
+  <version>1</version>
+  <vendor>jonnyzzz.com</vendor>
+  <description>Checks inside a built Ratchet IDE that the plugin Rattle and AnTT works.</description>
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.jonnyzzz.rattle</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <appStarter id="ratchetProbe" implementation="Probe"/>
+  </extensions>
+</idea-plugin>

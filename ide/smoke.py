@@ -4,7 +4,9 @@
     smoke.py <the unpacked IDE: "Ratchet IDE.app", or the folder with bin/>
 
 1. It asks the IDE for its bundled plugins, and compares them with the list in verify.py.
-2. It opens a project with a .rt and an .antt file in the real, visible IDE, waits until its files are indexed, and looks for
+2. It installs a small plugin, test/probe, that uses our plugin on a project: languages, colors, Go to Declaration, Find Usages,
+   documentation, completion and the structure view.
+3. It opens a project with a .rt and an .antt file in the real, visible IDE, waits until its files are indexed, and looks for
    errors in the log. Linux needs a display, such as xvfb-run.
 
 Settings, caches and logs are in a new temporary folder, so an installed Ratchet IDE isn't affected.
@@ -14,10 +16,12 @@ import os
 import pathlib
 import platform
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 
 from verify import PLUGINS
 
@@ -29,6 +33,34 @@ def launcher(ide):
     if system == "Darwin": return next((ide / "Contents/MacOS").iterdir())
     if system == "Windows": return ide / "bin/ratchet-ide64.exe"
     return ide / "bin/ratchet-ide"
+
+
+def probe(ide, program, environment, temp):
+    """Runs test/probe in the IDE. Its own Java runtime has the compiler."""
+    source = pathlib.Path(__file__).resolve().parent / "test/probe"
+    contents = ide / "Contents" if platform.system() == "Darwin" else ide
+    java = contents / ("jbr/Contents/Home/bin" if platform.system() == "Darwin" else "jbr/bin")
+    classes, installed = temp / "probe", temp / "plugins/ratchet-probe"
+    jars = [*(contents / "lib").rglob("*.jar"), *(contents / "plugins/ij-rattle").rglob("*.jar")]
+    # In a file, because the list is too long for a command line on Windows
+    arguments = temp / "javac.txt"
+    arguments.write_text('-cp "' + os.pathsep.join(jar.as_posix() for jar in jars) + '"\n', encoding="utf-8")
+    subprocess.run([java / "javac", "-proc:none", "-nowarn", "-Xlint:none", "-d", classes, f"@{arguments}", source / "Probe.java"], check=True)
+    (installed / "lib").mkdir(parents=True)
+    with zipfile.ZipFile(installed / "lib/probe.jar", "w") as jar:
+        for file in classes.rglob("*.class"): jar.write(file, file.relative_to(classes))
+        jar.write(source / "META-INF/plugin.xml", "META-INF/plugin.xml")
+
+    project, results = temp / "probed", temp / "probe.txt"
+    for name, text in {"src/main.rt": "fn add(a: u32, b: u32) -> u32 {\n    a\n}\n\nfn main() {\n    let sum = add(1, 2);\n}\n",
+                       "proofs/Main.antt": "-- A comment\npub same : (A : Type) → A → A\nsame A a = a\n"}.items():
+        (project / name).parent.mkdir(parents=True, exist_ok=True)
+        (project / name).write_text(text, encoding="utf-8")
+    ran = subprocess.run([program, "ratchetProbe", project, results], timeout=START_SECONDS, capture_output=True, text=True, errors="replace",
+                         env=environment | {"JAVA_TOOL_OPTIONS": "-Didea.trust.all.projects=true"})
+    print(results.read_text(encoding="utf-8") if results.exists() else ran.stdout[-3000:] + ran.stderr[-3000:])
+    if ran.returncode or not results.exists(): sys.exit(f"The plugin doesn't work in this IDE: {ran.returncode}")
+    shutil.rmtree(installed)
 
 
 def main():
@@ -52,6 +84,8 @@ def main():
     if found - {"com.intellij"} != PLUGINS:
         sys.exit(f"Other plugins than expected. New: {sorted(found - PLUGINS)}, missing: {sorted(PLUGINS - found)}")
     print(f"{len(found)} bundled plugins, as expected")
+
+    probe(ide, program, environment, temp)
 
     project = temp / "project"
     project.mkdir()
