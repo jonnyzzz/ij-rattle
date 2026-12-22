@@ -95,7 +95,9 @@ The rest are mostly names that macros or Rattle's build generate, and methods th
   system. Then the plugin is to download one. Until then, language features go into the plugin's own PSI. (2026-12-21)
 - **`.rs` files stay with the IDE's Rust support.**
 
-## State on 2026-12-22
+## Current state
+
+As of 2026-12-22:
 
 - **1.142** is the newest release, and the next is 1.143. 1.141 has an older name and plugin ID, and isn't immutable.
 - **JetBrains is reviewing 1.142** as [plugin 37607](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt). It was
