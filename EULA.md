@@ -1,6 +1,6 @@
 # End User License Agreement
 
-This is the end user license agreement of the Rattle plugin for IntelliJ-based IDEs,
+This is the end user license agreement of RattleJ, a plugin for IntelliJ-based IDEs,
 <https://github.com/jonnyzzz/ij-rattle>.
 
 The plugin is free and open-source software. Your use of it is governed by the Apache License, Version 2.0, whose text is in

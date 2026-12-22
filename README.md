@@ -1,12 +1,12 @@
-# Rattle for IntelliJ
+# RattleJ
 
 [![Build](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml/badge.svg)](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml)
 
-`ij-rattle` is a plugin for **IntelliJ IDEA**, **Android Studio** and other IntelliJ-based IDEs. It supports
+**RattleJ** is a plugin for **IntelliJ IDEA**, **Android Studio** and other IntelliJ-based IDEs. It supports
 [Rattle](https://github.com/anthropics/rattle), a Rust-like, dependently-typed language, and AnTT, the language of its
 contracts and proofs.
 
-It is an unofficial community plugin by [Eugene Petrenko](https://jonnyzzz.com).
+It is an unofficial community plugin by [jonnyzzz.com](https://jonnyzzz.com).
 [Sponsor it on GitHub](https://github.com/sponsors/jonnyzzz), see [other ways to support it](https://jonnyzzz.com/support),
 or [work with me](https://jonnyzzz.com/services).
 

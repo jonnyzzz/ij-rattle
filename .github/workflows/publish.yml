@@ -36,7 +36,7 @@ jobs:
           [[ -n "$MARKETPLACE_TOKEN" ]] || { echo "::error::Add the repository secret JETBRAINS_MARKETPLACE_TOKEN"; exit 1; }
           curl --silent --show-error --fail-with-body \
             --header "Authorization: Bearer $MARKETPLACE_TOKEN" \
-            --form-string xmlId=com.jonnyzzz.rattle-intellij \
+            --form-string xmlId=com.jonnyzzz.rattle \
             --form "file=@ij-rattle-$VERSION.zip" \
             https://plugins.jetbrains.com/api/updates/upload
       - name: Mark the GitHub release as the latest

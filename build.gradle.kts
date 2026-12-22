@@ -46,8 +46,8 @@ intellijPlatform {
     buildSearchableOptions = false
 
     pluginConfiguration {
-        id = "com.jonnyzzz.rattle-intellij"
-        name = "Rattle"
+        id = "com.jonnyzzz.rattle"
+        name = "RattleJ"
         version = project.version.toString()
 
         ideaVersion {

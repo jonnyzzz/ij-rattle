@@ -1,7 +1,7 @@
 <idea-plugin>
-    <id>com.jonnyzzz.rattle-intellij</id>
-    <name>Rattle</name>
-    <vendor url="https://github.com/jonnyzzz/ij-rattle">Eugene Petrenko</vendor>
+    <id>com.jonnyzzz.rattle</id>
+    <name>RattleJ</name>
+    <vendor url="https://jonnyzzz.com">jonnyzzz.com</vendor>
 
     <description><![CDATA[
     <p>Support for <a href="https://github.com/anthropics/rattle">Rattle</a>, a Rust-like, dependently-typed

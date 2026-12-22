@@ -1,4 +1,4 @@
-# Rattle for IntelliJ
+# RattleJ
 
 https://github.com/jonnyzzz/ij-rattle
 
