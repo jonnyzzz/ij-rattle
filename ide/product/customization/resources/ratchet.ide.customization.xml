@@ -10,5 +10,16 @@
                         overrides="true"/>
     <registryKey key="ea.auto.report.allowed" defaultValue="false" overrides="true"
                  description="Error reports are never sent on their own"/>
+    <notificationGroup id="Ratchet IDE" displayType="STICKY_BALLOON"/>
   </extensions>
+
+  <applicationListeners>
+    <listener class="com.jonnyzzz.ratchet.ide.RatchetStart" topic="com.intellij.ide.AppLifecycleListener"/>
+  </applicationListeners>
+
+  <actions>
+    <action id="RatchetIde.Subscription" class="com.jonnyzzz.ratchet.ide.SubscriptionAction" text="Ratchet IDE Subscription and Privacy…">
+      <add-to-group group-id="HelpMenu" anchor="last"/>
+    </action>
+  </actions>
 </idea-plugin>

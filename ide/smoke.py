@@ -38,6 +38,11 @@ def main():
     properties = temp / "idea.properties"
     properties.write_text("".join(f"idea.{name}.path={(temp / name).as_posix()}\n" for name in ("config", "system", "plugins", "log")))
     environment = os.environ | {"RATCHET_IDE_PROPERTIES": str(properties)}
+    # As if a person had answered the questions of the first start. The IDE waits for the answers otherwise
+    options = temp / "config/options"
+    options.mkdir(parents=True, exist_ok=True)
+    (options / "ratchet-ide.xml").write_text('<application><component name="RatchetIde"><option name="acceptedTerms" value="1"/>'
+                                             '<option name="use" value="PERSONAL"/></component></application>')
     program = launcher(ide)
     print(f"{program}\nlogs: {log.parent}")
 

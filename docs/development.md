@@ -102,8 +102,10 @@ plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. O
 - **It loads nothing from other sites** and has no scripts, cookies or analytics.
 - **The standalone IDE is called Ratchet IDE**, without "Rattle", which is Anthropic's. The plugin stays "Rattle and AnTT", and
   the page must keep saying that both are unofficial.
-- **Nothing commercial on the website:** no prices, payment links, sponsoring or services. The plugin, its description and
-  its README have no prices either: JetBrains Marketplace's Developer Agreement, 4.4, forbids any fees for a free plugin.
+- **The prices are for Ratchet IDE, and never for the plugin.** JetBrains Marketplace's Developer Agreement, 4.4, forbids any fees for a
+  free plugin. Keep prices, and links to them, out of the plugin, its description, its Marketplace page and the README.
+- **The terms and the privacy policy are pages of the website:** `terms.html` and `privacy.html`. The IDE links to them. If a change of the terms
+  needs a new yes from users, raise `TERMS_VERSION` in `RatchetSettings.kt`. If the IDE sends anything new, change the privacy policy first.
 
 The repository settings that it needs, once:
 
@@ -127,14 +129,16 @@ none and says that the domain isn't eligible for HTTPS. For GitHub's own certifi
 
 ### Subscriptions
 
-They were payment links of Stripe. **All are turned off** since 2026-12-22, and the website no longer shows them.
+For Ratchet IDE, as payment links of Stripe. They are on since 2026-12-22, and sell its development in advance: there is no release yet.
 
 | Offer | Price | Payment link |
 |---|---|---|
-| Monthly | EUR 12.99 a month | `plink_1UpRfzKreBQXYrvDZjfHhLRi` |
-| Yearly | EUR 126.89 a year | `plink_1UpRg0KreBQXYrvDg1bHnrtg` |
-| A year as a gift | EUR 126.89 once | `plink_1UpRTOKreBQXYrvDSrwoXu45` |
-| To activate a gift | Free for 365 days | `plink_1UpRgHKreBQXYrvDjvh0346B`, a turned-off example |
+| Monthly | EUR 12.99 a month | `plink_1UpWIcKreBQXYrvDRygr3O51` |
+| Yearly | EUR 126.89 a year | `plink_1UpWIdKreBQXYrvDwJCmQpaa` |
+| A year as a gift | EUR 126.89 once | `plink_1UpWIrKreBQXYrvDv8dGyxmM` |
+| To activate a gift | Free for 365 days | `plink_1UpRgHKreBQXYrvDjvh0346B`, a turned-off example with the old name |
+
+**License keys:** subscribers were promised one with the first release. [The license service](../service/README.md) makes them, and isn't deployed yet.
 
 **Each gift needs work by hand**, since nothing on the site runs code. After a payment for a gift, in Stripe:
 
@@ -157,6 +161,12 @@ would let them do it, and isn't set up.
 - **A bundled plugin is read more strictly than an installed one.** Every module in its `plugin.xml` has to be there, or the IDE
   leaves the whole plugin out with only a warning in the log. So `smoke.py` compares the loaded plugins with the list.
 - **The name Ratchet IDE isn't cleared by a lawyer yet**: see the open points in LEGAL.md.
+
+- **The IDE never stops working without a subscription.** It asks once how it is used, has a trial of 30 days for use at work, and then reminds.
+  The terms, and not the code, decide who needs a subscription.
+- **License keys are signed with Ed25519.** The IDE has only the public key. `ide/test/test.sh` checks that it and the service agree.
+- **Analytics need a yes** that nobody has selected for the user, and a random ID that is made only then. It is pseudonymous data, not anonymous.
+- **Values in `ratchet-ide.properties` are public.** Empty ones turn their feature off, as all are now.
 
 ## Decisions
 

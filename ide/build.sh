@@ -10,6 +10,8 @@
 # RATTLE_VERSION is the version of the IDE and of our plugin in it, such as 1.143. It is 1.0 by default.
 # RATTLE_PLUGIN_ZIP is a built plugin to take, of that version. Without it, the plugin is built from this repository.
 set -euo pipefail
+# Bazel's Android rules fail if these lead to an SDK without content, as on GitHub's computers after "Make room". We build nothing for Android
+unset ANDROID_HOME ANDROID_SDK_ROOT ANDROID_NDK ANDROID_NDK_HOME ANDROID_NDK_ROOT
 
 ide="$(cd "$(dirname "$0")" && pwd)"
 repo="$(dirname "$ide")"

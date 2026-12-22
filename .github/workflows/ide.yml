@@ -7,7 +7,7 @@ name: IDE
 on:
   push:
     branches: [main, "ide-check/**"]
-    paths: [ide/**, .github/workflows/ide.yml]
+    paths: [ide/**, service/**, .github/workflows/ide.yml]
   workflow_dispatch:
     inputs:
       release:
@@ -42,6 +42,14 @@ jobs:
           last=$(sed -nE 's#^refs/tags/v1\.([0-9]+)$#\1#p' <<< "$tags" | sort -n | tail -1)
           if [ "$RELEASE" = true ]; then version="1.$last"; else version="1.$((last + 1))"; fi
           echo "version=$version" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+
+  service:
+    name: Test the license service
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node --test service/
 
   build:
     name: Build for ${{ matrix.os }}
@@ -85,6 +93,9 @@ jobs:
           gh release download "v$RATTLE_VERSION" --repo "$GITHUB_REPOSITORY" --pattern "ij-rattle-$RATTLE_VERSION.zip" --dir "$RUNNER_TEMP"
           echo "RATTLE_PLUGIN_ZIP=$RUNNER_TEMP/ij-rattle-$RATTLE_VERSION.zip" >> "$GITHUB_ENV"
       - run: ide/build.sh plugins
+      - name: Check the license keys
+        if: matrix.os == 'linux'
+        run: RATCHET_IDE_WORK="$RATCHET_IDE_WORK" ide/test/test.sh
       - run: ide/build.sh dist -Dintellij.build.target.os=${{ matrix.os }} ${{ matrix.options }}
       - if: always()
         run: df -h / /mnt

@@ -83,9 +83,13 @@ def main():
     for folder in ("resources", "linux", "mac", "win"): (OUT / folder).mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temp:
         temp = pathlib.Path(temp)
-        splash = ("<div style='position:absolute;inset:0;background:#17212b'></div>" + placed(120, "left:48px;top:64px") +
-                  "<div style='position:absolute;left:56px;top:212px;color:#fff;font-size:52px;font-weight:700;letter-spacing:-1.500px'>Ratchet IDE</div>"
-                  "<div style='position:absolute;left:58px;top:284px;color:#b9c6d2;font-size:19px;line-height:1.500'>An unofficial IDE for Rattle and AnTT<br>by jonnyzzz.com · ratchet-ide.dev</div>")
+        # Who made what: the platform and the language are the work of others, and open source
+        splash = ("<div style='position:absolute;inset:0;background:#17212b'></div>" + placed(96, "left:44px;top:28px") +
+                  "<div style='position:absolute;left:52px;top:136px;color:#fff;font-size:48px;font-weight:700;letter-spacing:-1.500px'>Ratchet IDE</div>"
+                  "<div style='position:absolute;left:54px;top:202px;color:#b9c6d2;font-size:18px;line-height:1.450'>An unofficial IDE for Rattle and AnTT<br>by jonnyzzz.com · ratchet-ide.dev</div>"
+                  "<div style='position:absolute;left:54px;right:54px;top:274px;border-top:1px solid #3a4a59;padding-top:14px;color:#b9c6d2;font-size:15px;line-height:1.500'>"
+                  "Built on the open-source IntelliJ Community by JetBrains<br><span style='color:#6cb8ea'>github.com/JetBrains/intellij-community</span><br>"
+                  "Rattle is an open-source language by Anthropic<br><span style='color:#6cb8ea'>github.com/anthropics/rattle</span></div>")
         for scale, suffix in ((1, ""), (2, "@2x")):
             shot(splash, 640, 400, OUT / f"resources/ratchet_ide_logo{suffix}.png", scale)
         icon(128, OUT / "linux/product_128.png")

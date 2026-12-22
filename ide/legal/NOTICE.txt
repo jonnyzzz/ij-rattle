@@ -34,6 +34,11 @@ The other libraries are listed with their licenses in "third-party-libraries.htm
 "license-texts.txt", and the notices of the libraries in "component-notices.txt". Where to get the source code of the
 parts that are under the GNU licenses is in "SOURCES.txt".
 
-The license of Ratchet IDE, in "LICENSE.txt", covers the parts written for it. It doesn't replace the licenses above.
+The ready-made builds that Eugene Petrenko publishes under the name Ratchet IDE are offered under the terms at
+https://ratchet-ide.dev/terms.html. They ask for a subscription for use at work, and limit none of the open source licenses here.
+
+The license of Ratchet IDE's source code, in "LICENSE.txt", covers the parts written for it. It doesn't replace the licenses above.
+
+Rattle and AnTT are open source by Anthropic PBC, https://github.com/anthropics/rattle, Apache License 2.0. Their tools are not included.
 
 IntelliJ IDEA and JetBrains are trademarks of JetBrains s.r.o. All other trademarks belong to their owners.

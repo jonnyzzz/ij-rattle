@@ -26,6 +26,8 @@ here first, and then in the build. This is not legal advice, and a lawyer hasn't
 | 16 | LSP support is the platform's own client and the plugin LSP Connection Manager, both from intellij-community. | Apache 2.0 | `verify` |
 | 16a | The documentation from MDN stays, with its attribution. | CC-BY-SA 2.5 allows it with attribution and the same license. | `license-texts.txt`, `NOTICE.txt` |
 | 17 | **JetBrains Marketplace Licensing** (`com.intellij.marketplace`), which paid plugins need, isn't bundled. Users can install it from Marketplace, which offers it for our build number. | It is proprietary, under JetBrains' user agreement. Bundling needs JetBrains' written permission. | `verify` |
+| 18 | The source is free for every use. The **ready-made builds** have [terms](https://ratchet-ide.dev/terms.html): free for personal use, and a subscription for use at work after 30 days. | Apache 2.0, section 4, allows own terms for a work as a whole that is built from it. It doesn't allow taking back what it grants for the source, so the terms say that a build of one's own is free. For the GPL and the LGPL, they allow changes, reverse engineering for debugging them, and passing those parts on. | Review by a lawyer: open |
+| 19 | The IDE sends usage analytics to PostHog in the USA only after a yes, with a random ID. | The EU's ePrivacy rules ask for consent before something is stored on or read from a user's computer that the service doesn't need. An ID that stays the same is personal data under the GDPR. | `RatchetSettings`, the [privacy policy](https://ratchet-ide.dev/privacy.html) |
 
 ## What the release has to have
 
@@ -50,8 +52,9 @@ Codex reviewed the plan and then a real build, on 2026-12-22. After the second r
   whether its terms allow this use for another product is a question for JetBrains or a lawyer.
 - **Sounds, icons and word lists** of the platform have no license of their own. We rely on the license of their repository.
 - **The versions of some native files** in the platform can't be matched to an exact commit of their source.
-- **The network traffic** of the first start hasn't been recorded, so there is no privacy statement yet.
+- **The network traffic** of the first start hasn't been recorded. The privacy policy says what we know from the source.
 - **LGPL parts inside Chromium:** whether its sources and our description are enough to rebuild them hasn't been tried.
 - **Some word lists and generated data in libraries**, such as cglib's `words.txt`, have no origin written down.
-- **A lawyer's review**, before the IDE is sold or promoted.
+- **A lawyer's review** of the terms, the privacy policy and the seller's details on the website. Subscriptions are on sale already.
+- **JetBrains:** may a paid IDE use its Marketplace, and bundle a plugin that is free there?
 - **Signing:** see the README. Without certificates, macOS and Windows warn about the downloads.

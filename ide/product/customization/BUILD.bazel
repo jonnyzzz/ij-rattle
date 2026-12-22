@@ -28,6 +28,15 @@ jvm_library(
         "//platform/platform-api:ide",
         "//platform/platform-impl:ide-impl",
         "//platform/platform-util-io:ide-util-io",
+        "//platform/ide-core",
+        "//platform/core-api:core",
+        "//platform/projectModel-api:projectModel",
+        "//platform/util",
+        "//platform/util:util-ui",
+        "//platform/core-ui",
+        "//platform/editor-ui-api:editor-ui",
+        "//platform/util/concurrency",
+        "//platform/extensions",
     ],
 )
 
