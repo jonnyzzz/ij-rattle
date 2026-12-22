@@ -8,10 +8,12 @@ import com.intellij.lang.Language
 import com.intellij.navigation.ItemPresentation
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.FileViewProvider
+import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFileFactory
 import com.intellij.psi.PsiNameIdentifierOwner
 import com.intellij.psi.PsiReference
+import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.impl.source.tree.LeafElement
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.LocalSearchScope
@@ -47,6 +49,29 @@ class NamedElement(node: ASTNode) : SourceElement(node), PsiNameIdentifierOwner 
     override fun setName(name: String): PsiElement {
         nameIdentifier?.let { replaceName(it, name) }
         return this
+    }
+
+    /** Removes the whole declaration, or one name of several, with its comments and without a gap. */
+    override fun delete() {
+        val whole = if (elementType === AnttElements.DECLARED_NAME && declaredNames(declaration).size > 1) this else declaration
+        var first = whole
+        // Comments right above it are about it, and those behind an empty line aren't
+        if (whole !== this || elementType !== AnttElements.DECLARED_NAME) while (true) {
+            val gap = first.prevSibling as? PsiWhiteSpace ?: break
+            val comment = gap.prevSibling as? PsiComment ?: break
+            val before = comment.prevSibling
+            if (gap.text.count { it == '\n' } != 1 || before != null && !(before is PsiWhiteSpace && '\n' in before.text)) break
+            first = comment
+        }
+        var last = whole
+        generateSequence(whole.nextSibling) { it.nextSibling }.firstOrNull { it !is PsiWhiteSpace }?.let { if (it.text == ",") last = it }
+
+        val after = last.nextSibling as? PsiWhiteSpace
+        val following = if (after != null) after.nextSibling else last.nextSibling
+        val isLast = following == null || following.text == "}" || following.text == ")"
+        if (after != null && !isLast) last = after
+        else (first.prevSibling as? PsiWhiteSpace)?.let { first = it }
+        whole.parent.node.removeRange(first.node, last.node.treeNext)
     }
 
     /** What declares it, which for a name in AnTT is the signature that it stands in. */
