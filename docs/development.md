@@ -34,6 +34,7 @@ Rattle (`.rt`) and AnTT (`.antt`) are two languages with one set of PSI classes,
   Without them, broken code hangs the editor.
 - **`UsageCounts` runs for each declaration of an open file**, so it leaves out names that are in too many files, and operators, which would mean reading
   every file. It says nothing instead of "no usages", because some uses can't be followed.
+- **Code from others is named in `NOTICE.md`**, with its license, and at the top of the file that has it. The plugin's ZIP includes `NOTICE.md`.
 - **References are soft**, and a name that is too ambiguous leads nowhere (`MAX_CHOICES`) rather than to a guess.
 - **Rattle's `library/std` has links to files in `library/third_party`.** Each of these files must count once.
 - **Only `com.intellij.modules.platform` is a dependency**, so that the plugin loads in every IDE. Use no internal API.
@@ -54,6 +55,7 @@ Write the test first, and see it fail. Where to add one:
 | Rare but valid code | `EdgeCasesTest`, with the same markers. Without a `<def>`, the name has to lead nowhere |
 | Unfinished or damaged code, and hangs | `BrokenInputTest` |
 | Typing, pasting, undo, and edits while indexing | `EditingTest` |
+| Renaming a module with its file | `RenameModuleTest`, and `RenameModuleUndoTest` on a real disk, which undo needs |
 | What the editor shows above a declaration | `UsageCountsTest` |
 | Time that grows faster than the file | `PerformanceTest`, which compares two sizes and not seconds |
 | Rattle's own examples | `ExamplesTest`, on the unmodified copies in `src/test/testData/rattle` |

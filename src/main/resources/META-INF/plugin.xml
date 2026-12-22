@@ -63,6 +63,8 @@
         <gotoSymbolContributor implementation="com.jonnyzzz.rattle.features.SymbolContributor"/>
         <gotoClassContributor implementation="com.jonnyzzz.rattle.features.TypeContributor"/>
         <referencesSearch implementation="com.jonnyzzz.rattle.features.OperatorUsages"/>
+        <renamePsiElementProcessor implementation="com.jonnyzzz.rattle.features.RenameModule" order="first"/>
+        <renamePsiElementProcessor implementation="com.jonnyzzz.rattle.features.RenameModuleFile" order="first"/>
         <vetoRenameCondition implementation="com.jonnyzzz.rattle.features.OperatorRenameVeto"/>
         <typedHandler implementation="com.jonnyzzz.rattle.features.SymbolTyping"/>
         <lineIndentProvider implementation="com.jonnyzzz.rattle.SourceIndents"/>
