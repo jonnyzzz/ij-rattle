@@ -18,4 +18,9 @@ for link in $(grep -oE '(href|src)="[^"]+"' "$out/index.html" | cut -d'"' -f2 | 
     *) test -f "$out/$link" || { echo "No such file: $link" >&2; exit 1; } ;;
   esac
 done
+
+# Cloudflare and browsers keep the styles for hours. A new address for changed styles gets them at once
+sum=$(cksum < "$out/style.css" | cut -d' ' -f1)
+sed "s/href=\"style.css\"/href=\"style.css?$sum\"/" website/index.html > "$out/index.html"
+grep -q "style.css?$sum" "$out/index.html" || { echo "No link to style.css" >&2; exit 1; }
 echo "The website is in $out"
