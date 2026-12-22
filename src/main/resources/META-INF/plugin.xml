@@ -58,6 +58,7 @@
         <completion.contributor language="AnTT" implementationClass="com.jonnyzzz.rattle.features.SourceCompletion"/>
         <codeInsight.lineMarkerProvider language="Rattle" implementationClass="com.jonnyzzz.rattle.features.ProofLineMarkers"/>
         <codeInsight.lineMarkerProvider language="AnTT" implementationClass="com.jonnyzzz.rattle.features.ProofLineMarkers"/>
+        <codeInsight.daemonBoundCodeVisionProvider implementation="com.jonnyzzz.rattle.features.UsageCounts"/>
         <breadcrumbsInfoProvider implementation="com.jonnyzzz.rattle.features.SourceBreadcrumbs"/>
         <gotoSymbolContributor implementation="com.jonnyzzz.rattle.features.SymbolContributor"/>
         <gotoClassContributor implementation="com.jonnyzzz.rattle.features.TypeContributor"/>
