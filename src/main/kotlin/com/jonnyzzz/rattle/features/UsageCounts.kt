@@ -3,11 +3,16 @@ package com.jonnyzzz.rattle.features
 import com.intellij.codeInsight.codeVision.CodeVisionRelativeOrdering
 import com.intellij.codeInsight.hints.codeVision.ReferencesCodeVisionProvider
 import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.fileEditor.impl.LoadTextUtil
+import com.intellij.openapi.progress.ProgressManager
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.search.GlobalSearchScope
+import com.intellij.psi.search.GlobalSearchScopesCore
 import com.intellij.psi.search.PsiSearchHelper
 import com.intellij.psi.search.PsiSearchHelper.SearchCostResult
+import com.intellij.psi.search.UsageSearchContext
 import com.intellij.psi.search.searches.ReferencesSearch
 import com.intellij.psi.util.elementType
 import com.intellij.util.Processor
@@ -33,10 +38,9 @@ class UsageCounts : ReferencesCodeVisionProvider() {
         val name = target.name ?: return null
         // The index of words has no operators, and looking for them reads every file
         if (name.none(Char::isLetterOrDigit) || '◌' in name) return null
-        val scope = GlobalSearchScope.projectScope(target.project)
+        val scope = usableIn(target)
         // Finding out what each `new` means takes minutes in a large project
-        val cost = PsiSearchHelper.getInstance(target.project).isCheapEnoughToSearch(name, scope, null)
-        if (cost == SearchCostResult.TOO_MANY_OCCURRENCES) return null
+        if (isCommon(name, scope, target.kind == Kind.ANTT_NAME)) return null
 
         val count = AtomicInteger()
         ReferencesSearch.search(target, scope).forEach(Processor { isOwnEquation(it.element, target) || count.incrementAndGet() <= MAX_COUNT })
@@ -46,6 +50,36 @@ class UsageCounts : ReferencesCodeVisionProvider() {
             in 2..MAX_COUNT -> "$found usages"
             else -> "$MAX_COUNT+ usages"
         }
+    }
+
+    /** In AnTT, only a module and those below it can use a name without `pub`. A library's `Lib.antt` may have modules elsewhere. */
+    private fun usableIn(target: NamedElement): GlobalSearchScope {
+        val project = target.project
+        val everywhere = GlobalSearchScope.projectScope(project)
+        val declaration = target.declaration
+        val file = target.containingFile.originalFile.virtualFile
+        if (file == null || file.name == "Lib.antt" || target.kind != Kind.ANTT_NAME || declaration.parent !is SourceFile) return everywhere
+        if (generateSequence(declaration.firstChild) { it.nextSibling }.takeWhile { it !is NamedElement }.any { it.text == "pub" }) return everywhere
+        val below = file.parent?.findChild(file.nameWithoutExtension)?.takeIf { it.isDirectory }
+        val own = GlobalSearchScope.fileScope(project, file)
+        return if (below == null) own else own.uniteWith(GlobalSearchScopesCore.directoryScope(project, below, true))
+    }
+
+    /**
+     * Whether too many files have [name]. A name in AnTT may be in more of them, since finding out what it means takes less there.
+     *
+     * The IDE's index has only words: for `add-neg`, it knows the files with both `add` and `neg`, so their text decides.
+     */
+    private fun isCommon(name: String, scope: GlobalSearchScope, isAntt: Boolean): Boolean {
+        val helper = PsiSearchHelper.getInstance(scope.project ?: return true)
+        if (helper.isCheapEnoughToSearch(name, scope, null) != SearchCostResult.TOO_MANY_OCCURRENCES) return false
+        if (!isAntt) return true
+        val isWord = name.all { it.isLetterOrDigit() || it == '_' }
+        val most = if (isWord) MAX_FILES else MAX_CANDIDATES
+        val candidates = ArrayList<VirtualFile>()
+        if (!helper.processCandidateFilesForText(scope, UsageSearchContext.ANY, true, name) { candidates.add(it); candidates.size <= most }) return true
+        if (candidates.sumOf { it.length } > MAX_SIZE) return true
+        return !isWord && candidates.count { ProgressManager.checkCanceled(); name in LoadTextUtil.loadText(it) } > MAX_FILES
     }
 
     override fun handleClick(editor: Editor, element: PsiElement, event: MouseEvent?) {
@@ -69,6 +103,9 @@ class UsageCounts : ReferencesCodeVisionProvider() {
 
     private companion object {
         const val MAX_COUNT = 100
+        const val MAX_FILES = 30
+        const val MAX_CANDIDATES = 300
+        const val MAX_SIZE = 4L * 1024 * 1024
         val COUNTED = setOf(Kind.FUNCTION, Kind.STRUCT, Kind.ENUM, Kind.TRAIT, Kind.TYPE_ALIAS, Kind.CONSTANT, Kind.MACRO)
         val ANTT_COUNTED = setOf(AnttElements.SIGNATURE, AnttElements.DATA, AnttElements.RECORD)
     }

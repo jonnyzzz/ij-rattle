@@ -75,4 +75,34 @@ class UsageCountsTest : CodeVisionTestCase() {
     }
 
     fun testManyUsages() = check("a.rt", "fn f() {} # 100+ usages\nfn g() { ${"f(); ".repeat(150)}}")
+
+    fun testAnttAllowsMoreFiles() {
+        for (i in 1..20) myFixture.addFileToProject("m$i.antt", "f : A\nf = known")
+        check("a.antt", "pub known : A # 1 usage\nknown = b\ng : A\ng = known")
+        for (i in 21..40) myFixture.addFileToProject("m$i.antt", "f : A\nf = known")
+        check("b.antt", "pub known : A\nknown = b\ng : A\ng = known")
+    }
+
+    /** The IDE's index has only the words in `add-neg`, which many files may have. */
+    fun testANameOfCommonWords() {
+        for (i in 1..30) myFixture.addFileToProject("m$i.antt", "f : A\nf = add neg")
+        check("a.antt", "pub add-neg : A # 1 usage\nadd-neg = b\npub add : A\nadd = add-neg")
+    }
+
+    /** Only the module and those below it can use a name without `pub`. */
+    fun testACommonNameWithoutPub() {
+        for (i in 1..30) myFixture.addFileToProject("src/M$i.antt", "f : A\nf = common")
+        myFixture.addFileToProject("src/Own/Below.antt", "f : A\nf = common")
+        check("src/Own.antt", "common : A # 1 usage\ncommon = b\ng : A\ng = common")
+    }
+
+    fun testMarks() = check("a.antt", """
+        abbrev pub a-one : A # 1 usage
+        a-one = b
+        instance unfoldable pub a-two : A # 1 usage
+        a-two = a-one
+        axiom a-three : A # 1 usage
+        f : A
+        f = a-two a-three
+    """)
 }
