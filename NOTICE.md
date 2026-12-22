@@ -24,7 +24,7 @@ This product includes software developed at Anthropic PBC:
 
 https://github.com/ptmt/rattle-intellij-plugin, by Dima Loktev, https://github.com/ptmt
 
-`RenameModule.kt`, `run/Run.kt`, and the first test in `RenameModuleTest.kt`, are adapted from it, under this license:
+`RenameModule.kt`, `SourceFormatter.kt`, `run/Run.kt`, and the first test in `RenameModuleTest.kt`, are adapted from it, under this license:
 
 ```
 MIT License

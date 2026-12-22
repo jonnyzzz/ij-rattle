@@ -33,6 +33,7 @@ JetBrains Marketplace is still reviewing it.
 - Safe Delete, which removes a declaration with its comments, or in AnTT with its equations, and shows its usages first if there are any
 - Introduce Variable in Rattle, for an expression that can be computed right before its statement
 - Icons in the gutter that run a program or a test, or check a contract or a proof, with `bazel` or `antt` from your `PATH`
+- Reformat Code with Rattle's `rattle_format` and AnTT's `antt fmt`, if they are in your `PATH`
 - Usage counts above functions, types and definitions, such as `3 usages`. A click lists them
 - Gutter icons that lead from a function to its proofs in `proofs/`, and back
 - Go to Class and Go to Symbol, the structure view and breadcrumbs
@@ -48,10 +49,11 @@ AnTT kernel's own `.core.antt` files as ordinary AnTT, so it may report brackets
 
 ### Rattle's own tools
 
-The plugin doesn't run Rattle's tools yet. There are no official binaries of them, and once there are some for each
-operating system, the plugin is to download one.
+The icons in the gutter and Reformat Code run `bazel`, `antt` and `rattle_format` from your `PATH`. There are no official binaries
+of the last two, and once there are some for each operating system, the plugin is to download them. In Rattle's own repository,
+Reformat Code can also build `rattle_format` with Bazel. So far Rattle's programs only run on Linux on x86-64.
 
-Until then, AnTT's language server can be connected with any LSP client for the IDE. Build `antt` as
+AnTT's language server can be connected with any LSP client for the IDE. Build `antt` as
 [its README](https://github.com/anthropics/rattle/blob/main/antt/README.md) says, and have the client start `antt lsp`
 for `*.antt` files. It adds what needs the real checker: errors, goals, types and formatting.
 
@@ -187,7 +189,7 @@ Agreement in it.
 ## Thanks
 
 - [Dima Loktev (@ptmt)](https://github.com/ptmt), whose plugin [ptmt/rattle-intellij-plugin](https://github.com/ptmt/rattle-intellij-plugin) gave the ideas for the usage counts, Safe Delete and Introduce Variable,
-  and the code that renames a module with its file, and that runs checks from the gutter. [NOTICE.md](NOTICE.md) has its license.
+  and the code that renames a module with its file, that runs checks from the gutter, and that formats files. [NOTICE.md](NOTICE.md) has its license.
 
 ## Support and services
 

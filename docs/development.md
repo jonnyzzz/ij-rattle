@@ -58,6 +58,7 @@ Write the test first, and see it fail. Where to add one:
 | Unfinished or damaged code, and hangs | `BrokenInputTest` |
 | Typing, pasting, undo, and edits while indexing | `EditingTest` |
 | Renaming a module with its file | `RenameModuleTest`, `RenameAnttModuleTest`, and `RenameModuleUndoTest` on a real disk, which undo needs |
+| Reformat Code | `FormatTest`, with scripts in place of the formatters |
 | Running something from the gutter | `RunTest` |
 | Deleting a declaration | `SafeDeleteTest` |
 | Introducing a variable | `IntroduceVariableTest` |
@@ -208,6 +209,8 @@ the links to the payment links, and change section 4 of the terms.
   system. Then the plugin is to download one. Until then, language features go into the plugin's own PSI. (2026-12-21)
 - **The IDE bundles the platform's LSP client and its settings**, so that users can connect `antt lsp` themselves. The plugin
   still has no LSP code. (2026-12-22)
+- **The plugin runs `bazel`, `antt` and `rattle_format` only from the `PATH`, and only when asked to**: by an icon in the gutter or Reformat
+  Code. `antt fmt` gets the file itself, since it finds the project's operators by the path. (2026-12-22)
 - **GitHub Releases is where the IDE's downloads are**, in this repository, each with its sources next to it. (2026-12-22)
 - **The IDE has the plugin's version, and the platform's build number**, as Android Studio does. (2026-12-22)
 - **Learning Rattle in the IDE** is [an epic](https://github.com/jonnyzzz/ij-rattle/issues/5). Copy nothing from the course
