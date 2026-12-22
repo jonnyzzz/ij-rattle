@@ -29,7 +29,7 @@ JetBrains Marketplace is still reviewing it.
 - Colors for variables, mutable variables, parameters, fields, calls and type parameters, and for tactics in AnTT
 - AnTT inside Rattle: the braces of `requires`, `ensures`, `ghost`, `prove!` and the other clauses are read as AnTT
 - Go to Declaration, Find Usages and Rename, also from a contract to the definitions in `specs/`
-- Renaming a module also renames its file and the folder of its submodules, and the other way round
+- Renaming a module, in Rattle or AnTT, also renames its file and the folder of its submodules, and the other way round
 - Usage counts above functions, types and definitions, such as `3 usages`. A click lists them
 - Gutter icons that lead from a function to its proofs in `proofs/`, and back
 - Go to Class and Go to Symbol, the structure view and breadcrumbs
