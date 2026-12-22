@@ -127,7 +127,7 @@ none and says that the domain isn't eligible for HTTPS. For GitHub's own certifi
 
 ### Subscriptions
 
-They are payment links of Stripe. The website no longer shows them.
+They were payment links of Stripe. **All are turned off** since 2026-12-22, and the website no longer shows them.
 
 | Offer | Price | Payment link |
 |---|---|---|
