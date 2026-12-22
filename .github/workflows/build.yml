@@ -2,7 +2,8 @@ name: Build
 
 on:
   push:
-    branches: ["**"]
+    # The release workflow builds that one
+    branches: ["**", "!release-check"]
   pull_request:
   workflow_dispatch:
   # The release workflow runs the same checks on what it releases
@@ -42,6 +43,8 @@ jobs:
         with:
           # The unpacked IDEs: restoring their 6 GB takes longer than unpacking them again
           gradle-home-cache-excludes: caches/*/transforms
+          # The cleanup removes descriptors that Gradle has read before, but needs again to check them
+          cache-cleanup: never
       - run: ./gradlew check buildPlugin verifyPluginProjectConfiguration verifyPluginStructure
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -72,6 +75,8 @@ jobs:
         with:
           # The unpacked IDEs: restoring their 6 GB takes longer than unpacking them again
           gradle-home-cache-excludes: caches/*/transforms
+          # The cleanup removes descriptors that Gradle has read before, but needs again to check them
+          cache-cleanup: never
       - run: ./gradlew verifyPlugin -PverifyIde=${{ matrix.ide }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

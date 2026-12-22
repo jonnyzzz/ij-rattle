@@ -3,7 +3,8 @@ name: Rattle sources
 # Reads all of Rattle's own code with the plugin's lexers, parsers and index. The build itself has only some examples of it.
 on:
   push:
-    branches: ["**"]
+    # The release workflow builds that one
+    branches: ["**", "!release-check"]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -49,6 +50,8 @@ jobs:
         with:
           # The unpacked IDEs: restoring their 6 GB takes longer than unpacking them again
           gradle-home-cache-excludes: caches/*/transforms
+          # The cleanup removes descriptors that Gradle has read before, but needs again to check them
+          cache-cleanup: never
       - run: ./gradlew test --tests '*Sources*' -PrattleSources=rattle
       - name: Show what was read
         if: always()

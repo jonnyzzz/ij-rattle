@@ -87,8 +87,9 @@ GitHub Actions has four workflows:
 - **Rattle sources** runs on each push and pull request too. It reads all of Rattle's own `.rt` and `.antt` files with the
   plugin's lexers, parsers and index, at the commit that [the workflow](.github/workflows/rattle.yml) names. Run it by hand
   to try another commit or branch, such as `main`.
-- **Release** is run by hand on `main`. It does the same, and makes a GitHub pre-release with the plugin's ZIP. The version is
-  `1.<build counter>`, from 1.141 on, and each run counts, also one that fails.
+- **Release** is run by hand on `main`. It does the same as Build, and makes a GitHub pre-release with the plugin's ZIP. The
+  version is `1.<build counter>`: 1.141 for the first release, and then one more than the last release's. A run that fails
+  uses up no version. To rehearse a release, push to the branch `release-check`: that makes a draft, checks it, and deletes it.
 - **Publish to JetBrains Marketplace** is run by hand with the version of a GitHub release. It uploads that release's ZIP as
   it is, and then marks the release as the latest.
 
