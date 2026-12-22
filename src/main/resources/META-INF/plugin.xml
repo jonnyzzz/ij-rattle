@@ -56,6 +56,8 @@
         <lang.documentationProvider language="AnTT" implementationClass="com.jonnyzzz.rattle.features.SourceDocumentation"/>
         <completion.contributor language="Rattle" implementationClass="com.jonnyzzz.rattle.features.SourceCompletion"/>
         <completion.contributor language="AnTT" implementationClass="com.jonnyzzz.rattle.features.SourceCompletion"/>
+        <formattingService implementation="com.jonnyzzz.rattle.features.SourceFormatter"/>
+        <notificationGroup id="Rattle and AnTT formatting" displayType="BALLOON"/>
         <configurationType implementation="com.jonnyzzz.rattle.run.SourceRunConfigurationType"/>
         <runConfigurationProducer implementation="com.jonnyzzz.rattle.run.SourceRunProducer"/>
         <runLineMarkerContributor language="Rattle" implementationClass="com.jonnyzzz.rattle.run.SourceRunMarkers"/>
