@@ -65,6 +65,9 @@
         <referencesSearch implementation="com.jonnyzzz.rattle.features.OperatorUsages"/>
         <renamePsiElementProcessor implementation="com.jonnyzzz.rattle.features.RenameModule" order="first"/>
         <renamePsiElementProcessor implementation="com.jonnyzzz.rattle.features.RenameModuleFile" order="first"/>
+        <lang.refactoringSupport language="Rattle" implementationClass="com.jonnyzzz.rattle.features.SourceRefactoringSupport"/>
+        <lang.refactoringSupport language="AnTT" implementationClass="com.jonnyzzz.rattle.features.SourceRefactoringSupport"/>
+        <refactoring.safeDeleteProcessor implementation="com.jonnyzzz.rattle.features.SafeDelete"/>
         <vetoRenameCondition implementation="com.jonnyzzz.rattle.features.OperatorRenameVeto"/>
         <typedHandler implementation="com.jonnyzzz.rattle.features.SymbolTyping"/>
         <lineIndentProvider implementation="com.jonnyzzz.rattle.SourceIndents"/>
