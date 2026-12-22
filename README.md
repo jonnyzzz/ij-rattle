@@ -10,6 +10,8 @@ It is an unofficial community plugin by Eugene Petrenko, [jonnyzzz.com](https://
 [Sponsor it on GitHub](https://github.com/sponsors/jonnyzzz), see [other ways to support it](https://jonnyzzz.com/support),
 or [work with me](https://jonnyzzz.com/services).
 
+![A Rattle function with its contract, next to the project and the structure view](docs/screenshots/overview.png)
+
 ## Features
 
 - Syntax highlighting for `.rt` and `.antt` files, with color settings for each
@@ -35,6 +37,26 @@ operating system, the plugin is to download one.
 Until then, AnTT's language server can be connected with any LSP client for the IDE. Build `antt` as
 [its README](https://github.com/anthropics/rattle/blob/main/antt/README.md) says, and have the client start `antt lsp`
 for `*.antt` files. It adds what needs the real checker: errors, goals, types and formatting.
+
+## Screenshots
+
+The code is from [Rattle's `exprc` example](https://github.com/anthropics/rattle/tree/main/rattle/examples/exprc).
+
+**A function and its proof.** The gutter icons lead from one to the other:
+
+![A Rattle function on the left, and its proof in AnTT on the right](docs/screenshots/proof.png)
+
+**Quick documentation**, with the whole contract:
+
+![A popup with the signature, the contract and the comment of a function](docs/screenshots/documentation.png)
+
+**AnTT's symbols**, by their names:
+
+![A list of symbols such as × and α, with names such as \\times and \\alpha](docs/screenshots/symbols.png)
+
+**Find Usages** in code, specs and proofs:
+
+![A list of the 19 usages of a definition, in .antt and .rt files](docs/screenshots/usages.png)
 
 ## Compatibility
 
