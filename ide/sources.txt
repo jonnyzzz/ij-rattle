@@ -1,6 +1,7 @@
 # The sources that a release has to have next to its downloads, as the GPL and the LGPL ask: name of the file | address
-# The versions have to be those of the platform in versions.properties. sources.py checks what it can.
-jetbrains-runtime-25.0.5.1b635.117.tar.gz | https://codeload.github.com/JetBrains/JetBrainsRuntime/tar.gz/refs/tags/jbr-release-25.0.5.1b635.117
+# The versions have to be those of the platform in versions.properties. sources.py checks what it can,
+# and verify.py compares them with what the runtime and the browser in a built IDE say they are from.
+jetbrains-runtime-25.0.5.1b635.117.tar.gz | https://codeload.github.com/JetBrains/JetBrainsRuntime/tar.gz/26c0a0fb00502dfa05c749aa9e9c0153d42972b2
 jcef-263-b21-7a978c7eb147e90f374ce1308df974673adbd599.tar.gz | https://codeload.github.com/JetBrains/jcef/tar.gz/7a978c7eb147e90f374ce1308df974673adbd599
 cef-7c1aa68455db1f1fad159c2b83070ad318212b3d.tar.gz | https://codeload.github.com/chromiumembedded/cef/tar.gz/7c1aa68455db1f1fad159c2b83070ad318212b3d
 # Without Chromium's tests. The whole archive is larger than a file in a GitHub release may be
