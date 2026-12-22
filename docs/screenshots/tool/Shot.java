@@ -1,6 +1,11 @@
+import com.intellij.codeInsight.completion.CodeCompletionHandlerBase;
+import com.intellij.codeInsight.completion.CompletionType;
+import com.intellij.codeInsight.lookup.LookupManager;
+import com.intellij.codeInsight.lookup.impl.LookupImpl;
 import com.intellij.notification.Notification;
 import com.intellij.notification.NotificationsManager;
 import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.LogicalPosition;
 import com.intellij.openapi.editor.ScrollType;
 import com.intellij.openapi.fileEditor.FileEditorManager;
@@ -17,6 +22,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import javax.imageio.ImageIO;
 import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 /** Opens a file at a line, waits, and saves what the window shows. See make.py. */
@@ -43,8 +49,15 @@ public class Shot implements StartupActivity.DumbAware {
                 for (var shown : NotificationsManager.getNotificationsManager().getNotificationsOfType(Notification.class, project)) shown.expire();
                 for (var shown : NotificationsManager.getNotificationsManager().getNotificationsOfType(Notification.class, null)) shown.expire();
                 // The balloons fade out
-                Timer last = new Timer(2000, later -> save(frame, new File(out)));
+                Timer last = new Timer(2000, later -> save(frame, editor, new File(out)));
                 last.setRepeats(false);
+                String behind = System.getenv("SHOT_COMPLETE");
+                if (behind != null) {
+                    var document = editor.getDocument();
+                    int start = document.getLineStartOffset(line - 1);
+                    editor.getCaretModel().moveToOffset(document.getText().indexOf(behind, start) + behind.length());
+                    new CodeCompletionHandlerBase(CompletionType.BASIC).invokeCompletion(project, editor);
+                }
                 last.start();
             });
             timer.setRepeats(false);
@@ -52,7 +65,7 @@ public class Shot implements StartupActivity.DumbAware {
         }));
     }
 
-    private static void save(JFrame frame, File out) {
+    private static void save(JFrame frame, Editor editor, File out) {
         try {
             var content = frame.getRootPane();
             var image = new BufferedImage(content.getWidth() * SCALE, content.getHeight() * SCALE, BufferedImage.TYPE_INT_RGB);
@@ -60,6 +73,13 @@ public class Shot implements StartupActivity.DumbAware {
             graphics.scale(SCALE, SCALE);
             graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             content.paint(graphics);
+            // The list of completion is in a window of its own
+            if (LookupManager.getActiveLookup(editor) instanceof LookupImpl lookup) {
+                var list = lookup.getComponent();
+                var place = SwingUtilities.convertPoint(editor.getContentComponent(), editor.visualPositionToXY(editor.offsetToVisualPosition(lookup.getLookupStart())), content);
+                graphics.translate(place.x, place.y + editor.getLineHeight());
+                list.paint(graphics);
+            } else if (System.getenv("SHOT_COMPLETE") != null) throw new IllegalStateException("No completion is shown");
             graphics.dispose();
             ImageIO.write(image, "png", out);
         } catch (Exception problem) {

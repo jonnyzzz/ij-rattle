@@ -10,7 +10,7 @@ import com.jonnyzzz.rattle.RattleTokens
  *
  * @property mention the last name of its path, or nothing for a slice, a text, or what `Self` means
  */
-class RattleType(val name: String, val mention: PsiElement?, private val arguments: PsiElement? = null) {
+class RattleType(val name: String, val mention: PsiElement?, internal val arguments: PsiElement? = null) {
     /** The `u8` of `Vec<u8>`, or the one at [index] of `(A, B)`. */
     fun argument(index: Int = 0): RattleType? = Types.at(Types.parts(arguments).getOrNull(index))
 
@@ -161,12 +161,23 @@ object Types {
         return partOf(target, index)
     }
 
-    private fun partOf(target: PsiElement, index: Int): RattleType? {
-        val fields = target.children.firstOrNull { it.elementType === RattleElements.BLOCK && it.firstChild.text == "(" && back(it)?.text != "pub" } ?: return null
-        var part: PsiElement? = parts(next(fields.firstChild)).getOrNull(index)
-        while (part != null && (part.text == "pub" || part.elementType === RattleElements.BLOCK && back(part)?.text == "pub")) part = next(part)
-        return at(part)
+    private fun partOf(target: PsiElement, index: Int): RattleType? = at(partsOf(target).getOrNull(index))
+
+    /** Where the type of each part of a `struct A(pub u8, B)` starts. */
+    private fun partsOf(target: PsiElement): List<PsiElement> {
+        val fields = target.children.firstOrNull { it.elementType === RattleElements.BLOCK && it.firstChild.text == "(" && back(it)?.text != "pub" } ?: return emptyList()
+        return parts(next(fields.firstChild)).mapNotNull { first ->
+            var part: PsiElement? = first
+            while (part != null && (part.text == "pub" || part.elementType === RattleElements.BLOCK && back(part)?.text == "pub")) part = next(part)
+            part
+        }
     }
+
+    /** Where the types of `a.0`, `a.1` and so on start, where `a` has this [type]. */
+    fun numbered(type: RattleType): List<PsiElement> =
+        if (type.name == RattleType.TUPLE) parts(type.arguments) else declarations(type).singleOrNull()?.takeIf { it.elementType === RattleElements.STRUCT }?.let(::partsOf).orEmpty()
+
+    fun declarations(type: RattleType): List<PsiElement> = type.mention.let { if (it is NamedElement) listOf(it) else targets(it) }
 
     private fun ofVariable(variable: PsiElement, depth: Int): RattleType? {
         val pattern = generateSequence(variable.parent) { it.parent }.takeWhile { it !is SourceFile }.firstOrNull { it.elementType === RattleElements.PATTERN } ?: return null
