@@ -11,6 +11,8 @@ or endorsed by Anthropic or JetBrains.
 [Sponsor it on GitHub](https://github.com/sponsors/jonnyzzz), see [other ways to support it](https://jonnyzzz.com/support),
 or [work with me](https://jonnyzzz.com/services).
 
+The plugin's website is [rattle-ide.dev](https://rattle-ide.dev).
+
 **Watch the plugin in 55 seconds:**
 
 [![Watch the video on YouTube: Rattle and AnTT plugin for IntelliJ IDEA and Android Studio](docs/screenshots/video.png)](https://youtu.be/Q4tq-J0325A)
@@ -116,7 +118,7 @@ This adds the JetBrains Runtime and Android Studio only for the current operatin
 
 ## Releasing
 
-GitHub Actions has four workflows:
+GitHub Actions has five workflows:
 
 - **Build** runs on each push and pull request. It compiles the plugin, runs the tests, and verifies it against the IDEs above.
 - **Rattle sources** runs on each push and pull request too. It reads all of Rattle's own `.rt` and `.antt` files with the
@@ -130,6 +132,8 @@ GitHub Actions has four workflows:
   with **Settings | General | Releases | Enable release immutability**: their files and tags can't change once published.
 - **Publish to JetBrains Marketplace** is run by hand with the version of a GitHub release. It uploads that release's ZIP as
   it is, and then marks the release as the latest.
+- **Website** builds [rattle-ide.dev](https://rattle-ide.dev) from the folder [website](website) on each push to `main` and
+  each pull request. To deploy what `main` has, push it to the branch `website`: `git push origin main:website`.
 
 Publishing needs a permanent token from [My Tokens](https://plugins.jetbrains.com/author/me/tokens) in the repository
 secret `JETBRAINS_MARKETPLACE_TOKEN`. JetBrains Marketplace takes a plugin's first version only by hand, at

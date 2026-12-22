@@ -3,8 +3,8 @@ name: Rattle sources
 # Reads all of Rattle's own code with the plugin's lexers, parsers and index, and resolves the names in its tests. The build itself has only some examples of it.
 on:
   push:
-    # The release workflow builds that one
-    branches: ["**", "!release-check"]
+    # The release workflow builds release-check, and website only has commits of main
+    branches: ["**", "!release-check", "!website"]
   pull_request:
   workflow_dispatch:
     inputs:

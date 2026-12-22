@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rattle IDE: the Rattle and AnTT plugin for IntelliJ IDEA and Android Studio</title>
+<meta name="description" content="A free, open-source plugin that turns IntelliJ IDEA and Android Studio into an IDE for Rattle and AnTT: highlighting, navigation from code to proofs, Find Usages, Rename, completion and documentation.">
+<link rel="canonical" href="https://rattle-ide.dev/">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rattle-ide.dev/">
+<meta property="og:title" content="Rattle IDE: Rattle and AnTT in IntelliJ IDEA and Android Studio">
+<meta property="og:description" content="Read Rattle code next to its proof. A free, unofficial plugin for IntelliJ-based IDEs.">
+<meta property="og:image" content="https://rattle-ide.dev/screenshots/video.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="bar wrap">
+  <a class="brand" href="#top"><img src="icon.svg" alt="" width="28" height="28">Rattle IDE</a>
+  <nav aria-label="Page">
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/jonnyzzz/ij-rattle">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero wrap">
+  <h1>Read Rattle code next to its proof</h1>
+  <p class="lead">The free <strong>Rattle and AnTT</strong> plugin makes IntelliJ IDEA, Android Studio and other
+    IntelliJ-based IDEs an IDE for <a href="https://github.com/anthropics/rattle">Rattle</a>, a Rust-like,
+    dependently-typed language, and for AnTT, the language of its contracts and proofs.</p>
+  <p class="actions">
+    <a class="button" href="#install">Install the plugin</a>
+    <a href="https://youtu.be/Q4tq-J0325A">Watch it in 55 seconds</a>
+  </p>
+  <p class="note">An unofficial community plugin. Not affiliated with or endorsed by Anthropic or JetBrains.</p>
+</section>
+
+<section class="editors" aria-label="A Rattle function and its proof">
+  <figure class="pane rt" id="code">
+    <figcaption><img src="icon.svg" alt="" width="18" height="18">evaluate.rt</figcaption>
+    <a class="jump" href="#proof">Go to the proof <span aria-hidden="true">→</span></a>
+<pre tabindex="0"><code><b>fn</b> <i class="f">unary</i>(<i class="p">op</i>: UnOp) -&gt; Instr
+    <b>ensures</b> {
+        (<i class="v">code</i> : List ℕ)
+        → Encodes <i class="v">code</i> result
+        → SetsRax <i class="v">code</i> <i class="n">0</i> <b>λ</b> <i class="v">before</i>. twin.UnOp-eval <i class="p">op</i> (rax <i class="v">before</i>)
+    }
+{
+    <b>match</b> <i class="p">op</i> {
+        UnOp::Neg =&gt; Neg(Rax),
+        UnOp::Not =&gt; Not(Rax),
+    }
+}</code></pre>
+  </figure>
+  <figure class="pane antt" id="proof">
+    <figcaption><img src="antt.svg" alt="" width="18" height="18">Evaluate.antt</figcaption>
+    <a class="jump" href="#code"><span aria-hidden="true">←</span> Go to the code</a>
+<pre tabindex="0"><code><i class="c">-- ---- Operators</i>
+
+<b>pub</b> <i class="f">evaluate-unary-returns</i> : needs.evaluate-unary-returns-goal
+<i class="f">evaluate-unary-returns</i> <i class="v">it</i> = <b>elim</b> <i class="v">it</i>.<i class="m">match-op</i>.<i class="m">branch</i> [
+  | inl <i class="v">way</i> ↦ <b>rw</b> (<i class="v">way</i>.<i class="m">in-Neg</i>.<i class="m">is</i>, <i class="v">way</i>.<i class="m">value-is</i>) negates
+  | inr <i class="v">way</i> ↦ <b>rw</b> (<i class="v">way</i>.<i class="m">in-Not</i>.<i class="m">is</i>, <i class="v">way</i>.<i class="m">value-is</i>) inverts
+]</code></pre>
+  </figure>
+  <p class="source">From <a href="https://github.com/anthropics/rattle/tree/main/rattle/examples/exprc">Rattle's
+    <code>exprc</code> example</a>, © 2026 Anthropic PBC, Apache License 2.0. In the IDE, icons in the gutter link the two.</p>
+</section>
+
+<section class="wrap" id="features">
+  <h2>What you can do with it</h2>
+
+  <article class="shot">
+    <div>
+      <h3>Go from a function to its proof, and back</h3>
+      <p>Gutter icons link a function in <code>src/</code> to its proofs in <code>proofs/</code>. Go to Declaration leads from
+        a contract to the definitions in <code>specs/</code>.</p>
+    </div>
+    <a href="screenshots/proof.png"><img src="screenshots/proof.png" width="2560" height="1600" loading="lazy" alt="A Rattle function on the left, and its proof in AnTT on the right"></a>
+  </article>
+
+  <article class="shot">
+    <div>
+      <h3>See a whole contract without leaving the line</h3>
+      <p>Quick documentation shows a function's signature, contract and comment, or a definition's type.</p>
+    </div>
+    <a href="screenshots/documentation.png"><img src="screenshots/documentation.png" width="2560" height="1600" loading="lazy" alt="A popup with the signature, the contract and the comment of a function"></a>
+  </article>
+
+  <article class="shot">
+    <div>
+      <h3>Find every use in code, specs and proofs</h3>
+      <p>Find Usages and Rename work across <code>.rt</code> and <code>.antt</code> files.</p>
+    </div>
+    <a href="screenshots/usages.png"><img src="screenshots/usages.png" width="2560" height="1600" loading="lazy" alt="A list of the 19 usages of a definition, in .antt and .rt files"></a>
+  </article>
+
+  <article class="shot">
+    <div>
+      <h3>Type AnTT's symbols by name</h3>
+      <p>Type <kbd>\to</kbd> for <code>→</code>, or <kbd>\==</kbd> for <code>≡</code>. Names, keywords and attributes
+        complete too.</p>
+    </div>
+    <a href="screenshots/symbols.png"><img src="screenshots/symbols.png" width="2560" height="1600" loading="lazy" alt="A list of symbols such as × and α, with names such as \times and \alpha"></a>
+  </article>
+
+  <article class="shot">
+    <div>
+      <h3>Find your way around a project</h3>
+      <p>Go to Class, Go to Symbol, the structure view and breadcrumbs know both languages.</p>
+    </div>
+    <a href="screenshots/overview.png"><img src="screenshots/overview.png" width="2560" height="1600" loading="lazy" alt="A Rattle function with its contract, next to the project and the structure view"></a>
+  </article>
+
+  <div class="columns">
+    <div>
+      <h3>Also in the editor</h3>
+      <ul>
+        <li>Highlighting for <code>.rt</code> and <code>.antt</code> files, with color settings for each</li>
+        <li>Colors for variables, mutable variables, parameters, fields, calls, type parameters and AnTT's tactics</li>
+        <li>AnTT inside Rattle: in <code>requires</code>, <code>ensures</code>, <code>ghost</code>, <code>prove!</code> and
+          the other clauses</li>
+        <li>Indents for new lines, bracket matching, errors for unpaired brackets, folding and comments</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What it doesn't do yet</h3>
+      <ul>
+        <li>It doesn't run Rattle's compiler or check proofs. There are no official binaries of Rattle's tools yet. Once there
+          are some for each operating system, the plugin is to download one.</li>
+        <li>For errors, goals and types from the real checker, <a href="https://github.com/anthropics/rattle/blob/main/antt/README.md">build
+          <code>antt</code></a>, and have any LSP client for the IDE start <code>antt lsp</code> for <code>*.antt</code> files.</li>
+        <li>It doesn't infer types as the compiler does, so a method call may offer several targets or none, and names that
+          only a build generates may lead nowhere.</li>
+        <li>In a <code>.rt</code> file, the comment actions always use Rattle's <code>//</code>, even in a clause. Brackets in
+          the AnTT kernel's own <code>.core.antt</code> files may be reported although they are fine.</li>
+        <li>It leaves <code>.rs</code> files to the IDE's Rust support.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="install" id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <ol>
+      <li>Download <code>ij-rattle-&lt;version&gt;.zip</code> from the newest
+        <a href="https://github.com/jonnyzzz/ij-rattle/releases">release on GitHub</a>. Don't unpack it.</li>
+      <li>In the IDE, open <strong>Settings | Plugins | ⚙ | Install Plugin from Disk...</strong></li>
+      <li>Choose the ZIP, and open a <code>.rt</code> or <code>.antt</code> file.</li>
+    </ol>
+    <p>JetBrains Marketplace is still <a href="https://plugins.jetbrains.com/plugin/37607-rattle-and-antt">reviewing the
+      plugin</a>.</p>
+    <h3>Which IDEs it works in</h3>
+    <p>Any IntelliJ-based IDE of version 2026.2 (build 262) or later. The Plugin Verifier checks each build against IntelliJ
+      IDEA 2026.2 and 2026.3, and Android Studio Rabbit 3 (2026.2.3).</p>
+  </div>
+</section>
+
+<section class="wrap columns" id="support">
+  <div>
+    <h2>Take part</h2>
+    <p>The plugin is open source under the Apache License 2.0.
+      <a href="https://github.com/jonnyzzz/ij-rattle/issues">Report a problem</a> with a small piece of code that shows it, or
+      <a href="https://github.com/jonnyzzz/ij-rattle/blob/main/CONTRIBUTING.md">contribute a change</a>.</p>
+    <p>You can also <a href="https://github.com/sponsors/jonnyzzz">sponsor the plugin</a>, or
+      <a href="https://jonnyzzz.com/support">support it in other ways</a>.</p>
+  </div>
+  <div>
+    <h2>Work with me</h2>
+    <p>I'm Eugene Petrenko, the plugin's author. I help companies with AI agents, developer tools, and JetBrains IDE plugins
+      and integrations, by subscription, as a consultant, or on a project.
+      <a href="https://jonnyzzz.com/services">See my services</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>© 2026 Eugene Petrenko, <a href="https://jonnyzzz.com">jonnyzzz.com</a>.
+    <a href="https://github.com/jonnyzzz/ij-rattle/blob/main/LICENSE.md">License</a>,
+    <a href="https://github.com/jonnyzzz/ij-rattle/blob/main/EULA.md">EULA</a>,
+    <a href="https://github.com/jonnyzzz/ij-rattle/blob/main/NOTICE.md">notices</a>.</p>
+  <p>This is an unofficial community plugin. It isn't affiliated with or endorsed by Anthropic or JetBrains. Their product
+    names are used only to say what the plugin works with.</p>
+</footer>
+</body>
+</html>

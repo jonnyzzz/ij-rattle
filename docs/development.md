@@ -89,6 +89,39 @@ The rest are mostly names that macros or Rattle's build generate, and methods th
 - **A published release can't be corrected**, since releases are immutable. A fix needs the next version.
 - A push to `main` cancels the checks of the commit before it.
 
+## Website
+
+https://rattle-ide.dev is one static page, in `website/`. `website/build.sh` puts it into `build/website`, along with the
+plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. Open `build/website/index.html` to see it.
+
+- **Deploy with `git push origin main:website`**, once `main` has the commit. The branch `website` holds no built files, and the
+  workflow refuses commits that aren't in `main`.
+- **Don't have a workflow commit the built site to a branch instead.** A push with `GITHUB_TOKEN` doesn't start a Pages build.
+- **The domain is set in Settings | Pages**, and not in a `CNAME` file, which GitHub ignores when a workflow deploys.
+- **The page repeats what the README says** about features, limits, installing and supported IDEs. Change both together.
+- **It loads nothing from other sites** and has no scripts, cookies or analytics.
+- **"Rattle IDE" is only the website's name.** The plugin stays "Rattle and AnTT", and the page must keep saying that it is
+  unofficial.
+
+The repository settings that it needs, once:
+
+1. **Settings | Pages | Source:** GitHub Actions.
+2. **Settings | Environments | github-pages:** allow the branch `website` to deploy. GitHub allows only `main` by default.
+3. **Settings | Pages | Custom domain:** `rattle-ide.dev`, before the DNS records exist. Then **Enforce HTTPS**, once GitHub
+   has the certificate.
+
+And in DNS:
+
+| Name | Type | Value |
+|---|---|---|
+| `@` | A | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
+| `@` | AAAA | `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153` |
+| `www` | CNAME | `jonnyzzz.github.io` |
+| `_github-pages-challenge-jonnyzzz` | TXT | from the account's **Settings | Pages | Add a domain**. Keep it, so that nobody else can take the domain on GitHub |
+
+DNS is at Cloudflare. Keep these records on **DNS only**, not proxied, or GitHub can't issue and renew the certificate.
+Browsers open `.dev` domains only over HTTPS, so the site can't be seen there until GitHub has the certificate.
+
 ## Decisions
 
 - **No LSP client, and no download or build of Rattle's tools**, until there are official binaries for every operating
@@ -102,7 +135,9 @@ As of 2026-12-22:
 - **1.142** is the newest release, and the next is 1.143. 1.141 has an older name and plugin ID, and isn't immutable.
 - **JetBrains is reviewing 1.142** as [plugin 37607](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt). It was
   uploaded by hand, so don't run the Publish workflow for it. Once it is approved: clear "pre-release" on the GitHub release
-  and make it the latest, and make Marketplace the first way to install in the README, which now says that the review is going on.
+  and make it the latest, and make Marketplace the first way to install in the README
+  and on the website, which now say that the review is going on.
+- **The website's repository settings are made**, except for Enforce HTTPS, which needs the DNS records [above](#website) first.
 - **The Publish workflow has never run.** It needs the secret `JETBRAINS_MARKETPLACE_TOKEN`.
 - **Untested:** the plugin next to [another one called Rattle](https://plugins.jetbrains.com/plugin/37583)
   (`ai.dev.tools.rattle.rattle`), which is for the same files.

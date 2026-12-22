@@ -7,6 +7,7 @@ Read only what the task needs:
 - [Tests: where to add one, and what to run](docs/development.md#tests)
 - [Changing versions and checksums](docs/development.md#changing-versions)
 - [Release traps](docs/development.md#releasing), and [the workflows](README.md#releasing)
+- [Website, and how to deploy it](docs/development.md#website)
 - [Decisions](docs/development.md#decisions)
 - [Current state and open points](docs/development.md#current-state)
 - [Features and limits](README.md#features)

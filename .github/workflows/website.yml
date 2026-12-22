@@ -1,0 +1,49 @@
+name: Website
+
+# https://rattle-ide.dev, from the folder website. A push to main only checks that it builds, and one to the branch website deploys it.
+on:
+  push:
+    branches: [main, website]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Nothing stops a deployment halfway
+  cancel-in-progress: ${{ github.ref != 'refs/heads/website' }}
+
+jobs:
+  build:
+    name: Build the website
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # All branches, to compare with main
+          fetch-depth: 0
+      - name: Check that main has this commit
+        if: github.ref == 'refs/heads/website'
+        run: git merge-base --is-ancestor HEAD origin/main || { echo "::error::Only commits of main can be deployed"; exit 1; }
+      - run: website/build.sh
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build/website
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.ref == 'refs/heads/website'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

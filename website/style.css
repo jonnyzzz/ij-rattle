@@ -1,0 +1,81 @@
+/* Blue is Rattle's code and purple is AnTT's proofs, as in the plugin's icons */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f7f9fb, #1f2023);
+  --band: light-dark(#e8eff5, #27292d);
+  --text: light-dark(#1c2329, #dfe1e5);
+  --quiet: light-dark(#55616c, #a3a8b0);
+  --line: light-dark(#ccd6df, #3d4046);
+  --rattle: light-dark(#1b6d9c, #6cb8e2);
+  --button: #1b6d9c;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 1.0625rem/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.wrap { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+a { color: var(--rattle); text-underline-offset: .18em; }
+a:focus-visible, pre:focus-visible { outline: 3px solid #3592c4; outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.3rem, 6.2vw, 4.4rem); letter-spacing: -.035em; font-weight: 700; max-width: 14ch; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); letter-spacing: -.02em; }
+h3 { font-size: 1.3rem; letter-spacing: -.01em; }
+p { margin: .8rem 0 0; max-width: 65ch; }
+/* No ligatures: they would make an arrow of ij-rattle-<version>, and one long sign of \== */
+code, kbd { font-family: var(--mono); font-size: .9em; font-variant-ligatures: none; }
+kbd { border: 1px solid var(--line); border-radius: 4px; padding: .05em .35em; }
+
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1.5rem; padding-block: 1.1rem; }
+.brand { display: flex; align-items: center; gap: .6rem; color: var(--text); font-weight: 650; text-decoration: none; }
+nav { display: flex; gap: 1.4rem; }
+nav a { color: var(--text); text-decoration: none; padding-block: .4rem; }
+nav a:hover { text-decoration: underline; }
+
+.hero { padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(2rem, 5vw, 3.5rem); }
+.lead { font-size: 1.2rem; margin-top: 1.4rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: 1.8rem; }
+.button { background: var(--button); color: #fff; font-weight: 600; text-decoration: none; padding: .75rem 1.3rem; border-radius: 8px; }
+.button:hover { background: #155a82; }
+.note { color: var(--quiet); font-size: .95rem; margin-top: 1.4rem; }
+
+/* The two editors, in the colors of the IDE's dark theme */
+.editors { background: #191a1c; color: #bcbec4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pane { margin: 0; padding: 1.2rem clamp(1.25rem, 3vw, 2.5rem) 1.8rem; border-top: 4px solid; display: grid; grid-template: auto 1fr / 1fr auto; align-items: center; min-width: 0; transition: background .3s; }
+.rt { border-color: #3592c4; }
+.antt { border-color: #9876aa; }
+.pane:target { background: #24262b; }
+.pane figcaption { display: flex; align-items: center; gap: .5rem; color: #dfe1e5; font-size: .95rem; }
+.jump { color: #dfe1e5; font-size: .95rem; padding-block: .3rem; }
+.pane pre { grid-column: 1 / -1; align-self: start; margin: 1rem 0 0; overflow-x: auto; font-size: clamp(.8rem, 1.02vw, .95rem); line-height: 1.7; }
+.pane code { font-size: 1em; }
+.pane b { font-weight: 400; color: #cf8e6d; }
+.pane i { font-style: normal; }
+.f { color: #56a8f5; } .v { color: #9cc4e4; } .p { color: #d9b77e; }
+.m { color: #c77dbb; } .n { color: #2aacb8; } .c { color: #8b9098; }
+.source { grid-column: 1 / -1; max-width: none; margin: 0; padding: .8rem clamp(1.25rem, 3vw, 2.5rem); border-top: 1px solid #34363b; color: #a3a8b0; font-size: .9rem; }
+.source a { color: #9cc4e4; }
+
+#features { padding-block: clamp(3.5rem, 8vw, 6rem); }
+.shot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: 1.5rem 3rem; align-items: start; margin-top: 3.2rem; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 4rem; }
+#features .columns { margin-top: 4.5rem; }
+ul, ol { padding-left: 1.3rem; margin: 1rem 0 0; }
+li { margin-top: .6rem; max-width: 62ch; overflow-wrap: break-word; }
+
+.install { background: var(--band); padding-block: clamp(3rem, 7vw, 5rem); }
+.install ol { font-size: 1.12rem; }
+.install h3 { margin-top: 2.4rem; }
+#support { padding-block: clamp(3rem, 7vw, 5rem); }
+footer { border-top: 1px solid var(--line); padding-block: 1.6rem 2.5rem; color: var(--quiet); font-size: .92rem; }
+
+@media (max-width: 60rem) {
+  .editors, .shot, .columns { grid-template-columns: minmax(0, 1fr); }
+  .shot { gap: 1.1rem; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
