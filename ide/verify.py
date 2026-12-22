@@ -9,6 +9,7 @@ It reads the final files, including those inside JARs, so it doesn't rely on wha
 - each package of classes is in components.txt, which says what it is and under what license
 - each native file is in components.txt too
 - JetBrains' agreements and product logos aren't there, and no language models or fonts that aren't approved
+- the runtime and the browser say that they are from exactly the sources in sources.txt
 - the licenses, notices and the runtime's own license files are there
 
 After an update of the platform it may report new components. Find out where each comes from and what its license is, and only
@@ -69,6 +70,20 @@ def is_native(data):
     return data[:4] in (b"\x7fELF", b"\xcf\xfa\xed\xfe") or data[:2] == b"MZ"
 
 
+def other_sources(root, is_mac):
+    """The GPL and the LGPL ask for the sources of exactly these builds, so what they say of themselves has to be in sources.txt."""
+    sources = pathlib.Path(__file__).with_name("sources.txt").read_text()
+    def listed(pattern): return re.search(pattern, sources, re.M)[1]
+    runtime = (root / ("jbr/Contents/Home/release" if is_mac else "jbr/release")).read_text()
+    browser = (root / "plugins/jcef-plugin/jcef/jcef.version").read_text()
+    problems = set()
+    built = re.search(r"\.:git:([0-9a-f]{12,40})", runtime)
+    if not built or not listed(r"^jetbrains-runtime-.*/([0-9a-f]{40})$").startswith(built[1]): problems.add(f"the runtime isn't from the commit in sources.txt: {built and built[1]}")
+    if f'JCEF_COMMIT_HASH="{listed(r"^jcef-.*/([0-9a-f]{40})$")}"' not in browser: problems.add("JCEF isn't from the commit in sources.txt")
+    if f"-g{listed(r'^cef-([0-9a-f]{40})')[:7]}-chromium-{listed(r'^chromium-([0-9.]+)-lite')}-" not in browser: problems.add("CEF or Chromium isn't the one in sources.txt")
+    return problems
+
+
 def main():
     ide = pathlib.Path(sys.argv[1])
     root = ide / "Contents" if (ide / "Contents").is_dir() else ide
@@ -120,6 +135,8 @@ def main():
             if library.get("license") not in LICENSES: problems.add(f"a license that isn't approved: {library}")
     legal = root / ("jbr/Contents/Home/legal" if ide != root else "jbr/legal")
     if not (legal / "java.base/LICENSE").is_file(): problems.add("no licenses of the runtime in jbr")
+
+    problems |= other_sources(root, ide != root)
 
     # Marketplace is off: LEGAL.md, decision 9
     application = [zipfile.ZipFile(jar).read("idea/RatchetApplicationInfo.xml") for jar in root.glob("lib/**/*.jar")

@@ -36,7 +36,8 @@ here first, and then in the build. This is not legal advice, and a lawyer hasn't
 - In `license/`: `LICENSE.txt`, `NOTICE.txt`, `SOURCES.txt`, the list of third-party libraries, `license-texts.txt`,
   `component-notices.txt` and `chromium-credits.html`
 - In `jbr/legal/`: the runtime's licenses
-- Next to the downloads: an SPDX file for each, the source archives of `sources.txt`, and `SHA256SUMS`
+- Next to the downloads: an SPDX file for each, the source archives of `sources.txt`, and `SHA256SUMS`. `verify.py` checks for each system that the runtime and the browser name
+  the same commits and versions. FFmpeg's is the one in Chromium's `DEPS`: compare them again when Chromium changes
 
 `verify.py` checks the first two in each download, and the workflow adds the rest.
 
@@ -78,5 +79,7 @@ A later review the same day was about the terms, the privacy policy, analytics a
   A lawyer has to say which one ours is.
 - **Contracts for the data:** the data processing agreements with PostHog, Stripe and Cloudflare, and what the transfer to the USA is based on.
 - **A lawyer's review** of the terms and the privacy policy, after that.
-- **The sources of the runtime and the browser** have to be compared with the binaries of each system, and be next to the downloads.
+- **The runtime says that its source had changes** when it was built: `26c0a0fb0050+`, for all systems. The `+` also stands for new files, such as those
+  that a build makes. JetBrains' scripts patch the source only for the runtime with the browser inside, which isn't ours, and that patch is in the archive too. Only JetBrains can say
+  if there was anything else.
 - **Signing:** see the README. Without certificates, macOS and Windows warn about the downloads.
