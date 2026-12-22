@@ -66,5 +66,5 @@ Read the open points in [LEGAL.md](LEGAL.md#open-points-for-a-person) first. **T
    GPL and the LGPL ask for. The version is the next one of the plugin. Only people who can write to the repository see a draft.
 2. Try the downloads from the draft, and publish it. Published releases can't be changed.
 
-**Signing:** the downloads aren't signed. macOS then says that the app is damaged or from an unknown developer, and Windows
+**Signing:** the downloads aren't signed by a known developer. The Mac app has an ad hoc signature, without which macOS would call it damaged. macOS still says that it can't check the app, and Windows
 SmartScreen warns. That needs an Apple Developer ID and a Windows certificate.

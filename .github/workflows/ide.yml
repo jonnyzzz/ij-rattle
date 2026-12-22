@@ -178,7 +178,11 @@ jobs:
           ide/crypt.sh decrypt "$ARCHIVE.enc"
           mkdir ready
           case "$RUNNER_OS" in
-            macOS) ditto -xk "$ARCHIVE" ready; ide="ready/Ratchet IDE.app" ;;
+            macOS)
+              ditto -xk "$ARCHIVE" ready; ide="ready/Ratchet IDE.app"
+              # The build signs only the launcher. Without a signature of the whole app, macOS calls a downloaded one damaged.
+              # This one names no developer (#6), and leaves the files of JetBrains' runtime as they are.
+              codesign --force --sign - "$ide" ;;
             Linux) tar xzf "$ARCHIVE" -C ready; ide="$(echo ready/*)" ;;
             Windows) 7z x -bso0 -oready "$ARCHIVE"; ide=ready ;;
           esac
@@ -200,7 +204,7 @@ jobs:
       - name: Make the disk image
         if: runner.os == 'macOS'
         run: |
-          codesign --verify --deep "$IDE"
+          codesign --verify --deep --strict "$IDE"
           ln -s /Applications ready/Applications
           for attempt in 1 2 3; do
             hdiutil create -volname "Ratchet IDE" -srcfolder ready -fs HFS+ -format UDZO -ov "${ARCHIVE%.sit}.dmg" && break
