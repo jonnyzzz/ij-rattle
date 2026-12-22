@@ -24,7 +24,7 @@ Rattle (`.rt`) and AnTT (`.antt`) are two languages with one set of PSI classes,
 
 - **The parsers leave types, expressions and terms as flat runs** of names and brackets. So don't expect a tree of an
   expression in the PSI: `Types` reads backwards from a `.` instead.
-- **Resolving a name must not parse unrelated files.** Rattle has some 900 MB of proofs. Ask `DeclarationIndex` first,
+- **Resolving a name must not parse unrelated files.** Rattle has some 500 MB of proofs. Ask `DeclarationIndex` first,
   choose among its `Place`s, and only then call `element()`. `FeaturesTest.testOnlyTheTargetIsParsed` checks it.
 - **`AnttDeclarations` must find all that `AnttParser` declares**, at the same offsets. Change both together.
   `SourcesParserTest` compares them.

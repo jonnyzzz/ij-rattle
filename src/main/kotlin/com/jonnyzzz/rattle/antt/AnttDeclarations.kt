@@ -8,7 +8,7 @@ import com.jonnyzzz.rattle.antt.AnttTokens as T
 /**
  * Lists what a file declares from the starts of its lines, by the rule of [AnttParsing], and leaves its terms unread.
  *
- * Rattle has some 900 MB of proofs, which take too long to parse for an index. A line inside a term's brackets may look
+ * Rattle has some 500 MB of proofs, which take too long to parse for an index. A line inside a term's brackets may look
  * like a declaration here, so what uses the index has to look at the file's PSI in the end.
  */
 internal object AnttDeclarations {
