@@ -23,7 +23,8 @@ Rattle (`.rt`) and AnTT (`.antt`) are two languages with one set of PSI classes,
 ## What must stay true
 
 - **The parsers leave types, expressions and terms as flat runs** of names and brackets. So don't expect a tree of an
-  expression in the PSI: `Types` reads backwards from a `.` instead.
+  expression in the PSI: `Types` reads backwards from a `.` instead, and `Expressions` decides from the operators whether some
+  neighbours are a whole expression. It refuses what it isn't sure of.
 - **Resolving a name must not parse unrelated files.** Rattle has some 500 MB of proofs. Ask `DeclarationIndex` first,
   choose among its `Place`s, and only then call `element()`. `FeaturesTest.testOnlyTheTargetIsParsed` checks it.
 - **`AnttDeclarations` must find all that `AnttParser` declares**, at the same offsets. Change both together.
@@ -57,6 +58,7 @@ Write the test first, and see it fail. Where to add one:
 | Typing, pasting, undo, and edits while indexing | `EditingTest` |
 | Renaming a module with its file | `RenameModuleTest`, `RenameAnttModuleTest`, and `RenameModuleUndoTest` on a real disk, which undo needs |
 | Deleting a declaration | `SafeDeleteTest` |
+| Introducing a variable | `IntroduceVariableTest` |
 | What the editor shows above a declaration | `UsageCountsTest` |
 | Time that grows faster than the file | `PerformanceTest`, which compares two sizes and not seconds |
 | Rattle's own examples | `ExamplesTest`, on the unmodified copies in `src/test/testData/rattle` |
