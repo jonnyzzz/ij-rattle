@@ -6,6 +6,8 @@
 - The JARs of modules with loading="embedded" move from lib/modules to lib, where the IDE looks for them in bundled plugins.
 - Modules that aren't in the ZIP, such as those for CLion, are removed from plugin.xml: a bundled plugin has to have them all.
 - Its description says that this isn't JetBrains' build.
+- The files of the aspect, which Bazel runs in a sync, move to where their library looks for them. Built as a part of another
+  project, it has them in a folder with its own name, and every sync fails.
 - The version is that of the platform. The ZIP has 9999.9.9, which no update could replace.
 """
 import pathlib
@@ -40,6 +42,12 @@ for tag, name in re.findall(r'(<module name="([^"]+)"[^>]*/>)', descriptor):
         assert "loading=" not in tag, f"The Bazel plugin needs {name}, and doesn't have it"
         descriptor = descriptor.replace(tag, "")
         missing.append(name)
+
+aspect = lib / "modules/intellij.libraries.bazel.aspect.sdk.jar"
+with zipfile.ZipFile(aspect) as file: files = {re.sub(r"^external/intellij_aspect_sdk[^/]*/", "", name): file.read(name) for name in file.namelist() if not name.endswith("/")}
+assert "archive_ide.zip" in files and "config/aspect_ide.textproto" in files, "The aspect of the Bazel plugin has changed, and no sync would work"
+with zipfile.ZipFile(aspect, "w", zipfile.ZIP_DEFLATED) as file:
+    for name, data in files.items(): file.writestr(zipfile.ZipInfo(name), data, zipfile.ZIP_DEFLATED)
 
 with zipfile.ZipFile(main, "w", zipfile.ZIP_DEFLATED) as file:
     for info, data in entries:

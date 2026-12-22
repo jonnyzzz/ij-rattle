@@ -109,6 +109,19 @@ The plugin depends only on the IntelliJ Platform, and needs version 2026.2 (buil
 | Android Studio Rabbit 3 (2026.2.3) | Checked by the Plugin Verifier on each build |
 | JetBrains Focus | Not released yet, so not checked |
 
+## With the Bazel plugin
+
+JetBrains' Bazel plugin leaves files that it doesn't know out of the IDE's index. Then there are no usages, proofs or colors
+of names in Rattle and AnTT. Add this to the project's `.bazelproject`, and sync again:
+
+```
+index:
+  *.rt
+  *.antt
+```
+
+Ratchet IDE does this by itself.
+
 ## Building
 
 ```shell
