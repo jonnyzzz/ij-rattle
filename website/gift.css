@@ -82,8 +82,7 @@
 .message:focus { outline: 0; }
 .opened .message { animation: appear .6s .4s both; }
 @keyframes appear { from { opacity: 0; } }
-.again { display: none; margin-top: 1.2rem; border-radius: 8px; padding: .8rem 1.3rem; background: var(--ink); font-weight: 600; text-align: center; text-decoration: none; }
-.card .again { color: var(--paper); }
+.meaning, .foot { display: none; }
 .open { display: none; align-self: flex-start; border: 0; border-radius: 8px; padding: .8rem 1.3rem; background: var(--ink); color: var(--paper); font: inherit; font-weight: 600; cursor: pointer; }
 
 /* A gift that isn't opened yet: the theorem alone */
@@ -98,12 +97,21 @@
 
 @media (max-width: 60rem) {
   .gift { grid-template: "intro" auto "card" auto "form" auto / minmax(0, 1fr); }
-  .received { grid-template: "card" auto "got" auto / minmax(0, 1fr); }
+  /* What a received card is stands above it, and the rest below. The buttons are always there, at the foot of the screen */
+  .received { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-block: 0 7rem; }
+  .received :is(#got, #before):not([hidden]) { display: contents; }
+  .received #got-title { font-size: 1.7rem; }
+  .received #before > .lead { margin: .4rem 0 0; font-size: 1.05rem; line-height: 1.4; }
+  .received .card { order: 1; margin-top: 1rem; }
+  .received :is(#before > :not(.lead), #after) { order: 2; }
+  .opened .meaning { display: block; scroll-margin-bottom: 6rem; margin-top: .8rem; font-size: 1.1rem; line-height: 1.45; }
+  .gift .foot:not([hidden]) { position: fixed; z-index: 1; inset: auto 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; padding: .7rem .5rem calc(.7rem + env(safe-area-inset-bottom)); background: #f8fafcf2; box-shadow: 0 -1px 0 #0002; }
+  .gift .foot > * { padding: .75rem clamp(.4rem, 2.2vw, .85rem); font-size: clamp(.8rem, 3.9vw, 1rem); white-space: nowrap; text-decoration: none; }
+  .gift .foot > [hidden] { display: none; }
+  .closed .open, .received #plain { display: none; }
   .card { position: static; width: 100%; max-width: 30rem; }
   .face { min-height: 0; }
-  /* The card is all that a phone shows at first, so it has the way to the next one */
-  .opened .again { display: block; }
-  :is(#before, #after) .actions .button { display: none; }
+  :is(#before .actions, #after .actions .button, #after .mild) { display: none; }
 }
 @media (max-width: 26rem) { .names { grid-template-columns: 1fr; } .choice .small { width: 4.4rem; } .choice label { column-gap: .7rem; } }
 
@@ -173,7 +181,7 @@
 
 /* The picture that messengers show with a link, 1200 by 630 */
 .picture { overflow: hidden; }
-.picture > :not(.gift), .picture .gift > :not(.card), .picture :is(.by, .again, .tab a) { display: none; }
+.picture > :not(.gift), .picture .gift > :not(.card), .picture :is(.by, .meaning, .foot, .tab a) { display: none; }
 .picture .gift { display: block; width: auto; padding: 0; }
 .picture .card { position: fixed; inset: 0 auto auto 0; width: 1200px; height: 630px; max-width: none; border-radius: 0; }
 .picture .face { position: relative; flex: 1; min-height: 0; justify-content: center; gap: 1.3rem; padding: 1.5rem 0 0 5rem; }

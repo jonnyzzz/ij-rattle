@@ -49,9 +49,9 @@
         <pre><code id="theorem"></code></pre>
       </div>
       <p class="message" id="message"></p>
+      <p class="meaning" id="meaning"></p>
       <button type="button" class="open" id="open">What does it mean?</button>
       <p class="by" id="card-from"></p>
-      <a class="again" href="gift.html">Give a proof to a friend</a>
     </div>
     <div class="maker">
       <img src="icon.svg" alt="" width="44" height="44">
@@ -131,6 +131,11 @@
       <button class="quiet" type="button" id="no-ask">No, thanks</button>
     </div>
   </aside>
+  <nav class="foot" id="foot" aria-label="This card" hidden>
+    <button class="button" type="button" id="open-foot">Open the card</button>
+    <a class="button" id="give-foot" href="gift.html">Create your own</a>
+    <a class="button coffee" data-support target="_blank" rel="noopener" hidden><span aria-hidden="true">☕</span>Treat me to a coffee</a>
+  </nav>
   <p class="said" id="said" role="status"></p>
   <script type="application/json" id="gifts"><!-- gifts --></script>
 </main>
