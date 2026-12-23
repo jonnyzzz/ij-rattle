@@ -1,0 +1,8 @@
+-- says: You are you, and that is enough.
+-- theorem: you ≡ you
+-- plain: Everything is equal to itself. There is nothing more to show, so the proof is a single word: refl.
+-- picture: mirror
+from std.Path use refl, ◌≡◌
+
+pub you_are_you : {Person : Type 0} (you : Person) → you ≡ you
+you_are_you you = refl

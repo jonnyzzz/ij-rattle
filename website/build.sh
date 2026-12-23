@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 out=build/website
 rm -rf "$out"
 mkdir -p "$out/screenshots"
-cp website/*.html website/style.css website/analytics.js "$out/"
+cp website/*.html website/*.css website/analytics.js website/gift.js website/gift-scenes.js "$out/"
 
 # PostHog's script, from npm and with a fixed checksum. The website has a copy of its own, so that no page runs code from elsewhere.
 # For a new version, change both lines and the import in analytics.js, and look at what it sends: privacy.html has to stay right
@@ -21,9 +21,13 @@ cp src/main/resources/META-INF/pluginIcon.svg "$out/icon.svg"
 cp src/main/resources/icons/antt.svg "$out/antt.svg"
 cp docs/screenshots/*.png "$out/screenshots/"
 
+# The gift cards: gift.html, and a page for each theorem in website/proofs
+[ ! -d website/cards ] || cp -R website/cards "$out/"
+python3 website/gifts.py "$out"
+
 # A link to a file or a place in the page that isn't there fails the build. So does a text that still has to be filled in
 for page in "$out"/*.html; do
-  if grep -n '@[A-Z]*@' "$page"; then echo "Not filled in: $page" >&2; exit 1; fi
+  if grep -nE '@[A-Z]*@|NEW-THEOREM' "$page"; then echo "Not filled in: $page" >&2; exit 1; fi
   for link in $(grep -oE '(href|src)="[^"]+"' "$page" | cut -d'"' -f2 | sort -u); do
     case "$link" in
       https:*|mailto:*) ;;
@@ -37,9 +41,15 @@ done
 # Cloudflare and browsers keep the styles and the script for hours. A new address for a changed one gets it at once
 sum=$(cksum < "$out/style.css" | cut -d' ' -f1)
 script=$(cksum < "$out/analytics.js" | cut -d' ' -f1)
-for page in website/*.html; do
-  sed "s/href=\"style.css\"/href=\"style.css?$sum\"/; s/src=\"analytics.js\"/src=\"analytics.js?$script\"/" "$page" > "$out/${page#website/}"
-  grep -q "analytics.js?$script" "$out/${page#website/}" || { echo "No link to analytics.js in $page" >&2; exit 1; }
-  grep -q "style.css?$sum" "$out/${page#website/}" || { echo "No link to style.css in $page" >&2; exit 1; }
+gift_style=$(cksum < "$out/gift.css" | cut -d' ' -f1)
+scenes=$(cksum < "$out/gift-scenes.js" | cut -d' ' -f1)
+sed "s/gift-scenes.js'/gift-scenes.js?$scenes'/" website/gift.js > "$out/gift.js"
+grep -q "gift-scenes.js?$scenes" "$out/gift.js" || { echo "No import of gift-scenes.js in gift.js" >&2; exit 1; }
+gift_script=$(cksum < "$out/gift.js" | cut -d' ' -f1)
+for page in "$out"/*.html; do
+  sed "s/\"style.css\"/\"style.css?$sum\"/; s/\"analytics.js\"/\"analytics.js?$script\"/; s/\"gift.css\"/\"gift.css?$gift_style\"/; s/\"gift.js\"/\"gift.js?$gift_script\"/" "$page" > "$out/page.tmp"
+  mv "$out/page.tmp" "$page"
+  grep -q "analytics.js?$script" "$page" || { echo "No link to analytics.js in $page" >&2; exit 1; }
+  grep -q "style.css?$sum" "$page" || { echo "No link to style.css in $page" >&2; exit 1; }
 done
 echo "The website is in $out"

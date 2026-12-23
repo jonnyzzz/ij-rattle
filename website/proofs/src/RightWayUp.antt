@@ -1,0 +1,21 @@
+-- says: What was turned upside down will be the right way up again.
+-- theorem: reverse (reverse xs) ≡ xs
+-- plain: Turn a list around, then turn it around again, and you have the list that you began with. That is so for every list.
+-- picture: globe
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+abbrev pub reverse : {A : Type 0} → List A → List A
+reverse [] = []
+reverse (x ∷ xs) = reverse xs ++ (x ∷ [])
+
+pub last_comes_first : {A : Type 0} (xs : List A) (x : A) → reverse (xs ++ (x ∷ [])) ≡ x ∷ reverse xs
+last_comes_first [] x = refl
+last_comes_first (y ∷ ys) x = ap (λ zs. zs ++ (y ∷ [])) (last_comes_first ys x)
+
+pub right_way_up : {A : Type 0} (xs : List A)
+  → reverse (reverse xs) ≡ xs
+right_way_up [] = refl
+right_way_up (x ∷ xs) =
+  last_comes_first (reverse xs) x
+    ∙ ap (λ ys. x ∷ ys) (right_way_up xs)

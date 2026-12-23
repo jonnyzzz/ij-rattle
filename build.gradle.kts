@@ -37,6 +37,9 @@ configurations.runtimeClasspath {
 tasks.test {
     // A checkout of Rattle, to test the lexers on: ./gradlew test -PrattleSources=../rattle
     providers.gradleProperty("rattleSources").orNull?.let { systemProperty("rattle.sources", file(it).absolutePath) }
+    // GiftsTest reads the theorems of the gift cards, and writes their colors with -PupdateGifts
+    inputs.dir("website/proofs").withPropertyName("giftProofs").withPathSensitivity(PathSensitivity.RELATIVE)
+    providers.gradleProperty("updateGifts").orNull?.let { systemProperty("update.gifts", "true") }
 }
 
 // Into the plugin's folder, and so into its ZIP
