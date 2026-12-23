@@ -30,6 +30,8 @@ here first, and then in the build. This is not legal advice, and a lawyer hasn't
 | 17 | **JetBrains Marketplace Licensing** (`com.intellij.marketplace`), which paid plugins need, isn't in the IDE. | It is proprietary, under JetBrains' user agreement. | `verify` |
 | 18 | The source is free for every use. The **ready-made builds** have [terms](https://ratchet-ide.dev/terms.html): free for personal use, and a subscription for use at work after 30 days. | Apache 2.0, section 4, allows own terms for a work as a whole that is built from it. It doesn't allow taking back what it grants for the source, so the terms say that a build of one's own is free. For the GPL and the LGPL, they allow changes, reverse engineering for debugging them, and passing those parts on. | Review by a lawyer: open |
 | 19 | The bundled plugin sends usage analytics to PostHog in the USA only after a yes, with a random ID, at most every 12 hours and only while Rattle or AnTT files are in use. The plugin asks on the first use, as in every IDE. The IDE itself has no code for it. `RATCHET_IDE_ANALYTICS=0` or `DO_NOT_TRACK=1` forbids it for a computer, over any setting. | The EU's ePrivacy rules ask for consent before something is stored on or read from a user's computer that the service doesn't need, so a way to opt out isn't enough. An ID that stays the same is personal data under the GDPR. | the plugin's `Usage.kt` and `UsageTest`, `smoke.py`, the [privacy policy](https://ratchet-ide.dev/privacy.html) |
+| 20 | Each file of JetBrains that we change says so: a comment in the source, the description of the Terminal and Bazel plugins, and a list in `NOTICE.txt`. | Apache License 2.0, section 4(b). Packaging drops the comments of a `plugin.xml`, so a comment alone isn't enough there. | `patches/`, `verify` |
+| 21 | Previews are free for every use, also at work. | Nobody can buy a subscription yet. | `Config.PREVIEW`, [terms](https://ratchet-ide.dev/terms.html#preview) |
 
 ## What the release has to have
 
@@ -44,7 +46,13 @@ here first, and then in the build. This is not legal advice, and a lawyer hasn't
 ## Reviews
 
 Codex reviewed the plan and then a real build, on 2026-12-22. After the second review: the source may be published, and
-**downloads may not** until the open points below are settled. So the workflow encrypts its builds.
+downloads not before the open points are settled. So the workflow encrypts its builds.
+
+**On 2026-12-23, Codex reviewed five questions on their own,** for a free preview: the name, the LGPL parts of the browser, the runtime, the platform's files, and
+our changes. One blocker: files that we change didn't say so, against section 4(b) of the Apache License. That is fixed, and `verify.py` checks it. It also found
+JetBrains' logo in the report about indexing, and the logo of Code With Me: both are out. The other four had no reason against a free preview.
+**Eugene Petrenko, the publisher, decided the same day to publish free previews as they are,** with the points below open, to keep the name Ratchet IDE,
+and to keep JetBrains' builds of the runtime and the browser unchanged.
 
 A later review the same day was about the terms, the privacy policy, analytics and the browser. Its results:
 
@@ -63,7 +71,8 @@ A later review the same day was about the terms, the privacy policy, analytics a
 
 - **The name "Ratchet IDE" isn't cleared by a lawyer.** It replaces an earlier name with "Rattle", Anthropic's name for its language, and
   still sounds like it. Other developer tools are called Ratchet. Only the US register was searched, on 2026-12-22: no mark there is for a
-  development environment of that name. The EU's register is still to search.
+  development environment of that name. The EU's register is still to search:
+  its search didn't open for Codex, and a web search found no such mark.
 - **Sounds, icons and word lists** of the platform have no license of their own. We rely on the license of their repository.
 - **The versions of some native files** in the platform can't be matched to an exact commit of their source.
 - **LGPL parts inside Chromium:** whether its sources and our description are enough to rebuild them hasn't been tried.

@@ -35,7 +35,7 @@ internal class RatchetStart : AppLifecycleListener {
         application.exit(true, true, false)
         return@invokeLater
       }
-      remind(settings.status)
+      if (!Config.PREVIEW) remind(settings.status)
       val calls = AppExecutorUtil.getAppScheduledExecutorService().scheduleWithFixedDelay({
         RatchetServices.renewLicense(settings)
       }, 1, 60, TimeUnit.MINUTES)
@@ -67,13 +67,17 @@ private const val CREDITS =
   "<a href='https://github.com/anthropics/rattle'>Rattle</a> is an open-source language by Anthropic.<br>" +
   "Ratchet IDE is unofficial, and isn't affiliated with either of them."
 
+private val WORK: String =
+  if (Config.PREVIEW) "Paid work or use in production: free with this preview, later with a subscription"
+  else "Paid work or use in production: free for 30 days, then with a subscription"
+
 private const val BUY =
   "Buy a subscription: <a href='${Config.BUY}'>ratchet-ide.dev/#pricing</a><br>" +
   "Enterprise: <a href='mailto:${Config.CONTACT}'>contact us</a> at ${Config.CONTACT}"
 
 private abstract class RatchetDialog(protected val settings: RatchetSettings) : DialogWrapper(null, false) {
   protected val personal = JBRadioButton("Personal use, unpaid learning, teaching or open source: free", settings.state.use == Use.PERSONAL)
-  protected val work = JBRadioButton("Paid work or use in production: free for 30 days, then with a subscription", settings.state.use == Use.WORK)
+  protected val work = JBRadioButton(WORK, settings.state.use == Use.WORK)
 
   protected fun save() {
     settings.choose(if (work.isSelected) Use.WORK else Use.PERSONAL)
@@ -121,7 +125,7 @@ private class SubscriptionDialog(settings: RatchetSettings) : RatchetDialog(sett
   override fun createActions(): Array<Action> = arrayOf(okAction, cancelAction)
 
   override fun createCenterPanel(): JComponent = panel {
-    row { text(describe(settings.status)) }
+    row { text(if (Config.PREVIEW && settings.status !is SupportStatus.Subscribed) "This preview is free for every use, also at work." else describe(settings.status)) }
     buttonsGroup("How do you use it?") {
       row { cell(personal) }
       row { cell(work) }

@@ -34,7 +34,7 @@ internal class RatchetSettings : PersistentStateComponent<RatchetSettings.Data> 
   fun choose(use: Use) {
     data.use = use
     // A trial starts once, and not again after a change to personal use and back
-    if (use == Use.WORK && data.trialStart == 0L) data.trialStart = Instant.now().epochSecond
+    if (use == Use.WORK && !Config.PREVIEW && data.trialStart == 0L) data.trialStart = Instant.now().epochSecond
   }
 
   companion object {
@@ -50,6 +50,8 @@ internal object Config {
 
   val licensePublicKey: String get() = values.getProperty("license.public.key", "").trim()
   val licenseService: String get() = values.getProperty("license.service", "").trim()
+  /** A preview is free for every use, as the terms say. It starts no trial and reminds of nothing. False from the first real release on. */
+  const val PREVIEW: Boolean = true
   const val WEBSITE: String = "https://ratchet-ide.dev"
   const val BUY: String = "$WEBSITE/#pricing"
   /** For companies that need more than single subscriptions. */

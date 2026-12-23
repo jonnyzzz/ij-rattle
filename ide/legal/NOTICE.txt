@@ -8,9 +8,14 @@ This software includes code from IntelliJ IDEA
 Copyright (C) JetBrains s.r.o.
 https://www.jetbrains.com/idea/
 
-It is built from the open source code of the IntelliJ Platform. Every change to it is a patch in the folder "ide/patches" of
-https://github.com/jonnyzzz/ij-rattle:
-https://github.com/JetBrains/intellij-community, Apache License 2.0
+It is built from the open source code of the IntelliJ Platform, https://github.com/JetBrains/intellij-community,
+Apache License 2.0. Eugene Petrenko, jonnyzzz.com, has changed it in 2026. Every change to its source is a patch in the folder
+"ide/patches" of https://github.com/jonnyzzz/ij-rattle, and the scripts in "ide" there leave out some of its files.
+Changed in this IDE are:
+
+- META-INF/plugin.xml and META-INF/terminal.xml of the plugin "terminal": without a trained model and a database of commands
+- The classes StatisticsJobsScheduler and StatisticsUploadAssistant: they send no statistics to JetBrains
+- presentation/res/logo.svg, in the report about indexing: our logo
 
 The Bazel plugin is built from https://github.com/JetBrains/hirschgarten and https://github.com/JetBrains/intellij-aspect,
 Apache License 2.0, Copyright (C) JetBrains s.r.o. and contributors. It is
@@ -21,7 +26,7 @@ The documentation of HTML, CSS, JavaScript and the Web APIs is by Mozilla Contri
 https://developer.mozilla.org, under CC-BY-SA 2.5. JetBrains has converted it into JSON files.
 
 The Java runtime in the folder "jbr" is JetBrains Runtime, unmodified. It is under the GNU General Public License,
-version 2, with the Classpath Exception. Its license files are in "jbr/legal", and its source is at
+version 2, with the Classpath Exception. Its license files are in "jbr/legal" ("jbr/Contents/Home/legal" on macOS), and its source is at
 https://github.com/JetBrains/JetBrainsRuntime
 The builds for Windows have more on top. See "Only in the builds for Windows" below.
 
@@ -31,6 +36,9 @@ and "jcef-license.txt" in this folder, and those of Chromium's own components in
 under the GNU Lesser General Public License, version 2.1, and so are parts of Blink, Chromium's engine. You may change and replace
 them: "SOURCES.txt" says how. Sources: https://github.com/JetBrains/jcef and
 https://chromium.googlesource.com/chromium/src
+
+The names and descriptions of emoji are from the Unicode Common Locale Data Repository, https://cldr.unicode.org, under the
+Unicode License V3 in "license-texts.txt", Copyright (c) Unicode, Inc.
 
 The terminal has Ghostty's terminal library, https://github.com/ghostty-org/ghostty, in JetBrains' version
 https://github.com/JetBrains/ghostty, MIT License,
@@ -60,7 +68,8 @@ The other libraries are listed with their licenses in "third-party-libraries.htm
 parts that are under the GNU licenses is in "SOURCES.txt".
 
 The ready-made builds that Eugene Petrenko publishes under the name Ratchet IDE are offered under the terms at
-https://ratchet-ide.dev/terms.html. They ask for a subscription for use at work, and limit none of the open source licenses here.
+https://ratchet-ide.dev/terms.html. Previews are free for every use. Later
+releases ask for a subscription for use at work. The terms limit none of the open source licenses here.
 
 The license of Ratchet IDE's source code, in "LICENSE.txt", covers the parts written for it. It doesn't replace the licenses above.
 

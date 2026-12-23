@@ -48,6 +48,7 @@ with zipfile.ZipFile(aspect) as file: files = {re.sub(r"^external/intellij_aspec
 assert "archive_ide.zip" in files and "config/aspect_ide.textproto" in files, "The aspect of the Bazel plugin has changed, and no sync would work"
 with zipfile.ZipFile(aspect, "w", zipfile.ZIP_DEFLATED) as file:
     for name, data in files.items(): file.writestr(zipfile.ZipInfo(name), data, zipfile.ZIP_DEFLATED)
+    file.writestr(zipfile.ZipInfo("META-INF/CHANGES.txt"), "Changed for Ratchet IDE by jonnyzzz.com, 2026: the files are in other folders. Their content is JetBrains'.\n")
 
 with zipfile.ZipFile(main, "w", zipfile.ZIP_DEFLATED) as file:
     for info, data in entries:
