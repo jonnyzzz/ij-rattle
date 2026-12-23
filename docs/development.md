@@ -119,15 +119,15 @@ plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. O
 - **Don't have a workflow commit the built site to a branch instead.** A push with `GITHUB_TOKEN` doesn't start a Pages build.
 - **The domain is set in Settings | Pages**, and not in a `CNAME` file, which GitHub ignores when a workflow deploys.
 - **The page repeats what the README says** about features, limits, installing and supported IDEs. Change both together.
-- **It loads nothing from other sites** and stores nothing in the browser. Its only script, `analytics.js`, counts page views with PostHog, without cookies. PostHog's
+- **It loads nothing from other sites** and stores nothing in the browser. Its only script, `analytics.js`, counts page views and new gift cards (`gift_card_created`, with the theorem and never the names) with PostHog, without cookies. PostHog's
   own script is a copy with a fixed checksum, from `website/build.sh`. The PostHog project needs "Cookieless tracking" on, or it drops these events. Before you send more, change `privacy.html`.
 - **The gift cards are `gift.html`**, and a page for each theorem, such as `gift-next-year.html#to=Ann&from=Bob`. `website/gifts.py` makes those from the files in
   `website/proofs/src`, one for each theorem. [Their README](../website/proofs/README.md) says how to add one, and what to do after merging it.
 - **The pictures on the cards are drawn in `gift-scenes.js` and moved by `gift.css`.** After a change, draw the ones for messengers again: `website/build.sh`, then `python3 website/gifts.py --pictures`.
 - **The names on a card must not leave the browser.** They are only behind the `#`, and `analytics.js` takes that off the addresses that it sends. Keep that.
 - **The page says that AnTT has checked each proof.** The workflow "Gift proofs" does it, so merge no theorem before it is green.
-- **"Support the author" on the gift cards is off** until `SUPPORT` in `gift.js` has a payment link of Stripe where the customer chooses the amount. It is for the author's work, and
-  must not look like a price for the plugin.
+- **"Support the author" on the gift cards** leads to the payment link of Stripe in `SUPPORT` in `gift.js`, where the customer chooses the amount. An empty `SUPPORT` hides all of it.
+  It is for the author's work, and must not look like a price for the plugin.
 - **The standalone IDE is called Ratchet IDE**, without "Rattle", which is Anthropic's. The plugin stays "Rattle and AnTT", and
   the page must keep saying that both are unofficial.
 - **The prices are for Ratchet IDE, and never for the plugin.** JetBrains Marketplace's Developer Agreement, 4.4, forbids any fees for a

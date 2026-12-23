@@ -1,4 +1,4 @@
-// Counts visits with PostHog: page views only, without cookies or anything else stored in the browser. What is sent has to match privacy.html
+// Counts visits with PostHog: page views and new gift cards, without cookies or anything else stored in the browser. What is sent has to match privacy.html
 import posthog from './posthog-1.467.8.js'
 
 // Takes off what is behind the # in every address of this website. On gift.html it holds the names on a card
@@ -34,4 +34,6 @@ if (location.hostname === 'ratchet-ide.dev' && !asksNotTo) {
     advanced_disable_flags: true,
     property_denylist: ['$screen_height', '$screen_width', '$viewport_height', '$viewport_width', '$browser_language', '$browser_language_prefix', '$device_id'],
   })
+  // From gift.js
+  document.addEventListener('gift-card-created', ({ detail: { theorem, how } }) => posthog.capture('gift_card_created', { theorem, how }))
 }
