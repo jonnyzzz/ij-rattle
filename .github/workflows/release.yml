@@ -29,7 +29,10 @@ jobs:
         run: |
           tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v1." --jq '.[].ref')
           last=$(sed -nE 's#^refs/tags/v1\.([0-9]+)$#\1#p' <<< "$tags" | sort -n | tail -1)
-          echo "version=1.$((${last:-140} + 1))" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+          version=1.$((${last:-140} + 1))
+          echo "version=$version" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+          gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/RELEASE_NOTES.md?ref=$GITHUB_SHA" > notes.md
+          [ "$(head -1 notes.md)" = "# $version" ] || { echo "::error::RELEASE_NOTES.md has to start with '# $version'"; exit 1; }
 
   build:
     name: Build
@@ -59,12 +62,14 @@ jobs:
           unzip -q "dist/ij-rattle-$VERSION.zip" -d plugin
           unzip -p "plugin/ij-rattle/lib/ij-rattle-$VERSION.jar" META-INF/plugin.xml | grep -F "<version>$VERSION</version>"
           for file in EULA.md LICENSE.md NOTICE.md; do test -s "plugin/ij-rattle/$file"; done
+      - name: Get the release notes
+        run: gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/RELEASE_NOTES.md?ref=$GITHUB_SHA" | tail -n +2 > notes.md
       # The repository's releases are immutable: once one is published, its files and its tag are final. So check a draft first
       - name: Create a draft of the release
         id: create
         run: |
           gh release create "v$VERSION" "dist/ij-rattle-$VERSION.zip" plugin/ij-rattle/{EULA,LICENSE,NOTICE}.md \
-            --target "$GITHUB_SHA" --title "$VERSION" --generate-notes --draft
+            --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md --draft
       - name: Check that the draft has all files
         run: |
           gh release download "v$VERSION" --dir released

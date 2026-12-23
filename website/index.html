@@ -157,8 +157,9 @@
     <div>
       <h3>What it doesn't do yet</h3>
       <ul>
-        <li>It doesn't run Rattle's compiler or check proofs. There are no official binaries of Rattle's tools yet. Once there
-          are some for each operating system, the plugin is to download one.</li>
+        <li>It doesn't bring Rattle's tools. The run icons and Reformat Code use <code>bazel</code>, <code>antt</code> and
+          <code>rattle_format</code> from your <code>PATH</code>. There are no official binaries of the last two yet. Once there are some for each operating
+          system, the plugin is to download them.</li>
         <li>For errors, goals and types from the real checker, <a href="https://github.com/anthropics/rattle/blob/main/antt/README.md">build
           <code>antt</code></a>, and have any LSP client for the IDE start <code>antt lsp</code> for <code>*.antt</code> files.</li>
         <li>It doesn't infer types as the compiler does, so a method call may offer several targets or none, and names that
@@ -174,14 +175,15 @@
 <section class="install" id="install">
   <div class="wrap">
     <h2>Install</h2>
+    <p><a class="button" href="https://plugins.jetbrains.com/plugin/37607-rattle-and-antt">Get it from JetBrains Marketplace</a></p>
+    <p>Or in the IDE: open <strong>Settings | Plugins | Marketplace</strong>, and search for <strong>Rattle and AnTT</strong>.</p>
+    <h3>From a file</h3>
     <ol>
       <li>Download <code>ij-rattle-&lt;version&gt;.zip</code> from the newest
         <a href="https://github.com/jonnyzzz/ij-rattle/releases">release on GitHub</a>. Don't unpack it.</li>
       <li>In the IDE, open <strong>Settings | Plugins | ⚙ | Install Plugin from Disk...</strong></li>
       <li>Choose the ZIP, and open a <code>.rt</code> or <code>.antt</code> file.</li>
     </ol>
-    <p>JetBrains Marketplace is still <a href="https://plugins.jetbrains.com/plugin/37607-rattle-and-antt">reviewing the
-      plugin</a>.</p>
     <h3>Which IDEs it works in</h3>
     <p>Any IntelliJ-based IDE of version 2026.2 (build 262) or later. The Plugin Verifier checks each build against IntelliJ
       IDEA 2026.2 and 2026.3, and Android Studio Rabbit 3 (2026.2.3).</p>

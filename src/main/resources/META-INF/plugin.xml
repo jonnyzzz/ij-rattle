@@ -16,6 +16,20 @@
     affiliated with or endorsed by Anthropic or JetBrains.</p>
     ]]></description>
 
+    <change-notes><![CDATA[
+    <ul>
+        <li>Completion behind <code>.</code> and <code>::</code> with what the type or the module has</li>
+        <li>Icons that run a program or a test, or check a contract or a proof, with <code>bazel</code> or <code>antt</code> from your <code>PATH</code></li>
+        <li>Reformat Code with <code>rattle_format</code> and <code>antt fmt</code>, if they are in your <code>PATH</code></li>
+        <li>Usage counts above declarations</li>
+        <li>Renaming a module together with its file, Safe Delete, and Introduce Variable</li>
+        <li>Usage statistics, only if you allow them</li>
+    </ul>
+    <p>Kudos to <a href="https://github.com/ptmt">Dima Loktev (@ptmt)</a>, whose
+    <a href="https://github.com/ptmt/rattle-intellij-plugin">rattle-intellij-plugin</a> inspired these features, all but the statistics, and gave some of
+    the code. <a href="https://github.com/jonnyzzz/ij-rattle/blob/main/RELEASE_NOTES.md">All release notes</a></p>
+    ]]></change-notes>
+
     <!-- Only the platform, so that the plugin loads in every IntelliJ-based IDE -->
     <depends>com.intellij.modules.platform</depends>
 
