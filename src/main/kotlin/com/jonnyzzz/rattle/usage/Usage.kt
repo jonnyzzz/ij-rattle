@@ -76,7 +76,7 @@ internal object Usage {
       "ide" to info.versionName,
       "ide_product" to info.build.productCode,
       "ide_version" to info.fullVersion,
-      "ide_build" to info.build.asStringWithoutProductCode(),
+      "ide_build" to info.build.asString(),
       "system" to when { SystemInfoRt.isMac -> "macOS"; SystemInfoRt.isWindows -> "Windows"; else -> "Linux" },
       "processor" to System.getProperty("os.arch"),
     ).entries.joinToString(",") { "${json(it.key)}:${json(it.value)}" }
