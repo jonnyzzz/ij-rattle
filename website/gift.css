@@ -197,3 +197,15 @@
 #picture[hidden] { display: none; }
 .making :is(.for, .by) { cursor: pointer; }
 .making :is(.for, .by):hover { text-decoration: underline; }
+/* Coffee for the author: the one yellow thing on the page */
+.gift .coffee { background: #ffd54a; border-color: #ffd54a; color: #1e1f22; font-size: 1.1rem; font-weight: 700; text-decoration: none; }
+.gift .coffee:hover { background: #ffc61a; border-color: #ffc61a; }
+.gift .coffee span { margin-right: .4em; }
+.gift #thank .coffee { display: table; margin-top: .7rem; }
+/* Not the same question twice on one screen */
+.tip.asked :is(.like, .actions) { display: none; }
+.gift .ask { position: fixed; z-index: 3; bottom: 1rem; left: 50%; width: min(32rem, calc(100vw - 2rem)); padding: 1.2rem 1.4rem; border-radius: 14px; background: #1e1f22; color: #fff; box-shadow: 0 8px 32px #0008; transform: translateX(-50%); }
+.gift .ask[hidden] { display: none; }
+.gift .ask p { margin: 0; }
+.gift .ask .actions { margin-top: .9rem; }
+.gift .ask .quiet { color: #fff; }

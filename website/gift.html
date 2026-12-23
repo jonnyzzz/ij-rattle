@@ -78,13 +78,13 @@
     </div>
     <div class="tip" id="tip" hidden>
       <h2>Your gift is ready, and it's free</h2>
-      <img id="picture" alt="The picture of your card, with the names" hidden>
-      <p>If you like, leave something for the author too. You choose the amount, and your friend won't know.</p>
+      <p class="like">Did you like making it?</p>
       <div class="actions">
-        <a class="plain" data-support target="_blank" rel="noopener">Support the author</a>
+        <a class="button coffee" data-support target="_blank" rel="noopener"><span aria-hidden="true">☕</span>Treat me to a coffee</a>
         <button class="quiet" type="button" id="no-tip">No, thanks</button>
       </div>
-      <p class="note">It goes to Eugene Petrenko, for his work on this page and on Ratchet IDE. It isn't a donation to a charity, and it buys nothing.</p>
+      <img id="picture" alt="The picture of your card, with the names" hidden>
+      <p class="note">You choose the amount, and your friend won't know. It goes to me, Eugene Petrenko, for my work on this page and on Ratchet IDE. It isn't a donation to a charity, and you get nothing in return.</p>
     </div>
     <p class="services">Or send it with <span id="send"></span></p>
     <label class="link">Your link <input id="link" readonly></label>
@@ -111,10 +111,17 @@
       </div>
       <p>It is written in AnTT, the language that the proofs of <a href="https://github.com/anthropics/rattle">Rattle</a> are in, and AnTT has checked it.
         <a id="file">See the file in the project</a>, or <a href="NEW-THEOREM">add your own theorem</a>.</p>
-      <p id="thank" hidden>Did it make you smile? <a data-support target="_blank" rel="noopener">Support the author</a>, if you like.</p>
+      <p id="thank" hidden>Did it make you smile? <a class="button coffee" data-support target="_blank" rel="noopener"><span aria-hidden="true">☕</span>Treat me to a coffee</a></p>
     </div>
   </section>
   <button class="button jump" type="button" id="jump" hidden>Add names and send <span aria-hidden="true">↓</span></button>
+  <aside class="ask" id="ask" aria-label="Coffee for the author" hidden>
+    <p><strong>Your card is on its way!</strong> It was free. If you like, treat me to a coffee.</p>
+    <div class="actions">
+      <a class="button coffee" data-support target="_blank" rel="noopener"><span aria-hidden="true">☕</span>Treat me to a coffee</a>
+      <button class="quiet" type="button" id="no-ask">No, thanks</button>
+    </div>
+  </aside>
   <p class="said" id="said" role="status"></p>
   <script type="application/json" id="gifts"><!-- gifts --></script>
 </main>
