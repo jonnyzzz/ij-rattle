@@ -1,6 +1,6 @@
 name: Ratchet IDE and plugin
 
-# Builds Ratchet IDE from source for all systems, and starts each build on the system that it is for.
+# Builds Ratchet IDE from source for all systems, with the newest released plugin in it, and starts each build on the system that it is for.
 # Anyone can download the artifacts of a public repository, but what these builds have in them may only be passed on together with
 # the sources, in a release. So the artifacts are encrypted with the secret IDE_BUILD_KEY. Pull requests from forks don't have it.
 # Run by hand on main with "release", it also makes a draft of a release. A person publishes it: see ide/README.md.
@@ -32,14 +32,18 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      # The IDE has the version of the plugin in it, which is the next one
+      # The IDE has the version of the plugin in it, which is the newest release
       - id: version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v1." --jq '.[].ref')
           last=$(sed -nE 's#^refs/tags/v1\.([0-9]+)$#\1#p' <<< "$tags" | sort -n | tail -1)
-          echo "version=1.$((last + 1))" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+          [ -n "$last" ] || { echo "::error::There is no release of the plugin"; exit 1; }
+          if [ "${{ inputs.release || false }}" = true ] && gh release view "ide-v1.$last" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Ratchet IDE 1.$last exists already. Release a new version of the plugin first, or delete the draft"; exit 1
+          fi
+          echo "version=1.$last" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
 
   service:
     name: Test the license service
@@ -49,26 +53,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: node --test service/worker.test.mjs
 
-  # Once, so that all IDEs and the release have the same file. The workflow Build tests it
+  # The file of the plugin's release, as it is. So the IDE has what JetBrains Marketplace has
   plugin:
-    name: Build the plugin
+    name: Get the released plugin
     needs: version
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-read-only: true
-      - run: ./gradlew --console=plain buildPlugin "-PpluginVersion=${{ needs.version.outputs.version }}"
+      - run: |
+          gh release download "v$VERSION" --pattern "ij-rattle-$VERSION.zip"
+          want=$(gh api "repos/$GH_REPO/releases/tags/v$VERSION" --jq ".assets[] | select(.name == \"ij-rattle-$VERSION.zip\").digest")
+          [ "$want" = "sha256:$(sha256sum "ij-rattle-$VERSION.zip" | cut -d' ' -f1)" ] || { echo "::error::The file isn't the released one"; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: plugin
-          path: build/distributions/ij-rattle-${{ needs.version.outputs.version }}.zip
+          path: ij-rattle-${{ needs.version.outputs.version }}.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -289,7 +292,7 @@ jobs:
 
           ## What is new in the plugin
           NOTES
-          tail -n +2 RELEASE_NOTES.md | sed '/^## Good to know/,$d; s/^## /### /' >> notes.md
+          gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/RELEASE_NOTES.md?ref=v$VERSION" | tail -n +2 | sed '/^## Good to know/,$d; s/^## /### /' >> notes.md
           gh release create "ide-v$VERSION" release/* --target "$GITHUB_SHA" --title "Ratchet IDE $VERSION (preview)" --notes-file notes.md \
             --draft --prerelease --latest=false
           echo "The draft is ready. Read ide/README.md before you publish it." >> "$GITHUB_STEP_SUMMARY"
