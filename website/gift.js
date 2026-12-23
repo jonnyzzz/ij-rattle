@@ -4,7 +4,7 @@
 import { pack, unpack } from './gift-link.js'
 import { scene } from './gift-scenes.js'
 
-// Where "Support the author" leads: a payment link of Stripe where the customer chooses the amount. Everything about it stays hidden while this is empty
+// Where "Treat me to a coffee" leads: a payment link of Stripe where the customer chooses the amount. Everything about it stays hidden while this is empty
 const SUPPORT = 'https://buy.stripe.com/7sYbJ21sDddO25n1AZaZi0b'
 
 const $ = id => document.getElementById(id)
@@ -84,7 +84,10 @@ function instagram(url, then) {
       say(`Pick Instagram in the list.${link}`)
       await wait(800)
       // Only the picture: Instagram may refuse one that comes with a text
-      try { await navigator.share({ files: [file] }) } catch { /* Closed without sharing */ }
+      try {
+        await navigator.share({ files: [file] })
+        if (then) ask()
+      } catch { /* Closed without sharing */ }
       return
     }
     const a = document.createElement('a')
@@ -191,6 +194,7 @@ function shares(id, values, then) {
     if (copied) say('The link is copied too, if the app leaves it out.')
     try {
       await navigator.share(ready ? { files: [ready], text: `${text} ${url}` } : { text, url })
+      if (then) ask()
     } catch { /* Closed without sharing */ }
   })
 }
@@ -207,8 +211,24 @@ function count(how) {
 const TEXT = 'I have a proof for you.'
 const publicLink = gift => new URL(`gift-${gift.slug}.html`, location.href).href
 
+// A phone's list of apps covers the page, and other apps take people away from it. So this comes when they are back, and once
+let away = false, asked = !SUPPORT
+function ask() {
+  if (asked) return
+  asked = true
+  $('said').classList.remove('shown')
+  $('ask').hidden = false
+  $('tip').classList.add('asked')
+}
+function answered() {
+  asked = true
+  $('ask').hidden = $('tip').hidden = true
+}
+document.addEventListener('visibilitychange', () => { if (away && !document.hidden) ask() })
+
 function sent(how) {
   count(how)
+  away = true
   $('tip').hidden = !SUPPORT
 }
 
@@ -338,7 +358,8 @@ shares('show', () => {
   return { text: gift.says, url: publicLink(gift) }
 })
 
-$('no-tip').addEventListener('click', () => { $('tip').hidden = true })
+$('no-tip').addEventListener('click', answered)
+$('no-ask').addEventListener('click', answered)
 
 const unwrap = () => {
   open(gifts.find(gift => gift.slug === page.dataset.gift))
@@ -354,7 +375,10 @@ $('play').addEventListener('click', () => {
 })
 
 if (SUPPORT) {
-  document.querySelectorAll('[data-support]').forEach(a => { a.href = SUPPORT })
+  document.querySelectorAll('[data-support]').forEach(a => { 
+    a.href = SUPPORT
+    a.addEventListener('click', answered)
+  })
   $('thank').hidden = false
 }
 

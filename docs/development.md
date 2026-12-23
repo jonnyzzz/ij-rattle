@@ -129,7 +129,7 @@ plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. O
   so its button opens the phone's list of apps, or saves the picture on a computer. An iPhone shows an empty icon in that list for every picture from a website (seen on iOS 27.3), so the page shows the picture above it.
 - **`favicon.ico` and `apple-touch-icon.png` are drawn from the plugin's icon.** Draw them again if it changes.
 - **The page says that AnTT has checked each proof.** The workflow "Gift proofs" does it, so merge no theorem before it is green.
-- **"Support the author" on the gift cards** leads to the payment link of Stripe in `SUPPORT` in `gift.js`, where the customer chooses the amount. An empty `SUPPORT` hides all of it.
+- **"Treat me to a coffee" on the gift cards** ("Buy Me a Coffee" is a company's name) comes after a card is copied or shared, and once more when people are back from the other app. It leads to the payment link of Stripe in `SUPPORT` in `gift.js`, where the customer chooses the amount. An empty `SUPPORT` hides all of it.
   It is for the author's work, and must not look like a price for the plugin.
 - **The standalone IDE is called Ratchet IDE**, without "Rattle", which is Anthropic's. The plugin stays "Rattle and AnTT", and
   the page must keep saying that both are unofficial.
@@ -235,7 +235,7 @@ the links to the payment links, and change section 4 of the terms.
 - **`.rs` files stay with the IDE's Rust support.**
 - **The website sends no gift cards.** The giver copies the link and sends it with their own app. German courts count a "tell a friend" email that a company's server sends as the
   company's own unasked advertising (BGH, September 12, 2013, I ZR 208/12). So add no form that sends one, no reward for sharing, and no advertising to the text of the share button. (2026-12-23)
-- **"Support the author" gives nothing in return** and isn't called a donation (*Spende*), since no tax-privileged organization gets it. A reward for it would make it a sale. (2026-12-23)
+- **"Treat me to a coffee" on the gift cards gives nothing in return** and isn't called a donation (*Spende*), since no tax-privileged organization gets it. A reward for it would make it a sale. (2026-12-23)
 - **The gift cards name "IntelliJ-based IDEs"** and not Android Studio: Google wants a notice next to each use of "Android", which a picture in a messenger can't have. (2026-12-23)
 
 ## Current state
