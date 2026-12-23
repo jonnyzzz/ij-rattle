@@ -17,18 +17,12 @@
     ]]></description>
 
     <change-notes><![CDATA[
-    <ul>
-        <li>Completion behind <code>.</code> and <code>::</code> with what the type or the module has</li>
-        <li>Icons that run a program or a test, or check a contract or a proof, with <code>bazel</code> or <code>antt</code> from your <code>PATH</code></li>
-        <li>Reformat Code with <code>rattle_format</code> and <code>antt fmt</code>, if they are in your <code>PATH</code></li>
-        <li>Usage counts above declarations</li>
-        <li>Renaming a module together with its file, Safe Delete, and Introduce Variable</li>
-        <li>Usage statistics, only if you allow them</li>
-        <li>Fixed: Go to Declaration in AnTT finds names that one module passes on from another</li>
-    </ul>
-    <p>Kudos to <a href="https://github.com/ptmt">Dima Loktev (@ptmt)</a>, whose
-    <a href="https://github.com/ptmt/rattle-intellij-plugin">rattle-intellij-plugin</a> inspired the new features, all but the statistics, and gave some of
-    the code. <a href="https://github.com/jonnyzzz/ij-rattle/blob/main/RELEASE_NOTES.md">All release notes</a></p>
+        <p><b>1.144</b></p>
+        <ul>
+            <li><b>Download AnTT and Rattle's formatter</b> in Settings | Languages &amp; Frameworks | Rattle and AnTT, for the run icons and Reformat Code.
+                The downloads are an unaudited preview by the Rattle Foundation, a project of volunteers, and not by Anthropic</li>
+        </ul>
+        <p>See all <a href="https://github.com/jonnyzzz/ij-rattle/releases">release notes</a>.</p>
     ]]></change-notes>
 
     <!-- Only the platform, so that the plugin loads in every IntelliJ-based IDE -->

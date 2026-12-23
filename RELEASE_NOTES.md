@@ -1,23 +1,12 @@
-# 1.143
+# 1.144
 
 ## New
-- **Completion by type:** behind a `.` or a `::`, the list has what the type or the module has, with parameters and types ([#25](https://github.com/jonnyzzz/ij-rattle/issues/25))
-- **Run icons in the gutter:** run a program or a test, or check a contract or a proof, with `bazel` or `antt` from your `PATH` ([#19](https://github.com/jonnyzzz/ij-rattle/issues/19))
-- **Reformat Code** with Rattle's `rattle_format` and AnTT's `antt fmt`, if they are in your `PATH` ([#23](https://github.com/jonnyzzz/ij-rattle/issues/23))
-- **Usage counts** above functions, types and definitions, in Rattle and AnTT ([#8](https://github.com/jonnyzzz/ij-rattle/issues/8), [#13](https://github.com/jonnyzzz/ij-rattle/issues/13))
-- **Renaming a module** also renames its file and the folder of its submodules, and the other way round ([#11](https://github.com/jonnyzzz/ij-rattle/issues/11))
-- **Safe Delete,** which shows the usages first ([#15](https://github.com/jonnyzzz/ij-rattle/issues/15))
-- **Introduce Variable** in Rattle ([#17](https://github.com/jonnyzzz/ij-rattle/issues/17))
-- **Usage statistics, only if you allow them:** the plugin asks once. The [privacy policy](https://ratchet-ide.dev/privacy.html) lists what it sends
+- **Download AnTT and Rattle's formatter** in **Settings | Languages & Frameworks | Rattle and AnTT**, so that the run icons and Reformat Code work without a build of your own ([#26](https://github.com/jonnyzzz/ij-rattle/issues/26)). AnTT is there for Linux, Windows and Macs with Apple silicon, and Rattle for Linux and Windows
 
-## Fixed
-- **Go to Declaration in AnTT** finds names that one module passes on from another, such as `Perm.cons` after `use std.List.Perm`. Where a type and a module share a name, it goes to the type
-
-## Kudos to Dima Loktev
-All seven features at the top were inspired by [ptmt/rattle-intellij-plugin](https://github.com/ptmt/rattle-intellij-plugin), the plugin of [Dima Loktev (@ptmt)](https://github.com/ptmt).
-Renaming modules with their files, the run icons and formatting are adapted from Dima's code, under its MIT license: see `NOTICE.md`. Thank you, Dima!
+## Thanks to the Rattle Foundation
+The downloads are made by the [Rattle Foundation](https://github.com/rattle-foundation/rattle), a project of volunteers, which also publishes a list of its releases for tools like this plugin. Thank you!
 
 ## Good to know
 - It needs an IDE of version 2026.2 or later.
-- The commands of `bazel`, `antt` and `rattle_format` were tested only with stand-ins for these tools. Please [report](https://github.com/jonnyzzz/ij-rattle/issues) what doesn't work with the real ones.
+- The downloads are an early preview that nobody has audited, and don't come from Anthropic. Use them only on code that you trust. Nothing is downloaded until you click and confirm.
 - This is an unofficial plugin, not affiliated with or endorsed by Anthropic or JetBrains.

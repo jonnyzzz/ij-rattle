@@ -20,6 +20,7 @@ Rattle (`.rt`) and AnTT (`.antt`) are two languages with one set of PSI classes,
 | `psi/AnttReference.kt` | What a name in AnTT means, also in a clause |
 | `psi/Crates.kt` | A crate's folder, and the names that Rattle's build generates: `expr-impl-UnOp-eval` is `eval` of `impl UnOp` in `src/expr.rt`. The links between code and proofs rest on these. |
 | `run/` | The commands behind the icons in the gutter. `Commands` picks them, by the text of `BUILD.bazel` |
+| `tools/` | `Tools` finds `antt` and `rattle_format`, in the `PATH` or among its downloads, and installs these. `ToolsSettings` is its part of the settings page |
 | `features/`, `Editing.kt`, `Indents.kt` | The IDE's features, registered in `plugin.xml` |
 
 ## What must stay true
@@ -63,6 +64,7 @@ Write the test first, and see it fail. Where to add one:
 | The theorems of the [gift cards](#ratchet-ide-and-the-website) | `GiftsTest`, only with `-PgiftProofs` |
 | Reformat Code | `FormatTest`, with scripts in place of the formatters |
 | Running something from the gutter | `RunTest` |
+| Downloading the tools | `ToolsTest`, with a server of its own. `-PrattlePackages=<folder>` also unpacks real archives there, next to their `releases.json` |
 | Deleting a declaration | `SafeDeleteTest` |
 | Introducing a variable | `IntroduceVariableTest` |
 | What the editor shows above a declaration | `UsageCountsTest` |
@@ -126,11 +128,13 @@ The history here still has them too. What ties this repository to that one:
 
 ## Decisions
 
-- **No LSP client, and no download or build of Rattle's tools**, until there are official binaries for every operating
-  system. Then the plugin is to download one. Until then, language features go into the plugin's own PSI. (2026-12-21)
+- **No LSP client, and no build of Rattle's tools.** Language features go into the plugin's own PSI. (2026-12-21)
+- **The plugin can download the Rattle Foundation's tools**, although they aren't official and there is no compiler for the Mac: see [#26](https://github.com/jonnyzzz/ij-rattle/issues/26).
+  Only after a click and a yes that names the source and the size, never by itself, and only from the foundation's releases on GitHub. Its `releases.json` has the
+  checksums, so they protect from damage, and not from a list that someone else has written. A package replaces the one before as a whole, or not at all. (2026-12-23)
 - **The IDE bundles the platform's LSP client and its settings**, so that users can connect `antt lsp` themselves. The plugin
   still has no LSP code. (2026-12-22)
-- **The plugin runs `bazel`, `antt` and `rattle_format` only from the `PATH`, and only when asked to**: by an icon in the gutter or Reformat
+- **The plugin runs `bazel`, `antt` and `rattle_format` from the `PATH`, then its own downloads of the last two, and only when asked to**: by an icon in the gutter or Reformat
   Code. `antt fmt` gets the file itself, since it finds the project's operators by the path. (2026-12-22)
 - **Learning Rattle in the IDE** is [an epic](https://github.com/jonnyzzz/ij-rattle/issues/5). Copy nothing from the course
   until its author allows it.

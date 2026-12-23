@@ -55,9 +55,19 @@ AnTT kernel's own `.core.antt` files as ordinary AnTT, so it may report brackets
 
 ### Rattle's own tools
 
-The icons in the gutter and Reformat Code run `bazel`, `antt` and `rattle_format` from your `PATH`. There are no official binaries
-of the last two, and once there are some for each operating system, the plugin is to download them. In Rattle's own repository,
-Reformat Code can also build `rattle_format` with Bazel. So far Rattle's programs only run on Linux on x86-64.
+The icons in the gutter and Reformat Code run `bazel`, `antt` and `rattle_format` from your `PATH`. In Rattle's own repository,
+Reformat Code can also build `rattle_format` with Bazel.
+
+There are no official binaries of `antt` and `rattle_format`. From version 1.144, **Settings | Languages & Frameworks | Rattle and AnTT** can download
+those of the [Rattle Foundation](https://github.com/rattle-foundation/rattle), a project of volunteers that isn't Anthropic's:
+
+| | Linux x86-64 | Windows x86-64 | macOS on Apple silicon |
+|---|---|---|---|
+| AnTT: check and format `.antt` | Yes | Yes | Yes |
+| Rattle: format `.rt` | Yes, 3.5 GB on the disk | Yes | Not yet |
+
+They are an early preview that nobody has audited, so use them only on code that you trust. Nothing is downloaded until you click and confirm,
+the plugin checks each file's checksum, and what is in your `PATH` comes first.
 
 AnTT's language server can be connected with any LSP client for the IDE. Build `antt` as
 [its README](https://github.com/anthropics/rattle/blob/main/antt/README.md) says, and have the client start `antt lsp`
