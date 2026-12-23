@@ -8,6 +8,7 @@ gifts.py --pictures   draws website/cards/*.png from the built website, with Chr
 import functools
 import html
 import http.server
+import itertools
 import json
 import os
 import re
@@ -110,11 +111,11 @@ def write_pages(gifts, out):
         name = f"gift-{gift['slug']}"
         says = html.escape(gift["says"])
         one = put(page, "<title>A proof, as a gift</title>", f"<title>{says}</title>")
-        one = put(one, 'og:title" content="A proof, as a gift"', f'og:title" content="{says}"')
+        one = put(one, 'og:title" content="A proof, as a gift"', f'og:title" content="For you: {says}"')
         one = put(one, f'{SITE}gift.html"', f'{SITE}{name}.html"')
         one = put(one, 'data-gift=""', f'data-gift="{gift["slug"]}"')
-        if (out / "cards" / f"{gift['slug']}.png").is_file():
-            one = put(one, f"{SITE}cards/next-year.png", f"{SITE}cards/{gift['slug']}.png")
+        if (out / "cards" / f"{gift['slug']}-you.png").is_file():
+            one = put(one, f"{SITE}cards/next-year-you.png", f"{SITE}cards/{gift['slug']}-you.png")
         else:
             print(f"No picture yet for {name}.html: see website/proofs/README.md")
         (out / f"{name}.html").write_text(one, encoding="utf-8")
@@ -135,9 +136,9 @@ def draw(gifts):
     (HERE / "cards").mkdir(exist_ok=True)
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=BUILT)) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        for gift in gifts:
-            picture = HERE / "cards" / f"{gift['slug']}.png"
-            address = f"http://127.0.0.1:{server.server_port}/gift-{gift['slug']}.html#picture"
+        for gift, kind in itertools.product(gifts, ["you", "plain"]):
+            picture = HERE / "cards" / f"{gift['slug']}-{kind}.png"
+            address = f"http://127.0.0.1:{server.server_port}/gift-{gift['slug']}.html#picture-{kind}"
             subprocess.run([chrome, "--headless", "--no-sandbox", "--hide-scrollbars", "--force-device-scale-factor=1", "--window-size=1200,630",
                             "--virtual-time-budget=4000", f"--screenshot={picture}", address], check=True, stderr=subprocess.DEVNULL)
             print(picture)

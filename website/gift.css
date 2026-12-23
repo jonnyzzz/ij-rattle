@@ -173,18 +173,19 @@
 
 /* The picture that messengers show with a link, 1200 by 630 */
 .picture { overflow: hidden; }
-.picture > :not(.gift), .picture .gift > :not(.card), .picture :is(.for, .by, .again, .tab a) { display: none; }
+.picture > :not(.gift), .picture .gift > :not(.card), .picture :is(.by, .again, .tab a) { display: none; }
 .picture .gift { display: block; width: auto; padding: 0; }
 .picture .card { position: fixed; inset: 0 auto auto 0; width: 1200px; height: 630px; max-width: none; border-radius: 0; }
-.picture .face { position: relative; flex: 1; min-height: 0; justify-content: center; gap: 1.4rem; padding: 3.5rem 0 0 5rem; }
+.picture .face { position: relative; flex: 1; min-height: 0; justify-content: center; gap: 1.3rem; padding: 1.5rem 0 0 5rem; }
+.picture .card .for { padding: .4rem 1.4rem .6rem; font-size: 3rem; }
 .picture .card .editor { position: relative; z-index: 1; align-self: flex-start; margin: 0; container-type: normal; }
 .picture .card .editor pre { padding: 1rem 1.5rem 1.2rem; font-size: min(2.3rem, calc(33rem / (var(--length) * .61))); white-space: pre; }
 .picture .card .tab { padding: .5rem 1.5rem; font-size: 1.25rem; }
-.picture .card .message { position: relative; z-index: 1; max-width: 34rem; margin: 0; font-size: 3.4rem; line-height: 1.12; animation: none; }
+.picture .card .message { position: relative; z-index: 1; max-width: 36rem; margin: 0; font-size: 3.1rem; line-height: 1.12; animation: none; }
 .picture .play { position: absolute; right: 0; bottom: 0; width: 600px; margin: 0; }
 .picture .scene { clip-path: inset(-12rem 0 0 -45rem); }
 .picture .maker { grid-template-columns: auto 1fr auto; align-items: center; gap: 1.5rem; padding: 1.6rem 5rem; font-size: 1.35rem; }
-.picture .maker .read { font-size: 1.7rem; }
+.picture .maker .read { display: block; font-size: 2.5rem; line-height: 1.2; }
 .picture .maker .site { grid-column: 3; font-size: 1.7rem; }
 .picture .maker img { width: 64px; height: 64px; }
 .picture .maker a { text-decoration: none; }

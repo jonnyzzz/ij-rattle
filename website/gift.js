@@ -115,7 +115,7 @@ const wait = time => new Promise(done => setTimeout(done, time))
 // The picture of a card, with the names above it. It is drawn here in the browser, and goes only to the app that somebody picks
 async function pictureOf(gift, to, from) {
   const picture = new Image()
-  picture.src = `cards/${gift.slug}.png`
+  picture.src = `cards/${gift.slug}-${to || from ? 'plain' : 'you'}.png`
   await picture.decode()
   const strip = to || from ? 130 : 0, canvas = document.createElement('canvas'), paint = canvas.getContext('2d')
   canvas.width = picture.naturalWidth
@@ -302,9 +302,11 @@ function showGift(gift) {
   draw(gift, false)
   prepare(gift)
   if (!location.hash) open(gift)
-  // For gifts.py --pictures: the open card alone, as wide as a messenger shows it
-  if (location.hash === '#picture') {
+  // For gifts.py --pictures: the open card alone, as wide as a messenger shows it. The plain one gets the names in pictureOf
+  if (location.hash === '#picture-you' || location.hash === '#picture-plain') {
     document.body.classList.add('picture')
+    if (location.hash === '#picture-you') $('card-to').textContent = 'For you'
+    $('card').querySelector('.maker p').innerHTML = '<b class="read">Create your own card</b> Free, with no sign-up. Pick a theorem, add a name, send the link.'
     open(gift)
   }
 }
