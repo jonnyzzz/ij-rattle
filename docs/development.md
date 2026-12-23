@@ -92,6 +92,8 @@ The rest are mostly names that macros or Rattle's build generate, and methods th
   `build.yml`, and the README's table.
 - **Rattle's commit** is `RATTLE_COMMIT` in `rattle.yml`. The examples in `src/test/testData/rattle` are from the same one,
   and their README names it.
+- **The Plugin Verifier** has a fixed version in `build.gradle.kts`. Without one, each build asks every repository for the newest, even with
+  a full cache, and fails if one refuses. Raise it at times, with its checksum: newer versions know newer IDEs.
 - **Checksums:** the README says how to add them. `--write-verification-metadata` on one system misses the JetBrains Runtime
   and Android Studio of the others, and the build then fails there, such as in CI on Linux.
 - Use no snapshot versions, and pin actions by commit.
