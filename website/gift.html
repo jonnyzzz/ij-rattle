@@ -6,7 +6,9 @@
 <title>A proof, as a gift</title>
 <meta name="description" content="Five small theorems that say something kind. Pick one, add a name and send the link. Free, with no sign-up.">
 <link rel="canonical" href="https://ratchet-ide.dev/gift.html">
+<link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="gift.css">
 <script type="module" src="analytics.js"></script>
@@ -53,7 +55,7 @@
     </div>
     <div class="maker">
       <img src="icon.svg" alt="" width="44" height="44">
-      <p><a class="read" href="index.html#install">Read this proof in your IDE</a>
+      <p><a class="read" href="https://plugins.jetbrains.com/plugin/37607-rattle-and-antt">Read this proof in your IDE</a>
         A free, unofficial plugin for IntelliJ-based IDEs. <a href="index.html#pricing">Ratchet IDE</a>, an IDE of its own, is in the making.</p>
       <p class="site"><a href="index.html">ratchet-ide.dev</a></p>
     </div>
@@ -64,8 +66,7 @@
       <legend>What do you want to say?</legend>
       <div id="choices"></div>
     </fieldset>
-    <p class="add">Do you know another one? <a class="plain" href="NEW-THEOREM">Add your theorem</a></p>
-    <p class="note">GitHub opens with a template. You write the theorem and its proof there, and propose it as a pull request.</p>
+    <h2 id="who">Who is it for?</h2>
     <div class="names">
       <label>For <input id="to" maxlength="40" autocomplete="off" placeholder="Your friend's name"></label>
       <label>From <input id="from" maxlength="40" autocomplete="off" placeholder="Your name"></label>
@@ -75,9 +76,6 @@
       <button class="plain" type="button" id="share" hidden>Share it</button>
       <a id="look" href="gift.html">See what your friend sees</a>
     </div>
-    <p class="said" id="said" role="status"></p>
-    <p class="services">Or send it with <span id="send"></span></p>
-    <label class="link">Your link <input id="link" readonly></label>
     <div class="tip" id="tip" hidden>
       <h2>Your gift is ready, and it's free</h2>
       <p>If you like, leave something for the author too. You choose the amount, and your friend won't know.</p>
@@ -87,7 +85,11 @@
       </div>
       <p class="note">It goes to Eugene Petrenko, for his work on this page and on Ratchet IDE. It isn't a donation to a charity, and it buys nothing.</p>
     </div>
+    <p class="services">Or send it with <span id="send"></span></p>
+    <label class="link">Your link <input id="link" readonly></label>
     <p class="note">No sign-up. The names are only in the link, so anybody who has it can read them. They aren't sent to this website.</p>
+    <p class="add">Do you know another one? <a class="plain" href="NEW-THEOREM">Add your theorem</a></p>
+    <p class="note">GitHub opens with a template. You write the theorem and its proof there, and propose it as a pull request.</p>
   </form>
 
   <section id="got" hidden>
@@ -97,7 +99,7 @@
       <p id="author" hidden></p>
       <div class="actions">
         <a class="button" href="gift.html">Give a proof to a friend</a>
-        <a class="plain" href="index.html#install">Get the free plugin</a>
+        <a class="plain" href="https://plugins.jetbrains.com/plugin/37607-rattle-and-antt">Get the free plugin</a>
       </div>
       <p class="services">Share the theorem: <button class="quiet" type="button" id="show" hidden>Share</button> <span id="spread"></span></p>
       <p class="note">This link has no names in it.</p>
@@ -111,6 +113,8 @@
       <p id="thank" hidden>Did it make you smile? <a data-support target="_blank" rel="noopener">Support the author</a>, if you like.</p>
     </div>
   </section>
+  <button class="button jump" type="button" id="jump" hidden>Add names and send <span aria-hidden="true">↓</span></button>
+  <p class="said" id="said" role="status"></p>
   <script type="application/json" id="gifts"><!-- gifts --></script>
 </main>
 

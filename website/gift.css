@@ -30,8 +30,8 @@
 .choice:has(:checked) span { font-weight: 600; }
 .add { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1.4rem; }
 
-.names { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; font-weight: 600; }
-.names input, .link input { display: block; width: 100%; margin-top: .3rem; padding: .65rem .8rem; border: 1px solid #7e8a95; border-radius: 6px; background: var(--page); color: var(--text); font: inherit; font-weight: 400; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: .8rem; font-size: 1.15rem; font-weight: 700; }
+.names input, .link input { display: block; width: 100%; margin-top: .3rem; padding: .75rem .9rem; border: 2px solid #7e8a95; border-radius: 6px; background: var(--page); color: var(--text); font: inherit; font-weight: 400; }
 .names input::placeholder { color: var(--quiet); opacity: 1; }
 .link { display: block; margin-top: 1rem; font-weight: 600; }
 .gift .button { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
@@ -42,7 +42,8 @@
 .services span { display: contents; }
 .services :is(a, button) { padding: .5rem 0; font-weight: 600; }
 .services button { color: var(--rattle); }
-.said { min-height: 1.6em; margin-top: .8rem; font-weight: 600; }
+.gift .said { position: fixed; z-index: 2; bottom: 1rem; left: 50%; width: max-content; max-width: calc(100vw - 2rem); margin: 0; padding: .9rem 1.3rem; border-radius: 10px; background: #1e1f22; color: #fff; box-shadow: 0 6px 24px #0006; font-weight: 600; transform: translate(-50%, 200%); visibility: hidden; transition: transform .35s, visibility .35s; }
+.gift .said.shown { transform: translate(-50%, 0); visibility: visible; }
 .gift .note { margin-top: .6rem; }
 .tip { margin-block: 1rem 1.6rem; padding: 1.3rem 1.5rem 1.4rem; background: var(--band); border-left: 4px solid #9876aa; }
 .tip h2 { margin: 0; font-size: 1.25rem; }
@@ -65,9 +66,12 @@
 .card a { color: inherit; }
 .card :is(a, button):focus-visible { outline: 3px solid currentColor; }
 .face { flex: 1; display: flex; flex-direction: column; min-height: 33rem; padding: clamp(1.4rem, 5vw, 2.2rem); }
-.for { position: relative; z-index: 1; }
-.for, .by { font-size: 1.15rem; min-height: 1.6em; }
-.card .by { margin-top: auto; padding-top: 1rem; text-align: right; }
+/* Like the tags on a present */
+.card :is(.for, .by) { position: relative; z-index: 1; width: fit-content; max-width: 100%; padding: .3rem .9rem .4rem; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: clamp(1.4rem, 5vw, 1.7rem); font-weight: 750; line-height: 1.25; }
+.card :is(.for, .by):empty { display: none; }
+.card small { font-size: .7em; font-weight: 600; }
+.card .for { transform: rotate(-2deg); }
+.card .by { margin: 1.3rem 0 0 auto; transform: rotate(1.5deg); }
 .play { display: block; margin: .4rem calc(-1 * clamp(1.4rem, 5vw, 2.2rem)) 1.1rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .scene { display: block; width: 100%; height: auto; overflow: visible; clip-path: inset(-12rem 0 0); }
 
@@ -165,7 +169,7 @@
 .small *, .picture .scene * { animation: none !important; transition: none !important; }
 .small .float, .picture .float { opacity: 1; }
 .small .flake, .picture .flake { transform: translate(var(--x), calc(var(--up) * .4 + var(--down) * .6)); }
-@media (prefers-reduced-motion: reduce) { .scene *, .opened .message, .card { animation: none !important; transition: none !important; } .after .flake { transform: translate(var(--x), calc((var(--up) + var(--down)) / 2)); } .after .float { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .scene *, .opened .message, .card, .gift .said { animation: none !important; transition: none !important; } .after .flake { transform: translate(var(--x), calc((var(--up) + var(--down)) / 2)); } .after .float { opacity: 1; } }
 
 /* The picture that messengers show with a link, 1200 by 630 */
 .picture { overflow: hidden; }
@@ -184,3 +188,7 @@
 .picture .maker .site { grid-column: 3; font-size: 1.7rem; }
 .picture .maker img { width: 64px; height: 64px; }
 .picture .maker a { text-decoration: none; }
+
+.gift .jump { position: fixed; z-index: 1; bottom: 1rem; left: 50%; transform: translateX(-50%); white-space: nowrap; box-shadow: 0 4px 18px #0006; }
+.gift .jump[hidden] { display: none; }
+#who { scroll-margin-top: 1rem; }
