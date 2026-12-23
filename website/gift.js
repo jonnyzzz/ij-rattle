@@ -43,8 +43,14 @@ function fill(gift, to, from) {
   $('card-file').textContent = fileName(gift)
   $('card-proof').href = gift.file
   $('message').textContent = gift.says
-  $('card-to').textContent = to ? `For ${to}` : ''
-  $('card-from').textContent = from ? `From ${from}` : ''
+  tag($('card-to'), 'For', to)
+  tag($('card-from'), 'From', from)
+}
+
+function tag(element, word, name) {
+  const small = document.createElement('small')
+  small.textContent = word
+  element.replaceChildren(...name ? [small, ` ${name}`] : [])
 }
 
 const clean = name => (name ?? '').replace(/\s+/g, ' ').trim().slice(0, 40)
@@ -65,8 +71,35 @@ const SERVICES = {
 }
 const query = values => Object.entries(values).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&')
 
+// Instagram has no address for sharing. A phone's list of apps has it, and elsewhere the picture is saved
+function instagram(url, then) {
+  const button = document.createElement('button')
+  Object.assign(button, { type: 'button', className: 'quiet', textContent: 'Instagram' })
+  button.addEventListener('click', async () => {
+    const copied = await copy(url), file = ready ?? await drawing
+    if (!file) return say("Your browser couldn't draw the picture. Try another way.")
+    then?.('instagram')
+    const link = copied ? ' The link is copied: add it to your story or message.' : ''
+    if (navigator.canShare?.({ files: [file] })) {
+      say(`Pick Instagram in the list.${link}`)
+      await wait(800)
+      // Only the picture: Instagram may refuse one that comes with a text
+      try { await navigator.share({ files: [file] }) } catch { /* Closed without sharing */ }
+      return
+    }
+    const a = document.createElement('a')
+    Object.assign(a, { href: URL.createObjectURL(file), download: file.name })
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+    await wait(900)
+    say(`The picture is saved. Post it on Instagram.${link}`)
+  })
+  return button
+}
+
 function services(id, names, url, text, then) {
   $(id).replaceChildren(...names.map(name => {
+    if (name === 'Instagram') return instagram(url, then)
     const a = document.createElement('a')
     Object.assign(a, { href: SERVICES[name](url, text), textContent: name, target: '_blank', rel: 'noopener noreferrer' })
     if (then) a.addEventListener('click', () => then(name.toLowerCase()))
@@ -74,14 +107,82 @@ function services(id, names, url, text, then) {
   }))
 }
 
-// The phone's own list of apps, where there is one
+const wait = time => new Promise(done => setTimeout(done, time))
+
+// The picture of a card, with the names above it. It is drawn here in the browser, and goes only to the app that somebody picks
+async function pictureOf(gift, to, from) {
+  const picture = new Image()
+  picture.src = `cards/${gift.slug}.png`
+  await picture.decode()
+  const strip = to || from ? 130 : 0, canvas = document.createElement('canvas'), paint = canvas.getContext('2d')
+  canvas.width = picture.naturalWidth
+  canvas.height = picture.naturalHeight + strip
+  if (strip) {
+    const style = getComputedStyle(card), color = name => style.getPropertyValue(name).trim()
+    paint.fillStyle = color('--band-color')
+    paint.fillRect(0, 0, canvas.width, strip)
+    paint.textBaseline = 'middle'
+    const put = (text, right) => {
+      let size = 54, shown = [...text]
+      const measure = () => {
+        paint.font = `700 ${size}px ${getComputedStyle(document.body).fontFamily}`
+        return paint.measureText(shown.join('')).width
+      }
+      while (measure() > 480 && size > 30) size -= 2
+      while (measure() > 480) shown = [...shown.slice(0, -2), '…']
+      const width = measure() + 48, x = right ? canvas.width - 80 - width : 80
+      paint.fillStyle = color('--ink')
+      paint.beginPath()
+      paint.roundRect(x, 24, width, 82, 14)
+      paint.fill()
+      paint.fillStyle = color('--paper')
+      paint.fillText(shown.join(''), x + 24, 67)
+    }
+    if (to) put(`For ${to}`, false)
+    if (from) put(`From ${from}`, true)
+  }
+  paint.drawImage(picture, 0, strip)
+  const blob = await new Promise(done => canvas.toBlob(done, 'image/png'))
+  return new File([blob], 'a-proof-for-you.png', { type: 'image/png' })
+}
+
+// Drawn before anybody presses the button: browsers open the list of apps only right after a press
+let ready = null, drawing = null
+function prepare(gift, to, from) {
+  ready = null
+  const mine = drawing = pictureOf(gift, to, from).catch(() => null) // Without a picture, the link goes alone
+  mine.then(file => { if (drawing === mine && file && navigator.canShare?.({ files: [file] })) ready = file })
+}
+
+async function copy(url) {
+  try {
+    await navigator.clipboard.writeText(url)
+    return true
+  } catch {
+    return false
+  }
+}
+
+let hiding
+function say(text) {
+  $('said').textContent = text
+  $('said').classList.add('shown')
+  clearTimeout(hiding)
+  hiding = setTimeout(() => $('said').classList.remove('shown'), 7000)
+}
+
+// The phone's own list of apps, where there is one. The picture is what gets shared. The address is in the text, since many apps leave out a separate one next to a picture
 function shares(id, values, then) {
   if (!navigator.share) return
   $(id).hidden = false
   $(id).addEventListener('click', async () => {
+    const { text, url } = values(), copied = await copy(url)
+    then?.()
+    // Time to see the page behind the list. Not longer, or the browser forgets the press
+    await wait(800)
+    if (copied) say('The link is copied too, if the app leaves it out.')
     try {
-      await navigator.share(values())
-      then?.()
+      await navigator.share(ready ? { files: [ready], text: `${text} ${url}` } : { text, url })
     } catch { /* Closed without sharing */ }
   })
 }
@@ -103,12 +204,23 @@ function sent(how) {
   $('tip').hidden = !SUPPORT
 }
 
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// Down to what is new on the page: below the buttons, where a phone doesn't show it
+function reveal() {
+  const target = $('tip').hidden ? $('copy') : $('tip')
+  target.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' })
+}
+
 function preview() {
-  fill(chosen, clean($('to').value) || '…', clean($('from').value))
+  const to = clean($('to').value), from = clean($('from').value)
+  fill(chosen, to || '…', from || '…')
   $('look').href = $('link').value = link()
-  services('send', ['WhatsApp', 'Telegram', 'Email'], link(), TEXT, sent)
-  $('said').textContent = ''
+  services('send', ['WhatsApp', 'Telegram', 'Instagram', 'Email'], link(), TEXT, how => { sent(how); reveal() })
+  $('said').classList.remove('shown')
   $('tip').hidden = true
+  // The colors of the picture are those of the card, which draw() sets
+  setTimeout(() => prepare(chosen, to, from))
 }
 
 function showMaker() {
@@ -116,7 +228,16 @@ function showMaker() {
   $('choices').querySelector('input').checked = true
   preview()
   draw(chosen, true)
+  // The names are far below the cards. The button shows as long as they are out of sight below
+  new IntersectionObserver(([who]) => {
+    $('jump').hidden = who.isIntersecting || who.boundingClientRect.top < 0
+  }, { rootMargin: '0px 0px -120px' }).observe($('who'))
 }
+
+$('jump').addEventListener('click', () => {
+  $('to').focus({ preventScroll: true })
+  $('who').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' })
+})
 
 function open(gift) {
   card.classList.replace('closed', 'opened')
@@ -144,9 +265,10 @@ function showGift(gift) {
     $('author').hidden = false
   }
   // For everybody, so without the names
-  services('spread', ['WhatsApp', 'Telegram', 'X', 'LinkedIn', 'Facebook'], publicLink(gift), gift.says)
+  services('spread', ['WhatsApp', 'Telegram', 'Instagram', 'X', 'LinkedIn', 'Facebook'], publicLink(gift), gift.says)
   fill(gift, to, from)
   draw(gift, false)
+  prepare(gift)
   if (!location.hash) open(gift)
   // For gifts.py --pictures: the open card alone, as wide as a messenger shows it
   if (location.hash === '#picture') {
@@ -179,18 +301,26 @@ $('to').addEventListener('input', preview)
 $('from').addEventListener('input', preview)
 
 $('copy').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(link())
-    $('said').textContent = 'Copied. Now send it to your friend.'
-  } catch {
-    $('said').textContent = 'Copy the link below, and send it to your friend.'
-    $('link').select()
-  }
+  const copied = await copy(link())
   sent('copy')
+  $('copy').textContent = copied ? 'Copied' : 'Copy the link'
+  setTimeout(() => { $('copy').textContent = 'Copy the link' }, 4000)
+  if (!copied) {
+    $('link').focus()
+    $('link').select()
+    return say('Your browser didn\'t copy it. The link is selected: copy it from there.')
+  }
+  reveal()
+  // After the page has moved, so that both can be read
+  await wait(900)
+  say('The link is copied. Now send it to your friend.')
 })
 $('link').addEventListener('focus', () => $('link').select())
 
-shares('share', () => ({ text: TEXT, url: link() }), () => sent('share'))
+shares('share', () => ({ text: TEXT, url: link() }), () => {
+  sent('share')
+  reveal()
+})
 shares('show', () => {
   const gift = gifts.find(gift => gift.slug === page.dataset.gift)
   return { text: gift.says, url: publicLink(gift) }

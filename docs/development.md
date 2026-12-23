@@ -125,6 +125,9 @@ plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. O
   `website/proofs/src`, one for each theorem. [Their README](../website/proofs/README.md) says how to add one, and what to do after merging it.
 - **The pictures on the cards are drawn in `gift-scenes.js` and moved by `gift.css`.** After a change, draw the ones for messengers again: `website/build.sh`, then `python3 website/gifts.py --pictures`.
 - **The names on a card must not leave the browser.** They are only behind the `#`, and `analytics.js` takes that off the addresses that it sends. Keep that.
+- **"Share it" and "Instagram" share a picture of the card**, which `gift.js` draws in the browser from `website/cards`, with the names above it. The link is in the message and in the clipboard. Instagram has no address for sharing,
+  so its button opens the phone's list of apps, or saves the picture on a computer.
+- **`favicon.ico` and `apple-touch-icon.png` are drawn from the plugin's icon.** Draw them again if it changes.
 - **The page says that AnTT has checked each proof.** The workflow "Gift proofs" does it, so merge no theorem before it is green.
 - **"Support the author" on the gift cards** leads to the payment link of Stripe in `SUPPORT` in `gift.js`, where the customer chooses the amount. An empty `SUPPORT` hides all of it.
   It is for the author's work, and must not look like a price for the plugin.

@@ -19,6 +19,8 @@ tar -xzOf "$package" package/LICENSE > "$out/posthog-license.txt"
 grep -q "'./posthog-$posthog.js'" "$out/analytics.js" || { echo "analytics.js imports another version of PostHog's script" >&2; exit 1; }
 cp src/main/resources/META-INF/pluginIcon.svg "$out/icon.svg"
 cp src/main/resources/icons/antt.svg "$out/antt.svg"
+# For Safari, messengers and bookmarks, which don't take the SVG. They are drawn from it: draw them again if it changes
+cp website/favicon.ico website/apple-touch-icon.png "$out/"
 cp docs/screenshots/*.png "$out/screenshots/"
 
 # The gift cards: gift.html, and a page for each theorem in website/proofs
