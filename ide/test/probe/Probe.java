@@ -32,6 +32,7 @@ public class Probe implements ApplicationStarter {
   private void check(String what, boolean ok, Object found) { failed |= !ok; results.add((ok ? "ok      " : "FAILED  ") + what + ": " + found); }
 
   private void run(Path root) throws Exception {
+    analytics();
     Project project = ProjectUtil(root);
     DumbService.getInstance(project).waitForSmartMode();
     ReadAction.run(() -> {
@@ -62,6 +63,21 @@ public class Probe implements ApplicationStarter {
       }
       check("completion", !CompletionContributor.forLanguage(code.getLanguage()).isEmpty(), CompletionContributor.forLanguage(code.getLanguage()).size() + " contributors");
     });
+  }
+
+  /** The IDE's own dialog writes the answer about analytics into the plugin's settings, which it finds by name. */
+  private void analytics() throws Exception {
+    var plugin = com.intellij.ide.plugins.PluginManagerCore.getPlugin(com.intellij.openapi.extensions.PluginId.getId("com.jonnyzzz.rattle")).getPluginClassLoader();
+    var answers = plugin.loadClass("com.jonnyzzz.rattle.usage.Answer");
+    var answer = ApplicationManager.getApplication().getService(answers);
+    var types = Class.forName("com.jonnyzzz.ratchet.ide.RatchetSettings");
+    var settings = ApplicationManager.getApplication().getService(types);
+    for (boolean yes : new boolean[] {true, false}) {
+      types.getMethod("setAnalytics", boolean.class).invoke(settings, yes);
+      Object id = types.getMethod("getAnalyticsId").invoke(settings);
+      check("the plugin knows the IDE's answer " + yes, Objects.equals(answers.getMethod("getValue").invoke(answer), yes)
+        && types.getMethod("getAnalytics").invoke(settings).equals(yes) && Objects.equals(answers.getMethod("getId").invoke(answer), id) && (id != null) == yes, id != null ? "with an ID" : "without an ID");
+    }
   }
 
   private static Project ProjectUtil(Path root) {
