@@ -230,6 +230,7 @@ the links to the payment links, and change section 4 of the terms.
   Code. `antt fmt` gets the file itself, since it finds the project's operators by the path. (2026-12-22)
 - **GitHub Releases is where the IDE's downloads are**, in this repository, each with its sources next to it. (2026-12-22)
 - **The IDE has the plugin's version, and the platform's build number**, as Android Studio does. (2026-12-22)
+- **The IDE takes the plugin from its GitHub release** and doesn't build it, so both are the same file. The plugin comes out first, and the IDE after it. (2026-12-23)
 - **Learning Rattle in the IDE** is [an epic](https://github.com/jonnyzzz/ij-rattle/issues/5). Copy nothing from the course
   until its author allows it.
 - **`.rs` files stay with the IDE's Rust support.**

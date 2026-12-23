@@ -47,7 +47,7 @@ so that compatibility works as in JetBrains' IDEs. As in Android Studio, the ful
 
 ## The workflows
 
-- **Ratchet IDE and plugin** (`ide.yml`) builds the plugin and the IDE for all systems on Linux, then checks and starts each build on its own system.
+- **Ratchet IDE and plugin** (`ide.yml`) takes the newest released plugin, builds the IDE for all systems on Linux, then checks and starts each build on its own system.
   Its artifacts are encrypted with the secret `IDE_BUILD_KEY`, because the builds may not be passed on yet. To start one yourself,
   build it locally.
 - **IDE platform update** (`ide-update.yml`) looks for a new stable platform once a day, and proposes it in a branch with a full build.
@@ -61,9 +61,9 @@ comes from and what its license is, and only then add it.
 
 Read the open points in [LEGAL.md](LEGAL.md#open-points-for-a-person) first. **They block a release.** Then:
 
-1. Run the workflow **Ratchet IDE and plugin** on `main` with **release** on. It builds the plugin once, puts it into the IDE for each system, starts each
+1. Run the workflow **Ratchet IDE and plugin** on `main` with **release** on. It puts the file of the newest plugin release, as it is, into the IDE for each system, starts each
    IDE, and makes a draft of a pre-release, `ide-v<version>`: the plugin, the downloads, their SPDX files, checksums, and the source archives that the
-   GPL and the LGPL ask for. The version is the next one of the plugin. Only people who can write to the repository see a draft.
+   GPL and the LGPL ask for. The version is that of the plugin, so release the plugin first. Only people who can write to the repository see a draft.
 2. Try the downloads from the draft, and publish it. Published releases can't be changed.
 
 **Signing:** the downloads aren't signed by a known developer. The Mac app has an ad hoc signature, without which macOS would call it damaged. macOS still says that it can't check the app, and Windows
