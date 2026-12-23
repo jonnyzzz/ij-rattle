@@ -10,4 +10,5 @@ from std.Path use refl, ◌≡◌
 
 -- The last definition in the file is the one that the page shows. Rename the file after it, such as MyTheorem.antt
 pub my_theorem : (n : ℕ) → n + zero ≡ n
+-- refl: both sides are the same
 my_theorem n = refl

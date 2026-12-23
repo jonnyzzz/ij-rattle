@@ -28,6 +28,8 @@ OPERATOR ≡
 - \s
 VARIABLE you
 - \n
+LINE_COMMENT --\srefl:\seach\sthing\sequals\sitself
+- \n
 DECLARATION you_are_you
 - \s
 VARIABLE you

@@ -20,6 +20,10 @@ NAME suc
 - \s
 VARIABLE n
 - \n
+LINE_COMMENT --\sn\s<\ssuc\sn\smeans:\ssuc\sn\s≤\ssuc\sn.
+- \n
+LINE_COMMENT --\sAnd\seach\snumber\sis\s≤\sitself:
+- \n
 DECLARATION next_year
 - \s
 VARIABLE n

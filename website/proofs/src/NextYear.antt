@@ -1,9 +1,10 @@
 -- says: Next year will be bigger than this one.
 -- theorem: n < suc n
--- plain: suc n is the number after n. Whatever number you are at, the next one is bigger.
+-- plain: suc n is n + 1, the number after n. Whatever number you are at, the next one is bigger.
 -- picture: dolls
 from std.Nat use le_refl, suc, ℕ, ◌<◌
 
--- n < suc n is short for suc n ≤ suc n
 pub next_year : (n : ℕ) → n < suc n
+-- n < suc n means: suc n ≤ suc n.
+-- And each number is ≤ itself:
 next_year n = le_refl (suc n)

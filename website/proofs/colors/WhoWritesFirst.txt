@@ -28,6 +28,10 @@ OPERATOR +
 - \s
 VARIABLE a
 - \n
+LINE_COMMENT --\sadd_comm:\sa\ssum\sis\sthe\ssame
+- \n
+LINE_COMMENT --\sin\seither\sorder
+- \n
 DECLARATION who_writes_first
 - \s
 VARIABLE a

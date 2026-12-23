@@ -16,8 +16,12 @@ last_comes_first (y ∷ ys) x = ap (λ zs. zs ++ (y ∷ [])) (last_comes_first y
 pub right_way_up : {A : Type 0}
   (xs : List A)
   → reverse (reverse xs) ≡ xs
+-- Nothing is there to turn around
 right_way_up [] = refl
+-- x is first. Turned, it is last
 right_way_up (x ∷ xs) =
+  -- Turned again, x is first again
   last_comes_first (reverse xs) x
+    -- and the others are as before
     ∙ ap (λ ys. x ∷ ys)
         (right_way_up xs)
