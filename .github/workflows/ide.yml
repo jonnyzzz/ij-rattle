@@ -1,4 +1,4 @@
-name: Ratchet IDE and plugin
+name: Ratchet IDE
 
 # Builds Ratchet IDE from source for all systems, with the newest released plugin in it, and starts each build on the system that it is for.
 # Anyone can download the artifacts of a public repository, but what these builds have in them may only be passed on together with
