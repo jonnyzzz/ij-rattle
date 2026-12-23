@@ -4,5 +4,6 @@
 -- picture: mirror
 from std.Path use refl, ◌≡◌
 
-pub you_are_you : {Person : Type 0} (you : Person) → you ≡ you
+pub you_are_you : {Person : Type 0}
+  (you : Person) → you ≡ you
 you_are_you you = refl

@@ -27,6 +27,7 @@ jobs:
       - name: Check that main has this commit
         if: github.ref == 'refs/heads/website'
         run: git merge-base --is-ancestor HEAD origin/main || { echo "::error::Only commits of main can be deployed"; exit 1; }
+      - run: node --test website/gift-link.test.mjs
       - run: website/build.sh
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

@@ -11,7 +11,7 @@ TYPE List
 - \s
 TYPE ℕ
 BRACKETS )
-- \s
+- \n\s\s
 OPERATOR →
 - \s
 TYPE Perm
@@ -51,7 +51,7 @@ OPERATOR =
 TYPE Perm
 PUNCTUATION .
 NAME trans
-- \s
+- \n\s\s\s\s
 BRACKETS (
 NAME insert_perm
 - \s

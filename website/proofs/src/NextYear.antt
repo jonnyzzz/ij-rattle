@@ -2,7 +2,8 @@
 -- theorem: n < suc n
 -- plain: suc n is the number after n. Whatever number you are at, the next one is bigger.
 -- picture: dolls
-from std.Nat use lt-suc_self, suc, ℕ, ◌<◌
+from std.Nat use le_refl, suc, ℕ, ◌<◌
 
+-- n < suc n is short for suc n ≤ suc n
 pub next_year : (n : ℕ) → n < suc n
-next_year n = lt-suc_self n
+next_year n = le_refl (suc n)

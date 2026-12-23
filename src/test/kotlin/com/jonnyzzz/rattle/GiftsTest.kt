@@ -84,10 +84,10 @@ class GiftsTest : BasePlatformTestCase() {
     // One for each theorem
 
     fun testNextYear() {
-        "NextYear".colors("next_year" to "DECLARATION", "n" to "VARIABLE", "ℕ" to "TYPE", "<" to "OPERATOR", "suc" to "NAME", "lt-suc_self" to "NAME", "→" to "OPERATOR", "(" to "BRACKETS")
+        "NextYear".colors("next_year" to "DECLARATION", "n" to "VARIABLE", "ℕ" to "TYPE", "<" to "OPERATOR", "suc" to "NAME", "le_refl" to "NAME", "→" to "OPERATOR", "(" to "BRACKETS")
         "NextYear".leads(
             "→ |n < suc n" to "NextYear.antt: n", "n |< suc n" to "std/Nat.antt: ◌<◌", "< |suc n" to "std/Nat.antt: suc", "(n : |ℕ)" to "std/Nat.antt: ℕ",
-            "\n|next_year n =" to "NextYear.antt: next_year", "= |lt-suc_self n" to "std/Nat.antt: lt-suc_self", "lt-suc_self |n\n" to "NextYear.antt: n",
+            "\n|next_year n =" to "NextYear.antt: next_year", "= |le_refl (suc n)" to "std/Nat.antt: le_refl", "(suc |n)" to "NextYear.antt: n",
         )
     }
 
@@ -119,8 +119,8 @@ class GiftsTest : BasePlatformTestCase() {
     fun testNobodyIsLost() {
         "NobodyIsLost".colors("nobody_is_lost" to "DECLARATION NAME", "xs" to "VARIABLE", "x" to "VARIABLE", "sort" to "NAME", "List" to "TYPE", "Perm" to "TYPE", "insert_perm" to "NAME", "[]" to "OPERATOR", "∷" to "OPERATOR")
         "NobodyIsLost".leads(
-            "→ Perm (|sort xs) xs" to "NobodyIsLost.antt: sort", "→ |Perm (sort xs) xs" to "std/List/Permutation.antt: Perm", "  Perm.|trans (insert_perm x (sort xs))" to "std/List/Permutation.antt: trans",
-            "Perm.trans (|insert_perm x (sort xs))" to "NobodyIsLost.antt: insert_perm", "(Perm.|cons x (nobody" to "std/List/Permutation.antt: cons", "= |ite (dec_le x y)" to "std/Logic.antt: ite",
+            "→ Perm (|sort xs) xs" to "NobodyIsLost.antt: sort", "→ |Perm (sort xs) xs" to "std/List/Permutation.antt: Perm", "  Perm.|trans\n" to "std/List/Permutation.antt: trans",
+            "Perm.trans\n    (|insert_perm x (sort xs))" to "NobodyIsLost.antt: insert_perm", "(Perm.|cons x (nobody" to "std/List/Permutation.antt: cons", "= |ite (dec_le x y)" to "std/Logic.antt: ite",
             "(|dec_le x y) (x" to "std/Nat.antt: dec_le", "(x |≤ y)" to "std/Nat.antt: ◌≤◌", "sort (x ∷ xs) = |insert x" to "NobodyIsLost.antt: insert", "Perm.|swap x y ys" to "std/List/Permutation.antt: swap",
         )
     }
@@ -169,7 +169,7 @@ class GiftsTest : BasePlatformTestCase() {
         /** Only names, in the files where AnTT's library declares them. The types here mean nothing. */
         val STAND_IN = mapOf(
             "antt-project.json" to """{"name": "std"}""",
-            "src/Nat.antt" to "infix 50 ◌≤◌ ◌<◌\npub data ℕ : Type 0 where\n  zero : ℕ\n  suc : ℕ → ℕ\n\npub ◌+◌ : ℕ\npub data ◌≤◌ : ℕ → ℕ → Type 0 where\n  zero-le : ℕ\n\npub ◌<◌ : ℕ\npub add_comm : ℕ\npub dec_le : ℕ\npub lt-suc_self : ℕ\n",
+            "src/Nat.antt" to "infix 50 ◌≤◌ ◌<◌\npub data ℕ : Type 0 where\n  zero : ℕ\n  suc : ℕ → ℕ\n\npub ◌+◌ : ℕ\npub data ◌≤◌ : ℕ → ℕ → Type 0 where\n  zero-le : ℕ\n\npub ◌<◌ : ℕ\npub add_comm : ℕ\npub dec_le : ℕ\npub le_refl : ℕ\n",
             "src/Path.antt" to "infix 50 ◌≡◌\ninfixr 60 ◌∙◌\npub ◌≡◌ : A\npub refl : A\npub ◌∙◌ : A\npub ap : A\n",
             "src/Logic.antt" to "pub ite : A\n",
             "src/List.antt" to "mod Defs\nmod Permutation\npub from std.List.Defs use List, [], ◌∷◌, ◌++◌\npub use std.List.Defs.Perm\npub from std.List.Permutation use Perm\n",

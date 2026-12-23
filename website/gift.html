@@ -24,6 +24,7 @@
 <header class="bar wrap">
   <a class="brand" href="index.html"><img src="icon.svg" alt="" width="28" height="28">by jonnyzzz.com</a>
   <nav aria-label="Page">
+    <a href="gift.html">Give a proof</a>
     <a href="index.html">The plugin</a>
     <a href="https://github.com/jonnyzzz/ij-rattle">GitHub</a>
   </nav>
@@ -48,6 +49,7 @@
       <p class="message" id="message"></p>
       <button type="button" class="open" id="open">What does it mean?</button>
       <p class="by" id="card-from"></p>
+      <a class="again" href="gift.html">Give a proof to a friend</a>
     </div>
     <div class="maker">
       <img src="icon.svg" alt="" width="44" height="44">
@@ -74,7 +76,8 @@
       <a id="look" href="gift.html">See what your friend sees</a>
     </div>
     <p class="said" id="said" role="status"></p>
-    <label class="link" id="link-row" hidden>Copy this link yourself: <input id="link" readonly></label>
+    <p class="services">Or send it with <span id="send"></span></p>
+    <label class="link">Your link <input id="link" readonly></label>
     <div class="tip" id="tip" hidden>
       <h2>Your gift is ready, and it's free</h2>
       <p>If you like, leave something for the author too. You choose the amount, and your friend won't know.</p>
@@ -96,6 +99,8 @@
         <a class="button" href="gift.html">Give a proof to a friend</a>
         <a class="plain" href="index.html#install">Get the free plugin</a>
       </div>
+      <p class="services">Share the theorem: <button class="quiet" type="button" id="show" hidden>Share</button> <span id="spread"></span></p>
+      <p class="note">This link has no names in it.</p>
       <h2>The proof</h2>
       <div class="editor">
         <p class="tab"><img src="antt.svg" alt="" width="18" height="18"><span id="file-name"></span></p>

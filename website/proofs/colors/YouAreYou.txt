@@ -11,7 +11,7 @@ KEYWORD Type
 - \s
 NUMBER 0
 BRACKETS }
-- \s
+- \n\s\s
 BRACKETS (
 VARIABLE you
 - \s

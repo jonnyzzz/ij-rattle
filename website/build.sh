@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 out=build/website
 rm -rf "$out"
 mkdir -p "$out/screenshots"
-cp website/*.html website/*.css website/analytics.js website/gift.js website/gift-scenes.js "$out/"
+cp website/*.html website/*.css website/analytics.js website/gift.js website/gift-link.js website/gift-scenes.js "$out/"
 
 # PostHog's script, from npm and with a fixed checksum. The website has a copy of its own, so that no page runs code from elsewhere.
 # For a new version, change both lines and the import in analytics.js, and look at what it sends: privacy.html has to stay right
@@ -43,8 +43,9 @@ sum=$(cksum < "$out/style.css" | cut -d' ' -f1)
 script=$(cksum < "$out/analytics.js" | cut -d' ' -f1)
 gift_style=$(cksum < "$out/gift.css" | cut -d' ' -f1)
 scenes=$(cksum < "$out/gift-scenes.js" | cut -d' ' -f1)
-sed "s/gift-scenes.js'/gift-scenes.js?$scenes'/" website/gift.js > "$out/gift.js"
-grep -q "gift-scenes.js?$scenes" "$out/gift.js" || { echo "No import of gift-scenes.js in gift.js" >&2; exit 1; }
+links=$(cksum < "$out/gift-link.js" | cut -d' ' -f1)
+sed "s/gift-scenes.js'/gift-scenes.js?$scenes'/; s/gift-link.js'/gift-link.js?$links'/" website/gift.js > "$out/gift.js"
+grep -q "gift-scenes.js?$scenes" "$out/gift.js" && grep -q "gift-link.js?$links" "$out/gift.js" || { echo "No import of gift-scenes.js or gift-link.js in gift.js" >&2; exit 1; }
 gift_script=$(cksum < "$out/gift.js" | cut -d' ' -f1)
 for page in "$out"/*.html; do
   sed "s/\"style.css\"/\"style.css?$sum\"/; s/\"analytics.js\"/\"analytics.js?$script\"/; s/\"gift.css\"/\"gift.css?$gift_style\"/; s/\"gift.js\"/\"gift.js?$gift_script\"/" "$page" > "$out/page.tmp"
