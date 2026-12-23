@@ -273,6 +273,7 @@ $('jump').addEventListener('click', () => fillIn('to'))
 
 function open(gift) {
   card.classList.replace('closed', 'opened')
+  $('before').hidden = true
   $('after').hidden = false
   move()
 }
@@ -284,6 +285,7 @@ function showGift(gift) {
   card.classList.remove('opened')
   card.classList.add('closed')
   $('got').hidden = false
+  $('before').hidden = false
   $('after').hidden = true
   $('got-title').textContent = from ? `${from} gave you a proof` : 'Here is a proof for you'
   $('plain').textContent = gift.plain
@@ -369,6 +371,7 @@ const unwrap = () => {
   $('message').focus({ preventScroll: true })
 }
 $('open').addEventListener('click', unwrap)
+$('open-too').addEventListener('click', unwrap)
 
 // A tap on the picture opens the card, and later plays the picture again
 $('play').addEventListener('click', () => {
@@ -379,9 +382,9 @@ $('play').addEventListener('click', () => {
 if (SUPPORT) {
   document.querySelectorAll('[data-support]').forEach(a => { 
     a.href = SUPPORT
+    a.hidden = false
     a.addEventListener('click', answered)
   })
-  $('thank').hidden = false
 }
 
 function show() {
