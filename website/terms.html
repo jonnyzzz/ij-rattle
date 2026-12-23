@@ -16,7 +16,7 @@
 </header>
 <main class="wrap text">
 <h1>Terms for the ready-made builds</h1>
-<p class="note">Version 1, December 22, 2026</p>
+<p class="note">Version 1, December 23, 2026</p>
 <p class="lead">Ratchet IDE's source is open and free for every use. Its ready-made builds are free for personal use. For use at work or in
   production, they need a support subscription after a 30-day trial.</p>
 
@@ -37,8 +37,18 @@
     <code>third-party-libraries.html</code> there, and <code>SOURCES.txt</code> says where the source is.</li>
   <li><strong>Parts under the GPL or the LGPL,</strong> such as the Java runtime and FFmpeg in the browser: you may use them for anything, change them, pass them on, and put your
     version of them into the build. You may change the build for your own use, and reverse engineer it to debug such changes.</li>
-  <li><strong>Microsoft's files in the builds for Windows,</strong> which the Java runtime needs (such as <code>vcruntime140.dll</code>, <code>msvcp140.dll</code> and <code>ucrtbase.dll</code> in
-    <code>jbr\bin</code>), aren't open source. You may use them only unchanged, on Windows and as a part of the IDE. If you pass on the IDE with them, Microsoft's terms for these files apply to you too. Don't change them or their notices, don't reverse engineer them
+  <li><strong>The builds for Windows have these packages on top.</strong> The file <code>NOTICE.txt</code> in the folder <code>license</code> has the details.
+    <div class="scroll"><table>
+      <tr><th>Package</th><th>Files</th><th>License</th></tr>
+      <tr><td>Microsoft Visual C++ Runtime</td><td><code>vcruntime140.dll</code>, <code>vcruntime140_1.dll</code> (x64) and <code>msvcp140.dll</code> in <code>jbr\bin</code></td><td>Microsoft's, not open source</td></tr>
+      <tr><td>Microsoft Universal C Runtime (x64)</td><td><code>ucrtbase.dll</code> and <code>api-ms-win-*.dll</code> in <code>jbr\bin</code></td><td>Microsoft's, not open source</td></tr>
+      <tr><td><a href="https://github.com/microsoft/terminal">Windows Terminal</a>'s console</td><td><code>OpenConsole.exe</code>, <code>conpty.dll</code></td><td>MIT</td></tr>
+      <tr><td><a href="https://github.com/rprichard/winpty">winpty</a></td><td><code>winpty.dll</code>, <code>winpty-agent.exe</code></td><td>MIT</td></tr>
+      <tr><td><a href="https://github.com/JetBrains/pty4j">pty4j</a>'s helpers</td><td><code>win-helper.dll</code>, <code>cyglaunch.exe</code> (x64)</td><td>EPL 1.0</td></tr>
+      <tr><td><a href="https://github.com/microsoft/DirectXShaderCompiler">DirectX Shader Compiler</a> (x64)</td><td><code>dxcompiler.dll</code></td><td>NCSA</td></tr>
+      <tr><td>The <a href="https://github.com/JetBrains/intellij-community">IntelliJ Platform</a>'s helpers</td><td><code>fsnotifier.exe</code>, <code>elevator.exe</code>, <code>restarter.exe</code> and others in <code>bin</code></td><td>Apache 2.0</td></tr>
+    </table></div></li>
+  <li><strong>Microsoft's two runtimes in that list</strong> are needed by the Java runtime, and aren't open source. They are © Microsoft Corporation, all rights reserved. You may use them only unchanged, on Windows and as a part of the IDE. If you pass on the IDE with them, Microsoft's terms for these files apply to you too. Don't change them or their notices, don't reverse engineer them
     except where the law allows it, and don't use them in harmful software. They come without any warranty from Microsoft, and Microsoft isn't liable for them. The names and marks of Microsoft stay its own.</li>
   <li>If these terms and an open-source license disagree about a part, that license wins.</li>
 </ul>

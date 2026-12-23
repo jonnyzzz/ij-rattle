@@ -23,10 +23,7 @@ https://developer.mozilla.org, under CC-BY-SA 2.5. JetBrains has converted it in
 The Java runtime in the folder "jbr" is JetBrains Runtime, unmodified. It is under the GNU General Public License,
 version 2, with the Classpath Exception. Its license files are in "jbr/legal", and its source is at
 https://github.com/JetBrains/JetBrainsRuntime
-On Windows, it comes with files of Microsoft's Visual C++ runtime and Universal C runtime in "jbr\bin": vcruntime140.dll,
-vcruntime140_1.dll, msvcp140.dll, ucrtbase.dll and those that start with "api-ms-win". They are (c) Microsoft Corporation,
-unmodified, and not open source. You may use them only as a part of this IDE and on Windows:
-https://ratchet-ide.dev/terms.html, section 2.
+The builds for Windows have more on top. See "Only in the builds for Windows" below.
 
 The browser in the plugin "jcef" is the Chromium Embedded Framework with JetBrains' JCEF, as JetBrains has built it. On
 Windows, Microsoft's d3dcompiler_47.dll and dxil.dll are left out. The licenses of CEF and JCEF are in "cef-license.txt"
@@ -38,6 +35,25 @@ https://chromium.googlesource.com/chromium/src
 The terminal has Ghostty's terminal library, https://github.com/ghostty-org/ghostty, in JetBrains' version
 https://github.com/JetBrains/ghostty, MIT License,
 Copyright (c) 2024 Mitchell Hashimoto, Ghostty contributors
+
+Only in the builds for Windows:
+
+- Microsoft Visual C++ Runtime 14.44, in "jbr\bin": vcruntime140.dll, msvcp140.dll, and for x64 also vcruntime140_1.dll.
+  Microsoft Universal C Runtime 10.0.17763, in "jbr\bin", for x64: ucrtbase.dll, and the files that start with "api-ms-win".
+  They are (c) Microsoft Corporation. All rights reserved. They are unmodified, came with JetBrains Runtime, and are not open source.
+  You may use them only as a part of this IDE and on Windows: https://ratchet-ide.dev/terms.html, section 2.
+- Windows Terminal's console, in the plugin "pty4j": OpenConsole.exe and conpty.dll. https://github.com/microsoft/terminal,
+  MIT License, Copyright (c) Microsoft Corporation. The licenses of its own libraries are in "component-notices.txt" too.
+- winpty, in the plugin "pty4j": winpty.dll and winpty-agent.exe. https://github.com/rprichard/winpty, MIT License,
+  Copyright (c) 2011-2016 Ryan Prichard
+- Parts of pty4j: win-helper.dll, and for x64 cyglaunch.exe. https://github.com/JetBrains/pty4j, Eclipse Public License 1.0
+- DirectX Shader Compiler, in the plugin "jcef", for x64: dxcompiler.dll. https://github.com/microsoft/DirectXShaderCompiler,
+  University of Illinois/NCSA Open Source License, (c) Microsoft Corporation. Its license is in "chromium-credits.html".
+- The IntelliJ Platform's helpers in "bin", such as fsnotifier.exe, elevator.exe, launcher.exe, restarter.exe and
+  WinShellIntegrationBridge.dll. Apache License 2.0, Copyright (C) JetBrains s.r.o.
+
+This IDE is not a product of Microsoft, and Microsoft doesn't endorse it. Microsoft, Windows and DirectX are trademarks of the
+Microsoft group of companies.
 
 The other libraries are listed with their licenses in "third-party-libraries.html". The texts of the licenses are in
 "license-texts.txt", and the notices of the libraries in "component-notices.txt". Where to get the source code of the

@@ -26,6 +26,9 @@ MORE = {
     "Skiko": "JetBrains/skiko/v0.156.0/LICENSE",
     "Skia, in Skiko. The libraries inside Skia, such as HarfBuzz, ICU, FreeType and libpng, are also in Chromium: see chromium-credits.html": "JetBrains/skia/m156-24300fbbcb/LICENSE",
     "Ghostty's terminal library": "JetBrains/ghostty/108cacb17/LICENSE",
+    "winpty, for Windows": "rprichard/winpty/1710de95bf46d612f8d1fd0f7c6a4b477e7f4c46/LICENSE",
+    "Windows Terminal, for Windows: OpenConsole.exe and conpty.dll": "microsoft/terminal/v1.24.12741.0/LICENSE",
+    "The libraries in Windows Terminal": "microsoft/terminal/v1.24.12741.0/NOTICE.md",
 }
 # The platform's build only uses these for plugins that the IDE doesn't have
 NOT_IN_THE_IDE = ("hunspell-", "openhtmltopdf-", "languagetool", "language-", "model-license", "junit", "testng")
