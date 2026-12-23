@@ -54,7 +54,7 @@ jobs:
           gradle-home-cache-excludes: caches/*/transforms
           # The cleanup removes descriptors that Gradle has read before, but needs again to check them
           cache-cleanup: never
-      - run: ./gradlew test --tests '*Sources*' -PrattleSources=rattle
+      - run: ./gradlew test --tests '*Sources*' --tests '*GiftsTest*' -PrattleSources=rattle
       - name: Show what was read
         if: always()
         run: |

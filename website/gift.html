@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A proof, as a gift</title>
+<meta name="description" content="Five small theorems that say something kind. Pick one, add a name and send the link. Free, with no sign-up.">
+<link rel="canonical" href="https://ratchet-ide.dev/gift.html">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="gift.css">
+<script type="module" src="analytics.js"></script>
+<script type="module" src="gift.js"></script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ratchet-ide.dev/gift.html">
+<meta property="og:title" content="A proof, as a gift">
+<meta property="og:description" content="A small theorem that says something kind, and a proof that it is true.">
+<meta property="og:image" content="https://ratchet-ide.dev/cards/next-year.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="bar wrap">
+  <a class="brand" href="index.html"><img src="icon.svg" alt="" width="28" height="28">by jonnyzzz.com</a>
+  <nav aria-label="Page">
+    <a href="index.html">The plugin</a>
+    <a href="https://github.com/jonnyzzz/ij-rattle">GitHub</a>
+  </nav>
+</header>
+
+<main class="wrap gift" data-gift="">
+  <noscript><p class="lead">This page needs JavaScript to show the card. The theorems and their proofs are <a href="https://github.com/jonnyzzz/ij-rattle/tree/main/website/proofs/src">on GitHub</a>.</p></noscript>
+
+  <div class="intro" id="intro" hidden>
+    <h1>Give a friend a proof</h1>
+    <p class="lead">A real theorem that says something kind. Pick one, add a name, send the link.</p>
+  </div>
+
+  <article class="card" id="card" hidden>
+    <div class="face">
+      <p class="for" id="card-to"></p>
+      <button type="button" class="play" id="play" aria-label="Play the picture"><svg class="scene" id="scene" viewBox="0 0 480 360" aria-hidden="true"></svg></button>
+      <div class="editor">
+        <p class="tab"><img src="antt.svg" alt="" width="18" height="18"><span id="card-file"></span> <a id="card-proof">See the proof</a></p>
+        <pre><code id="theorem"></code></pre>
+      </div>
+      <p class="message" id="message"></p>
+      <button type="button" class="open" id="open">What does it mean?</button>
+      <p class="by" id="card-from"></p>
+    </div>
+    <div class="maker">
+      <img src="icon.svg" alt="" width="44" height="44">
+      <p><a class="read" href="index.html#install">Read this proof in your IDE</a>
+        A free, unofficial plugin for IntelliJ-based IDEs. <a href="index.html#pricing">Ratchet IDE</a>, an IDE of its own, is in the making.</p>
+      <p class="site"><a href="index.html">ratchet-ide.dev</a></p>
+    </div>
+  </article>
+
+  <form id="make" hidden>
+    <fieldset>
+      <legend>What do you want to say?</legend>
+      <div id="choices"></div>
+    </fieldset>
+    <p class="add">Do you know another one? <a class="plain" href="NEW-THEOREM">Add your theorem</a></p>
+    <p class="note">GitHub opens with a template. You write the theorem and its proof there, and propose it as a pull request.</p>
+    <div class="names">
+      <label>For <input id="to" maxlength="40" autocomplete="off" placeholder="Your friend's name"></label>
+      <label>From <input id="from" maxlength="40" autocomplete="off" placeholder="Your name"></label>
+    </div>
+    <div class="actions">
+      <button class="button" type="button" id="copy">Copy the link</button>
+      <button class="plain" type="button" id="share" hidden>Share it</button>
+      <a id="look" href="gift.html">See what your friend sees</a>
+    </div>
+    <p class="said" id="said" role="status"></p>
+    <label class="link" id="link-row" hidden>Copy this link yourself: <input id="link" readonly></label>
+    <div class="tip" id="tip" hidden>
+      <h2>Your gift is ready, and it's free</h2>
+      <p>If you like, leave something for the author too. You choose the amount, and your friend won't know.</p>
+      <div class="actions">
+        <a class="plain" data-support target="_blank" rel="noopener">Support the author</a>
+        <button class="quiet" type="button" id="no-tip">No, thanks</button>
+      </div>
+      <p class="note">It goes to Eugene Petrenko, for his work on this page and on Ratchet IDE. It isn't a donation to a charity, and it buys nothing.</p>
+    </div>
+    <p class="note">No sign-up. The names are only in the link, so anybody who has it can read them. They aren't sent to this website.</p>
+  </form>
+
+  <section id="got" hidden>
+    <h1 id="got-title"></h1>
+    <div id="after">
+      <p class="lead" id="plain"></p>
+      <p id="author" hidden></p>
+      <div class="actions">
+        <a class="button" href="gift.html">Give a proof to a friend</a>
+        <a class="plain" href="index.html#install">Get the free plugin</a>
+      </div>
+      <h2>The proof</h2>
+      <div class="editor">
+        <p class="tab"><img src="antt.svg" alt="" width="18" height="18"><span id="file-name"></span></p>
+        <pre tabindex="0"><code id="proof"></code></pre>
+      </div>
+      <p>It is written in AnTT, the language that the proofs of <a href="https://github.com/anthropics/rattle">Rattle</a> are in, and AnTT has checked it.
+        <a id="file">See the file in the project</a>, or <a href="NEW-THEOREM">add your own theorem</a>.</p>
+      <p id="thank" hidden>Did it make you smile? <a data-support target="_blank" rel="noopener">Support the author</a>, if you like.</p>
+    </div>
+  </section>
+  <script type="application/json" id="gifts"><!-- gifts --></script>
+</main>
+
+<footer class="wrap">
+  <p>© 2026 Eugene Petrenko, <a href="https://jonnyzzz.com">jonnyzzz.com</a>. <a href="privacy.html">Privacy policy</a>, <a href="https://jonnyzzz.com/impressum">Impressum</a></p>
+  <p>The plugin, Ratchet IDE and this page are unofficial. They aren't affiliated with or endorsed by Anthropic or JetBrains. Rattle and AnTT are by Anthropic. IntelliJ IDEA is a trademark
+    of <a href="https://www.jetbrains.com">JetBrains s.r.o.</a> These names are used only to say what the plugin works with.</p>
+</footer>
+</body>
+</html>

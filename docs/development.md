@@ -60,6 +60,7 @@ Write the test first, and see it fail. Where to add one:
 | Typing, pasting, undo, and edits while indexing | `EditingTest` |
 | Renaming a module with its file | `RenameModuleTest`, `RenameAnttModuleTest`, and `RenameModuleUndoTest` on a real disk, which undo needs |
 | Completion after `.` and `::` | `TypedCompletionTest`, and `SourcesResolveTest` for how often it is right in Rattle's sources |
+| The theorems of the gift cards, `website/proofs` | `GiftsTest`, which also writes the colors that the page shows |
 | Reformat Code | `FormatTest`, with scripts in place of the formatters |
 | Running something from the gutter | `RunTest` |
 | Deleting a declaration | `SafeDeleteTest` |
@@ -120,6 +121,13 @@ plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. O
 - **The page repeats what the README says** about features, limits, installing and supported IDEs. Change both together.
 - **It loads nothing from other sites** and stores nothing in the browser. Its only script, `analytics.js`, counts page views with PostHog, without cookies. PostHog's
   own script is a copy with a fixed checksum, from `website/build.sh`. The PostHog project needs "Cookieless tracking" on, or it drops these events. Before you send more, change `privacy.html`.
+- **The gift cards are `gift.html`**, and a page for each theorem, such as `gift-next-year.html#to=Ann&from=Bob`. `website/gifts.py` makes those from the files in
+  `website/proofs/src`, one for each theorem. [Their README](../website/proofs/README.md) says how to add one, and what to do after merging it.
+- **The pictures on the cards are drawn in `gift-scenes.js` and moved by `gift.css`.** After a change, draw the ones for messengers again: `website/build.sh`, then `python3 website/gifts.py --pictures`.
+- **The names on a card must not leave the browser.** They are only behind the `#`, and `analytics.js` takes that off the addresses that it sends. Keep that.
+- **The page says that AnTT has checked each proof.** The workflow "Gift proofs" does it, so merge no theorem before it is green.
+- **"Support the author" on the gift cards is off** until `SUPPORT` in `gift.js` has a payment link of Stripe where the customer chooses the amount. It is for the author's work, and
+  must not look like a price for the plugin.
 - **The standalone IDE is called Ratchet IDE**, without "Rattle", which is Anthropic's. The plugin stays "Rattle and AnTT", and
   the page must keep saying that both are unofficial.
 - **The prices are for Ratchet IDE, and never for the plugin.** JetBrains Marketplace's Developer Agreement, 4.4, forbids any fees for a
@@ -222,6 +230,10 @@ the links to the payment links, and change section 4 of the terms.
 - **Learning Rattle in the IDE** is [an epic](https://github.com/jonnyzzz/ij-rattle/issues/5). Copy nothing from the course
   until its author allows it.
 - **`.rs` files stay with the IDE's Rust support.**
+- **The website sends no gift cards.** The giver copies the link and sends it with their own app. German courts count a "tell a friend" email that a company's server sends as the
+  company's own unasked advertising (BGH, September 12, 2013, I ZR 208/12). So add no form that sends one, no reward for sharing, and no advertising to the text of the share button. (2026-12-23)
+- **"Support the author" gives nothing in return** and isn't called a donation (*Spende*), since no tax-privileged organization gets it. A reward for it would make it a sale. (2026-12-23)
+- **The gift cards name "IntelliJ-based IDEs"** and not Android Studio: Google wants a notice next to each use of "Android", which a picture in a messenger can't have. (2026-12-23)
 
 ## Current state
 

@@ -1,0 +1,6 @@
+{
+  "name": "gifts",
+  "mounts": {
+    "std": "../../../rattle/antt/lib"
+  }
+}
