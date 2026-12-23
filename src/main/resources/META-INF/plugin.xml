@@ -24,9 +24,10 @@
         <li>Usage counts above declarations</li>
         <li>Renaming a module together with its file, Safe Delete, and Introduce Variable</li>
         <li>Usage statistics, only if you allow them</li>
+        <li>Fixed: Go to Declaration in AnTT finds names that one module passes on from another</li>
     </ul>
     <p>Kudos to <a href="https://github.com/ptmt">Dima Loktev (@ptmt)</a>, whose
-    <a href="https://github.com/ptmt/rattle-intellij-plugin">rattle-intellij-plugin</a> inspired these features, all but the statistics, and gave some of
+    <a href="https://github.com/ptmt/rattle-intellij-plugin">rattle-intellij-plugin</a> inspired the new features, all but the statistics, and gave some of
     the code. <a href="https://github.com/jonnyzzz/ij-rattle/blob/main/RELEASE_NOTES.md">All release notes</a></p>
     ]]></change-notes>
 
