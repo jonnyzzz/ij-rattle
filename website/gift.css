@@ -103,7 +103,7 @@
   .face { min-height: 0; }
   /* The card is all that a phone shows at first, so it has the way to the next one */
   .opened .again { display: block; }
-  #after .actions .button { display: none; }
+  :is(#before, #after) .actions .button { display: none; }
 }
 @media (max-width: 26rem) { .names { grid-template-columns: 1fr; } .choice .small { width: 4.4rem; } .choice label { column-gap: .7rem; } }
 
