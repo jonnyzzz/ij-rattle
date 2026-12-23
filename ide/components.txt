@@ -186,6 +186,8 @@ native  | libEGL.* | ANGLE | BSD 3-Clause
 native  | libGLESv2.* | ANGLE | BSD 3-Clause
 native  | *vk_swiftshader.* | SwiftShader | Apache 2.0
 native  | libvulkan.so.1 | Vulkan's loader | Apache 2.0
+native  | d3dcompiler_47.dll | Microsoft's Direct3D compiler, from the Windows SDK, only for x64 | Microsoft
+native  | dxil.dll | Microsoft's DirectX IL library, from the Windows SDK, only for x64 | Microsoft
 native  | dxcompiler.dll | Microsoft's open-source DirectX Shader Compiler, on LLVM | NCSA
 native  | vulkan-1.dll | Vulkan's loader | Apache 2.0
 

@@ -1,8 +1,8 @@
-JCEF for Windows has two proprietary libraries of Microsoft. Windows 10 and 11 have d3dcompiler_47.dll themselves, and
-Chromium takes that one. dxil.dll is only for WebGPU. See LEGAL.md, decision 14.
+JCEF for Windows on ARM has Microsoft's d3dcompiler_47.dll. The list of files from the Windows SDK that may be passed on names it for x64 and
+x86 only. Windows 11 has the file itself, and Chromium takes that one. The JCEF for x64 stays as JetBrains has built it. See LEGAL.md, decision 14.
 
 diff --git a/platform/build-scripts/src/org/jetbrains/intellij/build/CommunityRepositoryModules.kt b/platform/build-scripts/src/org/jetbrains/intellij/build/CommunityRepositoryModules.kt
-index cc376ac523..3defa64397 100644
+index cc376ac523..18cc174716 100644
 --- a/platform/build-scripts/src/org/jetbrains/intellij/build/CommunityRepositoryModules.kt
 +++ b/platform/build-scripts/src/org/jetbrains/intellij/build/CommunityRepositoryModules.kt
 @@ -1,4 +1,5 @@
@@ -11,13 +11,12 @@ index cc376ac523..3defa64397 100644
  @file:Suppress("LiftReturnOrAssignment", "ReplaceJavaStaticMethodWithKotlinAnalog")
  
  package org.jetbrains.intellij.build
-@@ -387,6 +388,9 @@ private fun jcefPlugin(os: OsFamily, arch: JvmArchitecture): PluginLayout {
+@@ -387,6 +388,8 @@ private fun jcefPlugin(os: OsFamily, arch: JvmArchitecture): PluginLayout {
        // Unix ZIP does not have root `jcef` directory
        val jcefOutputDir = extracted.resolve("jcef").takeIf { Files.exists(it) } ?: extracted
        copyDir(sourceDir = jcefOutputDir, targetDir = targetDir.resolve("jcef"), overwrite = true)
-+      for (name in listOf("d3dcompiler_47.dll", "dxil.dll")) {
-+        Files.deleteIfExists(targetDir.resolve("jcef").resolve(name))
-+      }
++      // Microsoft's list of files that may be passed on has it for x64, but not for ARM
++      if (arch == JvmArchitecture.aarch64) Files.deleteIfExists(targetDir.resolve("jcef").resolve("d3dcompiler_47.dll"))
      }
  
      spec.enableSymlinksAndExecutableResources()

@@ -265,7 +265,8 @@ jobs:
           A preview of Ratchet IDE $VERSION, with the plugin Rattle and AnTT $VERSION. Unofficial: not affiliated with JetBrains or Anthropic.
 
           **This preview is provided as is, without a warranty as far as the law allows.** It is early work and may lose data, so don't rely on it.
-          The [terms](https://ratchet-ide.dev/terms.html) and the [privacy policy](https://ratchet-ide.dev/privacy.html) apply.
+          It is free for every use. **By downloading, using or passing it on, you accept the [terms](https://ratchet-ide.dev/terms.html),** also those for Microsoft's files in the builds for Windows.
+          The [privacy policy](https://ratchet-ide.dev/privacy.html) says what data it sends.
 
           - **Not signed:** macOS and Windows warn before the first start. On a Mac, allow it in **System Settings | Privacy & Security | Open Anyway**.
           - **No updates by itself,** and no JetBrains Marketplace: install other plugins from a file.

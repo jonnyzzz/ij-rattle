@@ -108,6 +108,9 @@ def main():
                 if text in data: problems.add(f"the text {text.decode()}: {name} in {place}")
         if is_native(data) and not any(fnmatch.fnmatch(base, p) for p in approved["native"]):
             problems.add(f"a native file that isn't approved: {name} in {place}")
+        # LEGAL.md, decision 14: 0xaa64 is ARM in the header of a Windows file
+        if base == "d3dcompiler_47.dll" and data[int.from_bytes(data[60:64], "little") + 4:][:2] == b"\x64\xaa":
+            problems.add(f"Microsoft's list doesn't let us pass on {base} for ARM: {name} in {place}")
 
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root).as_posix()

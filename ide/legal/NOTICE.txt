@@ -31,7 +31,7 @@ https://github.com/JetBrains/JetBrainsRuntime
 The builds for Windows have more on top. See "Only in the builds for Windows" below.
 
 The browser in the plugin "jcef" is the Chromium Embedded Framework with JetBrains' JCEF, as JetBrains has built it. On
-Windows, Microsoft's d3dcompiler_47.dll and dxil.dll are left out. The licenses of CEF and JCEF are in "cef-license.txt"
+Windows for ARM, Microsoft's d3dcompiler_47.dll is left out. The licenses of CEF and JCEF are in "cef-license.txt"
 and "jcef-license.txt" in this folder, and those of Chromium's own components in "chromium-credits.html". FFmpeg, which is a part of it, is
 under the GNU Lesser General Public License, version 2.1, and so are parts of Blink, Chromium's engine. You may change and replace
 them: "SOURCES.txt" says how. Sources: https://github.com/JetBrains/jcef and
@@ -50,6 +50,9 @@ Only in the builds for Windows:
   Microsoft Universal C Runtime 10.0.17763, in "jbr\bin", for x64: ucrtbase.dll, and the files that start with "api-ms-win".
   They are (c) Microsoft Corporation. All rights reserved. They are unmodified, came with JetBrains Runtime, and are not open source.
   You may use them only as a part of this IDE and on Windows: https://ratchet-ide.dev/terms.html, section 2.
+- Microsoft's Direct3D compiler 10.0.26100.7705 and DirectX IL library 101.7.2308.24, in the plugin "jcef", for x64:
+  d3dcompiler_47.dll and dxil.dll. They are from the Windows SDK, (c) Microsoft Corporation. All rights reserved. They are
+  unmodified, came with JetBrains' JCEF, and are not open source. The same terms apply to them.
 - Windows Terminal's console, in the plugin "pty4j": OpenConsole.exe and conpty.dll. https://github.com/microsoft/terminal,
   MIT License, Copyright (c) Microsoft Corporation. The licenses of its own libraries are in "component-notices.txt" too.
 - winpty, in the plugin "pty4j": winpty.dll and winpty-agent.exe. https://github.com/rprichard/winpty, MIT License,
