@@ -7,4 +7,6 @@ from std.Path use ◌≡◌
 
 pub who_writes_first : (a b : ℕ)
   → a + b ≡ b + a
+-- add_comm: a sum is the same
+-- in either order
 who_writes_first a b = add_comm a b

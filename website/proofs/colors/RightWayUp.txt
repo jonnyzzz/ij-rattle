@@ -36,6 +36,8 @@ OPERATOR ≡
 - \s
 VARIABLE xs
 - \n
+LINE_COMMENT --\sNothing\sis\sthere\sto\sturn\saround
+- \n
 DECLARATION right_way_up
 - \s
 OPERATOR []
@@ -43,6 +45,8 @@ OPERATOR []
 OPERATOR =
 - \s
 NAME refl
+- \n
+LINE_COMMENT --\sx\sis\sfirst.\sTurned,\sit\sis\slast
 - \n
 DECLARATION right_way_up
 - \s
@@ -56,6 +60,8 @@ BRACKETS )
 - \s
 OPERATOR =
 - \n\s\s
+LINE_COMMENT --\sTurned\sagain,\sx\sis\sfirst\sagain
+- \n\s\s
 NAME last_comes_first
 - \s
 BRACKETS (
@@ -65,6 +71,8 @@ VARIABLE xs
 BRACKETS )
 - \s
 VARIABLE x
+- \n\s\s\s\s
+LINE_COMMENT --\sand\sthe\sothers\sare\sas\sbefore
 - \n\s\s\s\s
 OPERATOR ∙
 - \s

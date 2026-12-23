@@ -17,6 +17,7 @@ Each file in [`src`](src) is one theorem, and one card on https://ratchet-ide.de
    | `by` | Your name on GitHub, if you want it on the page | |
 
 4. Write the proof. The page shows the last definition in the file. Keep its lines under 38 characters, so that they fit on a phone.
+   Say in a comment above each step what it does, in words that need no AnTT: the page shows these comments too.
 5. Open the pull request. The workflow "Gift proofs" checks the proof.
 
 The theorem has to be true of what the card says, at least with a smile. No axioms, no holes, and no jokes at somebody's expense.

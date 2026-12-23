@@ -24,6 +24,8 @@ BRACKETS )
 - \s
 VARIABLE xs
 - \n
+LINE_COMMENT --\sNobody\sis\sthere,\sso\snobody\sis\slost
+- \n
 DECLARATION nobody_is_lost
 - \s
 OPERATOR []
@@ -35,6 +37,8 @@ PUNCTUATION .
 NAME refl
 - \s
 OPERATOR []
+- \n
+LINE_COMMENT --\sHere\sis\sx,\sand\sthen\sthe\sothers,\sxs
 - \n
 DECLARATION nobody_is_lost
 - \s
@@ -52,6 +56,8 @@ TYPE Perm
 PUNCTUATION .
 NAME trans
 - \n\s\s\s\s
+LINE_COMMENT --\sx\stakes\sa\splace,\snobody\sleaves
+- \n\s\s\s\s
 BRACKETS (
 NAME insert_perm
 - \s
@@ -63,6 +69,8 @@ NAME sort
 VARIABLE xs
 BRACKETS )
 BRACKETS )
+- \n\s\s\s\s
+LINE_COMMENT --\sand\sall\sthe\sothers\sare\sthere
 - \n\s\s\s\s
 BRACKETS (
 TYPE Perm

@@ -58,7 +58,7 @@
 /* gift.js says how many characters the widest line has. A line that is still too long goes on in the next one */
 .editor pre { margin: 0; padding: 1rem 1.1rem 1.1rem; font-size: clamp(.8rem, calc((100cqi - 2.3rem) / (var(--widest, 40) * .61)), 1.1rem); line-height: 1.7; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
 .editor pre code { font-size: 1em; }
-.keyword { color: #e8a37f; } .declaration { color: #7cc0ff; } .variable { color: #ffd479; } .type { color: #8fe3c0; } .number { color: #5fd3dd; } .operator { color: #f3b6e4; } .brackets { color: #c3c7cf; }
+.line_comment { color: #b4bac4; font-style: italic; } .keyword { color: #e8a37f; } .declaration { color: #7cc0ff; } .variable { color: #ffd479; } .type { color: #8fe3c0; } .number { color: #5fd3dd; } .operator { color: #f3b6e4; } .brackets { color: #c3c7cf; }
 
 .card { position: sticky; top: 1.5rem; display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; background: var(--paper); color: var(--ink); transition: background .4s; }
 .card p { margin: 0; max-width: none; overflow-wrap: anywhere; }

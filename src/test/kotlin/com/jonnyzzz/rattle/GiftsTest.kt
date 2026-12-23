@@ -120,7 +120,7 @@ class GiftsTest : BasePlatformTestCase() {
         "NobodyIsLost".colors("nobody_is_lost" to "DECLARATION NAME", "xs" to "VARIABLE", "x" to "VARIABLE", "sort" to "NAME", "List" to "TYPE", "Perm" to "TYPE", "insert_perm" to "NAME", "[]" to "OPERATOR", "∷" to "OPERATOR")
         "NobodyIsLost".leads(
             "→ Perm (|sort xs) xs" to "NobodyIsLost.antt: sort", "→ |Perm (sort xs) xs" to "std/List/Permutation.antt: Perm", "  Perm.|trans\n" to "std/List/Permutation.antt: trans",
-            "Perm.trans\n    (|insert_perm x (sort xs))" to "NobodyIsLost.antt: insert_perm", "(Perm.|cons x (nobody" to "std/List/Permutation.antt: cons", "= |ite (dec_le x y)" to "std/Logic.antt: ite",
+            "\n    (|insert_perm x (sort xs))" to "NobodyIsLost.antt: insert_perm", "(Perm.|cons x (nobody" to "std/List/Permutation.antt: cons", "= |ite (dec_le x y)" to "std/Logic.antt: ite",
             "(|dec_le x y) (x" to "std/Nat.antt: dec_le", "(x |≤ y)" to "std/Nat.antt: ◌≤◌", "sort (x ∷ xs) = |insert x" to "NobodyIsLost.antt: insert", "Perm.|swap x y ys" to "std/List/Permutation.antt: swap",
         )
     }

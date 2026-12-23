@@ -6,4 +6,5 @@ from std.Path use refl, ◌≡◌
 
 pub you_are_you : {Person : Type 0}
   (you : Person) → you ≡ you
+-- refl: each thing equals itself
 you_are_you you = refl

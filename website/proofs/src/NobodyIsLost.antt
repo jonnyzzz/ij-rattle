@@ -33,8 +33,12 @@ insert_perm x (y ∷ ys) = place_perm x y ys (dec_le x y) (insert_perm x ys)
 
 pub nobody_is_lost : (xs : List ℕ)
   → Perm (sort xs) xs
+-- Nobody is there, so nobody is lost
 nobody_is_lost [] = Perm.refl []
+-- Here is x, and then the others, xs
 nobody_is_lost (x ∷ xs) =
   Perm.trans
+    -- x takes a place, nobody leaves
     (insert_perm x (sort xs))
+    -- and all the others are there
     (Perm.cons x (nobody_is_lost xs))
