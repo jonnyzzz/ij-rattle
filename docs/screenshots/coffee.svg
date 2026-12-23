@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="204" height="36" viewBox="0 0 204 36" role="img" aria-label="Treat me to a coffee">
-  <rect x="1" y="1" width="202" height="34" rx="8" fill="#ffd54a" stroke="#000" stroke-width="2"/>
-  <path d="M14 15.500h13v5.500a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5zM27 17h1.500a2.700 2.700 0 0 1 0 5.400H27M18 9.500V12M23 9.500V12" fill="none" stroke="#000" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="39" y="23.200" textLength="151" lengthAdjust="spacingAndGlyphs" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#000">Treat me to a coffee</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="20" viewBox="0 0 142 20" role="img" aria-label="Treat me to a coffee">
+  <rect x=".5" y=".5" width="141" height="19" rx="3" fill="#ffd54a" stroke="#000"/>
+  <path d="M7 8.500h8v3a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3zM15 9.500h.8a1.500 1.500 0 0 1 0 3H15M9.500 5v1.500M12.500 5v1.500" fill="none" stroke="#000" stroke-width="1.200" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="22" y="14" textLength="113" lengthAdjust="spacingAndGlyphs" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#000">Treat me to a coffee</text>
 </svg>

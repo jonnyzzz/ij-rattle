@@ -2,7 +2,7 @@
 
 **Website: [ratchet-ide.dev](https://ratchet-ide.dev)** · **Plugin: [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt)**
 
-<a href="https://buy.stripe.com/7sYbJ21sDddO25n1AZaZi0b"><img align="right" src="docs/screenshots/coffee.svg" alt="Treat me to a coffee" height="36"></a>[![Build](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml/badge.svg)](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml)
+<a href="https://buy.stripe.com/7sYbJ21sDddO25n1AZaZi0b"><img align="right" src="docs/screenshots/coffee.svg" alt="Treat me to a coffee" height="20"></a>[![Build](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml/badge.svg)](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml)
 
 **Rattle and AnTT** is a plugin for **IntelliJ IDEA**, **Android Studio** and other IntelliJ-based IDEs. It supports
 [Rattle](https://github.com/anthropics/rattle), a Rust-like, dependently-typed language, and AnTT, the language of its
