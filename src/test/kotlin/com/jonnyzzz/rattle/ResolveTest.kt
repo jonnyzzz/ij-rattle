@@ -268,4 +268,34 @@ class ResolveTest : BasePlatformTestCase() {
         check(crate("low"), "low/src/lib.rt" to "<def>pub fn f() {}", "a.antt" to "from Rattle.<use>low.specs use one")
         check(crate("low"), "low/src/lib.rt" to "<def>pub fn f() {}", "a.antt" to "from Rattle.low.<use>crate.needs use one")
     }
+
+    // Modules that a library passes on
+
+    private val list = arrayOf("lib/antt-project.json" to """{"name": "lib"}""", "lib/src/Defs.antt" to "pub mod Perm")
+
+    /** As in AnTT's `std.List`, where `Perm` is a type and also the module with its lemmas. */
+    fun testATypeWithAModulesName() {
+        check(*list, "lib/src/Defs/Perm.antt" to "pub trans : A", "lib/src/Core.antt" to "pub <def>Perm : A",
+            "lib/src/List.antt" to "pub use lib.Defs.Perm\npub from lib.Core use Perm", "a.antt" to "from lib.List use Perm\nf : <use>Perm")
+        check(*list, "lib/src/Defs/Perm.antt" to "pub trans : A", "lib/src/Core.antt" to "pub <def>Perm : A",
+            "lib/src/List.antt" to "pub from lib.Core use Perm\npub use lib.Defs.Perm", "a.antt" to "from lib.List use Perm\nf : <use>Perm")
+    }
+
+    fun testAModuleThatAnotherPassesOn() {
+        // A field of that name elsewhere must not be taken for it
+        val other = "lib/src/Other.antt" to "pub record R : Type 0 where\n  pub trans : A"
+        check(*list, other, "lib/src/Defs/Perm.antt" to "pub <def>trans : A", "lib/src/List.antt" to "pub use lib.Defs.Perm", "a.antt" to "use lib.List.Perm\nf : A\nf = Perm.<use>trans")
+        check(*list, other, "lib/src/Defs/Perm.antt" to "pub <def>trans : A", "lib/src/List.antt" to "pub use lib.Defs.Perm as P", "a.antt" to "use lib.List.P\nf : A\nf = P.<use>trans")
+        check(*list, other, "lib/src/Defs/Perm.antt" to "pub <def>trans : A", "lib/src/List.antt" to "pub use lib.Defs.Perm", "a.antt" to "from lib.List.Perm use <use>trans")
+        check(*list, "lib/src/Defs/Perm.antt" to "<def>pub trans : A", "lib/src/List.antt" to "pub use lib.Defs.Perm", "a.antt" to "use lib.List.<use>Perm")
+        // Only what is public is passed on
+        check(*list, "lib/src/Defs/Perm.antt" to "pub trans : A", "lib/src/List.antt" to "use lib.Defs.Perm", "a.antt" to "from lib.List.Perm use <use>trans")
+    }
+
+    /** Neither finds a module, and neither may ask forever. */
+    fun testModulesThatPassOnEachOther() {
+        check("lib/antt-project.json" to """{"name": "lib"}""", "lib/src/A.antt" to "pub use lib.B.P", "lib/src/B.antt" to "pub use lib.A.P", "a.antt" to "from lib.A.P use <use>one")
+        check("lib/antt-project.json" to """{"name": "lib"}""", "lib/src/A.antt" to "pub use lib.A.P", "a.antt" to "from lib.A.P use <use>one")
+        check("lib/antt-project.json" to """{"name": "lib"}""", "lib/src/A.antt" to "pub use lib.A.P.P", "a.antt" to "from lib.A.P use <use>one")
+    }
 }
