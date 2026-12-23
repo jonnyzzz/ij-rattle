@@ -303,7 +303,9 @@ object AnttScope {
     fun exported(file: PsiElement, name: String, asked: MutableSet<Pair<PsiElement, String>> = mutableSetOf()): List<PsiElement> {
         if (!asked.add(file to name)) return emptyList()
         named(file)[name].orEmpty().filter { matches(name, it.name) }.ifNotEmpty { return it }
-        for (line in imports(file)) {
+        // A type and the module with its lemmas may share a name, as `Perm` in `std.List`. The type comes first, wherever its line is
+        val (names, modules) = imports(file).partition(::isFrom)
+        for (line in names + modules) {
             ProgressManager.checkCanceled()
             val import = import(line)
             if (!import.isPublic) continue
@@ -312,8 +314,7 @@ object AnttScope {
                 if (item == null && !import.isGlob) continue
                 moduleFiles(import.path, line).flatMap { exported(it, item?.text ?: name, asked) }.ifNotEmpty { return it }
             } else {
-                val last = line.children.lastOrNull { it.elementType === AnttElements.REFERENCE } ?: continue
-                if ((alias(last)?.name ?: last.text) == name) moduleFiles(import.path, line).ifNotEmpty { return it }
+                if (moduleName(line) == name) moduleFiles(import.path, line).ifNotEmpty { return it }
             }
         }
         return emptyList()
@@ -343,7 +344,10 @@ object AnttScope {
     private fun stem(file: PsiFile) = file.name.removeSuffix(".antt")
 
     /** The files of a module. There are several if several libraries have its name. */
-    fun moduleFiles(path: List<String>, from: PsiElement): List<SourceFile> {
+    fun moduleFiles(path: List<String>, from: PsiElement): List<SourceFile> = moduleFiles(path, from, emptySet())
+
+    /** [asked] has the paths that led here, since modules may pass on each other. */
+    private fun moduleFiles(path: List<String>, from: PsiElement, asked: Set<List<String>>): List<SourceFile> {
         if (path.isEmpty()) return emptyList()
         val manager = from.manager
         fun files(folders: List<VirtualFile>, names: List<String>) = folders
@@ -376,8 +380,20 @@ object AnttScope {
             return files(crates.mapNotNull { it.findChild(root) }, names)
         }
         val libraries = LibraryIndex.files(path[0], from.project).filter { it.name == "antt-project.json" }
-        return files(libraries.mapNotNull { it.parent.findChild("src") }, path.drop(1))
+        return files(libraries.mapNotNull { it.parent.findChild("src") }, path.drop(1)).ifEmpty { passedOn(path, from, asked) }
     }
+
+    /** The files of `lib.List.Perm`, if `lib.List` has a line such as `pub use lib.List.Defs.Perm`. */
+    private fun passedOn(path: List<String>, from: PsiElement, asked: Set<List<String>>): List<SourceFile> {
+        if (path.size < 3 || path in asked || asked.size >= MAX_PATH) return emptyList()
+        val next = asked + setOf(path)
+        return moduleFiles(path.dropLast(1), from, next).flatMap { file ->
+            imports(file).filter { import(it).isPublic && !isFrom(it) && moduleName(it) == path.last() }.flatMap { moduleFiles(importPath(it), it, next) }
+        }.distinct()
+    }
+
+    /** The name that the module of a `use` line gets there. */
+    private fun moduleName(line: PsiElement): String? = line.children.lastOrNull { it.elementType === AnttElements.REFERENCE }?.let { alias(it)?.name ?: it.text }
 
     private fun crates(name: String, from: PsiElement): List<VirtualFile> =
         LibraryIndex.crates(name, from)
