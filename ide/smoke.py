@@ -121,8 +121,7 @@ def visible(program, temp, plugin, allowed):
     environment, log, proxy = settings(temp, plugin), temp / "log/idea.log", Proxy()
     options = temp / "config/options"
     if allowed:  # The user's yes to the usage statistics
-        (options / "rattle-usage.xml").write_text('<application><component name="RattleUsageStatistics"><option name="consent" value="YES"/>'
-                                                  '<option name="id" value="test"/></component></application>')
+        (options / "rattle-usage.xml").write_text('<application><component name="RattleUsageStatistics"><option name="consent" value="YES"/></component></application>')
     (options / "proxy.settings.xml").write_text(
         '<application><component name="HttpConfigurable"><option name="USE_HTTP_PROXY" value="true"/>'
         f'<option name="PROXY_HOST" value="127.0.0.1"/><option name="PROXY_PORT" value="{proxy.port}"/></component></application>')

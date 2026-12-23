@@ -86,12 +86,14 @@ class UsageTest : BasePlatformTestCase() {
     assertFalse("The ID is gone from the file too", com.intellij.openapi.util.JDOMUtil.write(serialize(answer.state)!!).contains(restored.id!!))
   }
 
-  /** Ratchet IDE's RatchetSettings.kt uses these by name. */
-  fun testNamesForRatchetIde() {
-    assertEquals("com.jonnyzzz.rattle.usage.Answer", Answer::class.java.name)
-    Answer::class.java.getMethod("setValue", Boolean::class.javaObjectType).invoke(answer, true)
-    assertEquals(true, Answer::class.java.getMethod("getValue").invoke(answer))
-    assertEquals(answer.id, Answer::class.java.getMethod("getId").invoke(answer))
+  fun testAYesWithoutAnIdGetsOne() {
+    answer.loadState(Answer.Data().apply { consent = Answer.Consent.YES })
+    val reported = mutableListOf<String>()
+    Usage.deliver = { id, _ -> reported += id }
+    myFixture.configureByText("a.rt", "fn main() {}")
+    SourceFilesInUse().beforeEditorTyping('a', DataManager.getInstance().getDataContext(myFixture.editor.contentComponent))
+    assertEquals(listOf(answer.id), reported)
+    assertEquals("The same one from now on", answer.id, answer.state.id)
   }
 
   fun testEnvironmentForbids() {

@@ -1,6 +1,6 @@
 # Rattle and AnTT Plugin – End User License Agreement (EULA)
 
-Last modified: December 22, 2026
+Last modified: December 23, 2026
 
 The "Rattle and AnTT" plugin is made by Eugene Petrenko, [jonnyzzz.com](https://jonnyzzz.com).
 
@@ -54,8 +54,10 @@ own tools to check Your code.
 3.2. **Changes to Your files.** Actions such as Rename and completion change Your files at Your direction. You are
 responsible for reviewing the changes, and for backups and version control. The Developer does not provide data recovery.
 
-3.3. **No data collection.** The Plugin itself sends no data to the Developer, and has no analytics. The IDE, JetBrains
-Marketplace, and GitHub are services of others, with their own terms and privacy policies.
+3.3. **Usage statistics only with Your consent.** The Plugin asks whether it may send usage statistics, and sends none unless
+You say yes. They go to PostHog in the USA and never have Your code, file names, or name. You can change Your answer at any
+time in the settings. The [privacy policy](https://ratchet-ide.dev/privacy.html) lists what is sent. Accepting this EULA is no
+consent to them. The IDE, JetBrains Marketplace, and GitHub are services of others, with their own terms and privacy policies.
 
 3.4. **High-risk activities.** THE PLUGIN IS NOT DESIGNED OR INTENDED FOR USE IN SAFETY-CRITICAL, MEDICAL, LIFE-SUPPORT, OR
 OTHER HIGH-RISK ENVIRONMENTS WHERE FAILURE COULD LEAD TO DEATH, PERSONAL INJURY, OR SEVERE PROPERTY OR ENVIRONMENTAL DAMAGE.

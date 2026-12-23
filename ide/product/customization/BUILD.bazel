@@ -30,7 +30,6 @@ jvm_library(
         "//platform/platform-util-io:ide-util-io",
         "//platform/ide-core",
         "//platform/core-api:core",
-        "//platform/core-impl",
         "//platform/projectModel-api:projectModel",
         "//platform/util",
         "//platform/util:util-ui",

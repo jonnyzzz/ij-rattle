@@ -39,8 +39,6 @@ import java.util.concurrent.ThreadLocalRandom
  *
  * JetBrains Marketplace's approval guidelines, 2.2, set the conditions: only after an explicit yes, and only while the plugin is in use.
  * So typing or an action in a Rattle or AnTT file is what starts a report. https://ratchet-ide.dev/privacy.html lists all that is sent.
- *
- * Ratchet IDE asks at its first start instead, and writes to the same [Answer].
  */
 internal object Usage {
   const val PERIOD_SECONDS: Long = 12 * 60 * 60
@@ -109,7 +107,7 @@ internal object Usage {
     }
   }
 
-  /** `RATCHET_IDE_ANALYTICS=0` or `DO_NOT_TRACK=1` forbids it on a computer. Ratchet IDE has the same rule. */
+  /** `RATCHET_IDE_ANALYTICS=0` or `DO_NOT_TRACK=1` forbids it on a computer. */
   fun forbidden(environment: Map<String, String>): Boolean {
     if (environment["RATCHET_IDE_ANALYTICS"]?.trim()?.lowercase() in setOf("0", "false", "off", "no")) return true
     return environment["DO_NOT_TRACK"]?.trim()?.lowercase() !in setOf(null, "", "0", "false")
@@ -129,11 +127,7 @@ internal object Usage {
 
 internal val answer: Answer get() = service()
 
-/**
- * The user's answer, in a file of its own that no settings sync takes to another computer.
- *
- * Ratchet IDE's RatchetSettings.kt finds this class, [value] and [id] by their names, since it can't depend on a plugin.
- */
+/** The user's answer, in a file of its own that no settings sync takes to another computer. */
 @Service
 @State(name = "RattleUsageStatistics", storages = [Storage("rattle-usage.xml", roamingType = RoamingType.DISABLED)])
 internal class Answer : PersistentStateComponent<Answer.Data> {
@@ -171,7 +165,13 @@ internal class Answer : PersistentStateComponent<Answer.Data> {
       }
     }
 
-  val id: String? get() = data.id.ifEmpty { null }
+  /** Null without a yes. A yes that has come without an ID, such as from a company's settings, gets one. */
+  val id: String?
+    @Synchronized get() {
+      if (data.consent != Consent.YES) return null
+      if (data.id.isEmpty()) data.id = UUID.randomUUID().toString()
+      return data.id
+    }
   var asked: Boolean
     get() = data.asked
     set(value) { data.asked = value }
