@@ -4,7 +4,7 @@
 import { scene } from './gift-scenes.js'
 
 // Where "Support the author" leads: a payment link of Stripe where the customer chooses the amount. Everything about it stays hidden while this is empty
-const SUPPORT = ''
+const SUPPORT = 'https://buy.stripe.com/7sYbJ21sDddO25n1AZaZi0b'
 
 const $ = id => document.getElementById(id)
 const gifts = JSON.parse($('gifts').textContent)
@@ -51,6 +51,14 @@ function link() {
   const parts = new URLSearchParams()
   for (const id of ['to', 'from']) if (clean($(id).value)) parts.set(id, clean($(id).value))
   return new URL(`gift-${chosen.slug}.html#${parts.size ? parts : 'gift'}`, location.href).href
+}
+
+// Tells analytics.js that a card was made: with which theorem and how, and never the names. The same card counts once
+const made = new Set()
+function count(how) {
+  if (made.has(link())) return
+  made.add(link())
+  document.dispatchEvent(new CustomEvent('gift-card-created', { detail: { theorem: chosen.slug, how } }))
 }
 
 function preview() {
@@ -135,6 +143,7 @@ $('copy').addEventListener('click', async () => {
     $('link').value = link()
     $('link').select()
   }
+  count('copy')
   $('tip').hidden = !SUPPORT
 })
 
@@ -143,6 +152,7 @@ if (navigator.share) {
   $('share').addEventListener('click', async () => {
     try {
       await navigator.share({ text: 'I have a proof for you.', url: link() })
+      count('share')
       $('tip').hidden = !SUPPORT
     } catch { /* Closed without sharing */ }
   })
