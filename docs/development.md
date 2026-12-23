@@ -204,7 +204,7 @@ the links to the payment links, and change section 4 of the terms.
   The terms, and not the code, decide who needs a subscription.
 - **License keys are signed with Ed25519.** The IDE has only the public key. `ide/test/test.sh` checks that it and the service agree.
 - **Analytics need a yes** that nobody has selected for the user, and a random ID that is made only then. It is pseudonymous data, not anonymous.
-  The bundled plugin sends them. The IDE only asks, and stores the answer under the names in the plugin's `Usage.kt`: keep both the same.
+  The bundled plugin sends them. It keeps the answer in its own persisted state component, `Answer` in `Usage.kt`. The IDE only asks, and finds that class by its name: `smoke.py` checks it.
   `RATCHET_IDE_ANALYTICS=0` or `DO_NOT_TRACK=1` forbids them on a computer, whatever the settings say.
 - **Values in `ratchet-ide.properties` are public.** Empty ones turn their feature off, as all are now.
 

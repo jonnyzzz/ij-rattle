@@ -2,7 +2,6 @@ package com.jonnyzzz.rattle.usage
 
 import com.intellij.ide.BrowserUtil
 import com.intellij.ide.plugins.cl.PluginAwareClassLoader
-import com.intellij.ide.util.PropertiesComponent
 import com.intellij.notification.NotificationAction
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
@@ -13,6 +12,12 @@ import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.actionSystem.ex.AnActionListener
 import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.components.PersistentStateComponent
+import com.intellij.openapi.components.RoamingType
+import com.intellij.openapi.components.Service
+import com.intellij.openapi.components.State
+import com.intellij.openapi.components.Storage
+import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.options.BoundConfigurable
 import com.intellij.openapi.project.Project
@@ -35,7 +40,7 @@ import java.util.concurrent.ThreadLocalRandom
  * JetBrains Marketplace's approval guidelines, 2.2, set the conditions: only after an explicit yes, and only while the plugin is in use.
  * So typing or an action in a Rattle or AnTT file is what starts a report. https://ratchet-ide.dev/privacy.html lists all that is sent.
  *
- * Ratchet IDE asks at its first start instead, and writes the answer to the same [Answer].
+ * Ratchet IDE asks at its first start instead, and writes to the same [Answer].
  */
 internal object Usage {
   const val PERIOD_SECONDS: Long = 12 * 60 * 60
@@ -47,24 +52,24 @@ internal object Usage {
   /** True if it is time for a report. Then the next one is due 12 hours later, even if sending this one fails. */
   @Synchronized
   fun takeTurn(now: Long): Boolean {
-    if (Answer.value != true) return false
+    if (answer.value != true) return false
     // Also report if the clock was ahead at the last one
-    if (now - Answer.sentAt in 0 until PERIOD_SECONDS) return false
-    Answer.sentAt = now
+    if (now - answer.sentAt in 0 until PERIOD_SECONDS) return false
+    answer.sentAt = now
     return true
   }
 
   /** False if [takeTurn] can't succeed, and there is no question to ask. */
-  fun mayBeDue(now: Long): Boolean = when (Answer.value) {
-    null -> !Answer.asked
+  fun mayBeDue(now: Long): Boolean = when (answer.value) {
+    null -> !answer.asked
     false -> false
-    true -> now - Answer.sentAt !in 0 until PERIOD_SECONDS
+    true -> now - answer.sentAt !in 0 until PERIOD_SECONDS
   }
 
   /** In the background. The user may have said no since, and then nothing goes out. A test replaces it. */
   var deliver: (String, Instant) -> Unit = { id, now ->
     ApplicationManager.getApplication().executeOnPooledThread {
-      if (Answer.value == true && Answer.id == id) send(ADDRESS, body(id, now), now)
+      if (answer.value == true && answer.id == id) send(ADDRESS, body(id, now), now)
     }
   }
 
@@ -122,34 +127,62 @@ internal object Usage {
     text.asSequence().joinToString("", "\"", "\"") { if (it == '"' || it == '\\') "\\$it" else if (it < ' ') " " else it.toString() }
 }
 
-/** The user's answer, on this computer only. Ratchet IDE's RatchetSettings.kt uses the same names. */
-internal object Answer {
-  private const val NAME = "com.jonnyzzz.rattle.analytics"
-  /** What the user has said yes to. Raise it, and ask again, if the plugin is to send more. */
-  private const val NOTICE = "1"
-  private val store get() = PropertiesComponent.getInstance()
+internal val answer: Answer get() = service()
+
+/**
+ * The user's answer, in a file of its own that no settings sync takes to another computer.
+ *
+ * Ratchet IDE's RatchetSettings.kt finds this class, [value] and [id] by their names, since it can't depend on a plugin.
+ */
+@Service
+@State(name = "RattleUsageStatistics", storages = [Storage("rattle-usage.xml", roamingType = RoamingType.DISABLED)])
+internal class Answer : PersistentStateComponent<Answer.Data> {
+  enum class Consent { UNANSWERED, YES, NO }
+
+  class Data {
+    @JvmField var consent: Consent = Consent.UNANSWERED
+    @JvmField var asked: Boolean = false
+    /** Random, made only after a yes, and removed with a no. It comes from nothing about the computer or the user. */
+    @JvmField var id: String = ""
+    /** To be able to show when the user has said yes, and to what. */
+    @JvmField var since: String = ""
+    @JvmField var notice: Int = 0
+    @JvmField var sentAt: Long = 0
+  }
+
+  @Volatile private var data = Data()
+
+  override fun getState(): Data = data
+  override fun loadState(state: Data) { data = state }
 
   /** Null until the user answers. */
   var value: Boolean?
-    get() = store.getValue(NAME)?.let { it == "yes" }
+    get() = when (data.consent) { Consent.UNANSWERED -> null; Consent.YES -> true; Consent.NO -> false }
     set(answer) {
       if (answer == value) return
-      store.setValue(NAME, when (answer) { null -> null; true -> "yes"; false -> "no" })
-      // Random, made only after a yes, and removed with a no. It comes from nothing about the computer or the user
-      store.setValue("$NAME.id", if (answer == true) UUID.randomUUID().toString() else null)
-      // To be able to show when the user has said yes
-      store.setValue("$NAME.since", if (answer == true) Instant.now().toString() else null)
-      store.setValue("$NAME.notice", if (answer == true) NOTICE else null)
-      store.setValue("$NAME.sent", null)
+      data = Data().also {
+        it.asked = data.asked
+        it.consent = when (answer) { null -> Consent.UNANSWERED; true -> Consent.YES; false -> Consent.NO }
+        if (answer == true) {
+          it.id = UUID.randomUUID().toString()
+          it.since = Instant.now().toString()
+          it.notice = NOTICE
+        }
+      }
     }
 
-  val id: String? get() = store.getValue("$NAME.id")
+  val id: String? get() = data.id.ifEmpty { null }
   var asked: Boolean
-    get() = store.getBoolean("$NAME.asked")
-    set(value) = store.setValue("$NAME.asked", value)
+    get() = data.asked
+    set(value) { data.asked = value }
   var sentAt: Long
-    get() = store.getValue("$NAME.sent")?.toLongOrNull() ?: 0
-    set(value) = store.setValue("$NAME.sent", value.toString())
+    get() = data.sentAt
+    set(value) { data.sentAt = value }
+
+  private companion object {
+    /** What the user has said yes to. Raise it, and ask again, if the plugin is to send more. */
+    const val NOTICE = 1
+  }
 }
 
 /** Typing, or any action, in an editor with a Rattle or AnTT file. An open file alone isn't use: the IDE also opens files by itself. */
@@ -166,22 +199,22 @@ internal class SourceFilesInUse : AnActionListener {
     val project = CommonDataKeys.PROJECT.getData(context) ?: return
     if (ApplicationManager.getApplication().isHeadlessEnvironment && !ApplicationManager.getApplication().isUnitTestMode) return
     if (Usage.forbidden(System.getenv())) {
-      if (Answer.value == true) Answer.value = false
+      if (answer.value == true) answer.value = false
       return
     }
-    if (Answer.value == null) return ask(project)
+    if (answer.value == null) return ask(project)
     val now = Instant.now()
-    if (Usage.takeTurn(now.epochSecond)) Usage.deliver(Answer.id ?: return, now)
+    if (Usage.takeTurn(now.epochSecond)) Usage.deliver(answer.id ?: return, now)
   }
 
   /** Once. Closing the question without an answer is no permission. */
   private fun ask(project: Project) {
-    if (Answer.asked) return
-    Answer.asked = true
+    if (answer.asked) return
+    answer.asked = true
     NotificationGroupManager.getInstance().getNotificationGroup("Rattle and AnTT")
       .createNotification("Help improve the Rattle and AnTT plugin?", WHAT, NotificationType.INFORMATION)
-      .addAction(NotificationAction.createSimpleExpiring("Allow") { Answer.value = true })
-      .addAction(NotificationAction.createSimpleExpiring("Don't allow") { Answer.value = false })
+      .addAction(NotificationAction.createSimpleExpiring("Allow") { answer.value = true })
+      .addAction(NotificationAction.createSimpleExpiring("Don't allow") { answer.value = false })
       .addAction(NotificationAction.createSimple("Privacy policy") { BrowserUtil.browse(Usage.PRIVACY) })
       .notify(project)
   }
@@ -198,12 +231,12 @@ internal class UsageSettings : BoundConfigurable("Rattle and AnTT") {
     val forbidden = Usage.forbidden(System.getenv())
     row {
       checkBox("Send usage statistics to help improve the plugin")
-        .bindSelected({ Answer.value == true && !forbidden }, { Answer.value = it })
+        .bindSelected({ answer.value == true && !forbidden }, { answer.value = it })
         .enabled(!forbidden)
         .comment("$WHAT <a href='${Usage.PRIVACY}'>Privacy policy</a>")
     }
     if (forbidden) row { comment("The environment variable RATCHET_IDE_ANALYTICS or DO_NOT_TRACK forbids it on this computer.") }
     // For a request to see or delete the data: PostHog has nothing else to find it by
-    Answer.id?.let { id -> row("Random ID:") { textField().applyToComponent { text = id; isEditable = false }.align(Align.FILL) } }
+    answer.id?.let { id -> row("Random ID:") { textField().applyToComponent { text = id; isEditable = false }.align(Align.FILL) } }
   }
 }

@@ -1,15 +1,17 @@
 package com.jonnyzzz.ratchet.ide
 
-import com.intellij.ide.util.PropertiesComponent
+import com.intellij.ide.plugins.PluginManagerCore
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.RoamingType
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.service
+import com.intellij.openapi.diagnostic.logger
+import com.intellij.openapi.extensions.PluginId
 import java.time.Instant
 import java.util.Properties
-import java.util.UUID
 
 /** The terms that the user has accepted, and the license key. It stays on this computer. */
 @Service
@@ -39,28 +41,34 @@ internal class RatchetSettings : PersistentStateComponent<RatchetSettings.Data> 
     if (use == Use.WORK && data.trialStart == 0L) data.trialStart = Instant.now().epochSecond
   }
 
-  /**
-   * The answer about analytics. The bundled Rattle and AnTT plugin makes the reports, and reads these names, as in its Usage.kt.
-   * It has a random ID only after a yes. With a no, the ID goes.
-   */
+  /** The answer about analytics. The bundled Rattle and AnTT plugin keeps it and makes the reports. It makes a random ID only after a yes, and removes it with a no. */
   var analytics: Boolean
-    get() = PropertiesComponent.getInstance().getValue(ANALYTICS) == "yes"
-    set(answer) {
-      val store = PropertiesComponent.getInstance()
-      if (store.getValue(ANALYTICS) == (if (answer) "yes" else "no")) return
-      store.setValue(ANALYTICS, if (answer) "yes" else "no")
-      store.setValue("$ANALYTICS.id", if (answer) UUID.randomUUID().toString() else null)
-      store.setValue("$ANALYTICS.since", if (answer) Instant.now().toString() else null)
-      store.setValue("$ANALYTICS.notice", if (answer) "1" else null)
-      store.setValue("$ANALYTICS.sent", null)
-    }
-  val analyticsId: String? get() = PropertiesComponent.getInstance().getValue("$ANALYTICS.id")
+    get() = PluginAnswer.call("getValue") == true
+    set(answer) { PluginAnswer.call("setValue", answer) }
+  val analyticsId: String? get() = PluginAnswer.call("getId") as String?
 
   companion object {
-    private const val ANALYTICS = "com.jonnyzzz.rattle.analytics"
     /** Raise it when the terms change in a way that users have to accept anew. */
     const val TERMS_VERSION: Int = 1
     fun getInstance(): RatchetSettings = service()
+  }
+}
+
+/** The persisted state component of the bundled plugin, in its Usage.kt. The IDE can't depend on a plugin, so it finds the names at run time. */
+private object PluginAnswer {
+  /** Null too if the user has turned the plugin off. Then it reports nothing. */
+  fun call(method: String, vararg arguments: Boolean): Any? {
+    val loader = PluginManagerCore.getPlugin(PluginId.getId("com.jonnyzzz.rattle"))?.pluginClassLoader ?: return null
+    return try {
+      val type: Class<*> = loader.loadClass("com.jonnyzzz.rattle.usage.Answer")
+      val types = arguments.map { Boolean::class.javaObjectType }.toTypedArray<Class<*>>()
+      val answer: Any? = ApplicationManager.getApplication().getService(type)
+      type.getMethod(method, *types).invoke(answer, *arguments.toTypedArray())
+    }
+    catch (e: ReflectiveOperationException) {
+      logger<RatchetSettings>().error("The plugin has no $method for the answer about analytics", e)
+      null
+    }
   }
 }
 

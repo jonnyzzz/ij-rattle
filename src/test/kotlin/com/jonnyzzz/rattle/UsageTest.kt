@@ -4,10 +4,13 @@ import com.google.gson.JsonParser
 import com.intellij.ide.DataManager
 import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.configurationStore.deserializeState
+import com.intellij.configurationStore.serialize
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.jonnyzzz.rattle.usage.Answer
 import com.jonnyzzz.rattle.usage.SourceFilesInUse
 import com.jonnyzzz.rattle.usage.Usage
+import com.jonnyzzz.rattle.usage.answer
 import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
 import java.time.Instant
@@ -18,19 +21,19 @@ class UsageTest : BasePlatformTestCase() {
   private val deliver = Usage.deliver
 
   override fun tearDown() {
-    try { Answer.value = null; Answer.asked = false; Usage.deliver = deliver } finally { super.tearDown() }
+    try { answer.value = null; answer.asked = false; Usage.deliver = deliver } finally { super.tearDown() }
   }
 
   fun testSendsNothingWithoutAYes() {
-    assertNull(Answer.id)
+    assertNull(answer.id)
     assertFalse(Usage.takeTurn(1_000_000))
-    Answer.value = false
-    assertNull(Answer.id)
+    answer.value = false
+    assertNull(answer.id)
     assertFalse(Usage.takeTurn(1_000_000))
   }
 
   fun testReportsEvery12Hours() {
-    Answer.value = true
+    answer.value = true
     assertTrue(Usage.takeTurn(1_000_000))
     assertFalse(Usage.takeTurn(1_000_000))
     assertFalse(Usage.takeTurn(1_000_000 + Usage.PERIOD_SECONDS - 1))
@@ -39,17 +42,17 @@ class UsageTest : BasePlatformTestCase() {
 
   fun testOnlyUseOfASourceFileCounts() {
     var reports = 0
-    Usage.deliver = { id, _ -> assertEquals(Answer.id, id); reports++ }
+    Usage.deliver = { id, _ -> assertEquals(answer.id, id); reports++ }
     fun type() = SourceFilesInUse().beforeEditorTyping('a', DataManager.getInstance().getDataContext(myFixture.editor.contentComponent))
 
     myFixture.configureByText("a.rt", "fn main() {}")
     type()
     assertEquals(0, reports)
-    assertNull("Only asked", Answer.value)
-    Answer.value = false
+    assertNull("Only asked", answer.value)
+    answer.value = false
     type()
     assertEquals(0, reports)
-    Answer.value = true
+    answer.value = true
     myFixture.configureByText("a.txt", "text")
     type()
     assertEquals(0, reports)
@@ -61,15 +64,34 @@ class UsageTest : BasePlatformTestCase() {
   }
 
   fun testANoForgetsTheId() {
-    Answer.value = true
-    val first = Answer.id
+    answer.value = true
+    val first = answer.id
     assertNotNull(first)
-    Answer.value = true
-    assertEquals(first, Answer.id)
-    Answer.value = false
-    assertNull(Answer.id)
-    Answer.value = true
-    assertFalse(first == Answer.id)
+    answer.value = true
+    assertEquals(first, answer.id)
+    answer.value = false
+    assertNull(answer.id)
+    answer.value = true
+    assertFalse(first == answer.id)
+  }
+
+  fun testKeepsItsStateInAFile() {
+    answer.value = true
+    answer.asked = true
+    answer.sentAt = 1_000_000
+    val file = serialize(answer.state)!!
+    val restored = Answer().apply { loadState(deserializeState(file, Answer.Data::class.java)!!) }
+    assertEquals(listOf<Any?>(true, answer.id, true, 1_000_000L), listOf(restored.value, restored.id, restored.asked, restored.sentAt))
+    answer.value = false
+    assertFalse("The ID is gone from the file too", com.intellij.openapi.util.JDOMUtil.write(serialize(answer.state)!!).contains(restored.id!!))
+  }
+
+  /** Ratchet IDE's RatchetSettings.kt uses these by name. */
+  fun testNamesForRatchetIde() {
+    assertEquals("com.jonnyzzz.rattle.usage.Answer", Answer::class.java.name)
+    Answer::class.java.getMethod("setValue", Boolean::class.javaObjectType).invoke(answer, true)
+    assertEquals(true, Answer::class.java.getMethod("getValue").invoke(answer))
+    assertEquals(answer.id, Answer::class.java.getMethod("getId").invoke(answer))
   }
 
   fun testEnvironmentForbids() {
@@ -91,7 +113,7 @@ class UsageTest : BasePlatformTestCase() {
       headers = it.requestHeaders.entries.associate { (name, values) -> name.lowercase() to values.single() }
       body = it.requestBody.readBytes().decodeToString()
       it.sendResponseHeaders(200, 2)
-      it.responseBody.use { answer -> answer.write("{}".toByteArray()) }
+      it.responseBody.use { out -> out.write("{}".toByteArray()) }
     }
     server.start()
     try {

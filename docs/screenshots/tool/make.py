@@ -50,7 +50,7 @@ def main():
     (options / "ratchet-ide.xml").write_text('<application><component name="RatchetIde"><option name="acceptedTerms" value="1"/>'
                                              '<option name="use" value="PERSONAL"/></component></application>')
     # No question about usage statistics in the picture
-    (options / "other.xml").write_text('<application><component name="PropertyService"><![CDATA[{"keyToString": {"com.jonnyzzz.rattle.analytics": "no"}}]]></component></application>')
+    (options / "rattle-usage.xml").write_text('<application><component name="RattleUsageStatistics"><option name="consent" value="NO"/></component></application>')
     environment = os.environ | {"RATCHET_IDE_PROPERTIES": str(temp / "idea.properties"), "JAVA_TOOL_OPTIONS": "-Didea.trust.all.projects=true", "DO_NOT_TRACK": "1",
                                 "SHOT_FILE": str(project / file), "SHOT_LINE": line, "SHOT_WAIT": str(WAIT), "SHOT_OUT": str(picture)}
     if len(sys.argv) > 6: environment["SHOT_COMPLETE"] = sys.argv[6]
