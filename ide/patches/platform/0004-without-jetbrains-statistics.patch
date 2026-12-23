@@ -3,10 +3,16 @@ at each start. This stops the job that does it, and with it any sending. It also
 the platform looks for it in files while it highlights code, and reports that as an error. See LEGAL.md, decision 8.
 
 diff --git a/platform/statistics/src/com/intellij/internal/statistic/updater/StatisticsJobsScheduler.kt b/platform/statistics/src/com/intellij/internal/statistic/updater/StatisticsJobsScheduler.kt
-index 51e19ed8d2c4..fcecc44685d7 100644
+index 51e19ed8d2..7f564cc4fd 100644
 --- a/platform/statistics/src/com/intellij/internal/statistic/updater/StatisticsJobsScheduler.kt
 +++ b/platform/statistics/src/com/intellij/internal/statistic/updater/StatisticsJobsScheduler.kt
-@@ -36,9 +36,8 @@ internal class StatisticsJobsScheduler : ApplicationActivity {
+@@ -1,4 +1,5 @@
+ // Copyright 2000-2025 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
++// Changed for Ratchet IDE by jonnyzzz.com, 2026
+ package com.intellij.internal.statistic.updater
+ 
+ import com.intellij.ide.ApplicationActivity
+@@ -36,9 +37,8 @@ internal class StatisticsJobsScheduler : ApplicationActivity {
    private val sendJobs = ConcurrentHashMap<String, Job>()
  
    init {
@@ -19,18 +25,19 @@ index 51e19ed8d2c4..fcecc44685d7 100644
  
    override suspend fun execute() {
 diff --git a/platform/statistics/src/com/intellij/internal/statistic/utils/StatisticsUploadAssistant.java b/platform/statistics/src/com/intellij/internal/statistic/utils/StatisticsUploadAssistant.java
-index a9922c711830..5eac5f09672c 100755
+index a9922c7118..c2e13e663f 100755
 --- a/platform/statistics/src/com/intellij/internal/statistic/utils/StatisticsUploadAssistant.java
 +++ b/platform/statistics/src/com/intellij/internal/statistic/utils/StatisticsUploadAssistant.java
-@@ -1,7 +1,6 @@
+@@ -1,7 +1,7 @@
  // Copyright 2000-2025 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
++// Changed for Ratchet IDE by jonnyzzz.com, 2026
  package com.intellij.internal.statistic.utils;
  
 -import com.intellij.ide.ConsentOptionsProvider;
  import com.intellij.idea.AppMode;
  import com.intellij.internal.statistic.eventLog.EventLogInternalApplicationInfo;
  import com.intellij.internal.statistic.eventLog.ExternalEventLogSettings;
-@@ -9,7 +8,6 @@ import com.intellij.internal.statistic.eventLog.StatisticsEventLogProviderUtil;
+@@ -9,7 +9,6 @@ import com.intellij.internal.statistic.eventLog.StatisticsEventLogProviderUtil;
  import com.intellij.internal.statistic.eventLog.connection.EventLogSettingsClient;
  import com.intellij.internal.statistic.eventLog.connection.EventLogUploadSettingsClient;
  import com.intellij.internal.statistic.eventLog.connection.StatisticsService;
@@ -38,7 +45,7 @@ index a9922c711830..5eac5f09672c 100755
  import com.intellij.openapi.application.ApplicationManager;
  import com.intellij.openapi.util.NlsContexts;
  import com.intellij.openapi.util.registry.Registry;
-@@ -80,16 +78,7 @@ public final class StatisticsUploadAssistant {
+@@ -80,16 +79,7 @@ public final class StatisticsUploadAssistant {
    }
  
    public static boolean isAllowedByUserConsent() {

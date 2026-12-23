@@ -3,10 +3,16 @@ completion suggestions, and a database of shell commands. Without them the termi
 that its own code knows. See LEGAL.md, decision 13.
 
 diff --git a/plugins/terminal/intellij.terminal.iml b/plugins/terminal/intellij.terminal.iml
-index f64dd9fc4d29..2952ac7576b1 100644
+index f64dd9fc4d..0df6783b10 100644
 --- a/plugins/terminal/intellij.terminal.iml
 +++ b/plugins/terminal/intellij.terminal.iml
-@@ -62,10 +62,8 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="UTF-8"?>
++<!-- Changed for Ratchet IDE by jonnyzzz.com, 2026 -->
+ <module relativePaths="true" type="JAVA_MODULE" version="4">
+   <component name="FacetManager">
+     <facet type="kotlin-language" name="Kotlin">
+@@ -62,10 +63,8 @@
      <orderEntry type="module" module-name="intellij.libraries.kotlinx.serialization.json" />
      <orderEntry type="module" module-name="intellij.libraries.caffeine" />
      <orderEntry type="module" module-name="intellij.platform.refactoring" />
@@ -18,10 +24,20 @@ index f64dd9fc4d29..2952ac7576b1 100644
      <orderEntry type="module" module-name="intellij.libraries.kotlinx.datetime" />
      <orderEntry type="module" module-name="intellij.platform.diagnostic.telemetry" />
 diff --git a/plugins/terminal/resources/META-INF/plugin.xml b/plugins/terminal/resources/META-INF/plugin.xml
-index cf786ba85aac..1b7d96660ac1 100644
+index cf786ba85a..0d2ccde5fc 100644
 --- a/plugins/terminal/resources/META-INF/plugin.xml
 +++ b/plugins/terminal/resources/META-INF/plugin.xml
-@@ -108,8 +108,6 @@
+@@ -4,7 +4,9 @@
+   <id>org.jetbrains.plugins.terminal</id>
+   <vendor>JetBrains</vendor>
+ 
++  <!-- Changed for Ratchet IDE by jonnyzzz.com, 2026 -->
+   <description><![CDATA[
++    <p>Changed for Ratchet IDE by jonnyzzz.com, 2026: without its trained model and its database of shell commands. JetBrains hasn't built or checked this copy.</p>
+     <p>
+     The Terminal in JetBrains IDEs (View | Tool Windows | Terminal) is an integrated command-line emulator that allows Developers and DevOps/SRE
+     to run shell commands directly within the IDE interface, minimizing the need to switch between windows.
+@@ -108,8 +110,6 @@
      <module name="intellij.terminal.agentsProvider"/>
    </content>
    <content>
@@ -31,10 +47,16 @@ index cf786ba85aac..1b7d96660ac1 100644
  
    <resource-bundle>messages.TerminalBundle</resource-bundle>
 diff --git a/plugins/terminal/resources/META-INF/terminal.xml b/plugins/terminal/resources/META-INF/terminal.xml
-index b4eac7b05bca..ef775042ed40 100644
+index b4eac7b05b..63081b28b9 100644
 --- a/plugins/terminal/resources/META-INF/terminal.xml
 +++ b/plugins/terminal/resources/META-INF/terminal.xml
-@@ -115,7 +115,6 @@
+@@ -1,4 +1,5 @@
+ <idea-plugin>
++  <!-- Changed for Ratchet IDE by jonnyzzz.com, 2026: without its trained model -->
+   <resource-bundle>messages.TerminalBundle</resource-bundle>
+   <extensions defaultExtensionNs="com.intellij">
+     <toolWindow id="Terminal" anchor="bottom" icon="com.intellij.terminal.icons.TerminalIcons.OpenTerminal_13x13"
+@@ -115,7 +116,6 @@
                              id="terminalPowerShell"
                              implementationClass="org.jetbrains.plugins.terminal.block.completion.powershell.PowerShellCompletionContributor"
                              order="first, before shShebang, before liveTemplates, after ml_context"/>

@@ -38,11 +38,18 @@ BAZEL_PACKAGES = ("org/jetbrains/bazel/", "org/jetbrains/bsp/", "com/intellij/ba
 FORBIDDEN = {
     "JetBrains' logo": r"(^|/)jetbrains(academy)?(_dark|@[^/]*)?\.(svg|png)$",
     "an agreement or a privacy policy of JetBrains": r"(^|/)(eua\w*|cwmGuestEua|privacy(Policy|Eap)\w*|consents)\.(html|json)$",
-    "a logo of a JetBrains product": r"(^|/)(idea_logo\w*|\w*Banner(Logo)?|ideaUltimatePromo\w*|pycharm\w*|(idea|intellij[-_]?idea)[-_]?(ce|ic|iu)?(_16|@2x)?)"
+    "a logo of a JetBrains product": r"(^|/)(idea_logo\w*|\w*Banner(Logo)?|ideaUltimatePromo\w*|cwmLogo\w*|pycharm\w*|(idea|intellij[-_]?idea)[-_]?(ce|ic|iu)?(_16|@2x)?)"
                                      r"(@2x)?\.(png|svg|icns|ico)$",
     "a trained model": r"(\.(onnx|cbm|gguf|safetensors|tflite)|(^|/)model\.bin)$",
     "a font": r"\.(ttf|otf|woff2?)$",
     "data without a license": r"(^|/)(completionSpecs|sh_model)/",
+}
+# Files of others that we change have to say so: Apache License 2.0, section 4(b). Packaging drops the comments of a plugin.xml
+CHANGED = b"Changed for Ratchet IDE by jonnyzzz.com"
+CHANGED_FILES = {
+    "plugins/terminal/lib/terminal.jar": ("META-INF/plugin.xml", "META-INF/terminal.xml"),
+    "lib/intellij.platform.lang.impl.jar": ("com/intellij/util/indexing/diagnostic/presentation/res/logo.svg",),
+    "plugins/bazel-plugin/lib/modules/intellij.libraries.bazel.aspect.sdk.jar": ("META-INF/CHANGES.txt",),
 }
 FORBIDDEN_TEXT = (b"JETBRAINS USER AGREEMENT", b"JETBRAINS OPEN-SOURCE BUILD TERMS", b"Toolbox Subscription Agreement")
 
@@ -140,6 +147,13 @@ def main():
             if library.get("license") not in LICENSES: problems.add(f"a license that isn't approved: {library}")
     legal = root / ("jbr/Contents/Home/legal" if ide != root else "jbr/legal")
     if not (legal / "java.base/LICENSE").is_file(): problems.add("no licenses of the runtime in jbr")
+
+    for place, names in CHANGED_FILES.items():
+        # unpack_bazel_plugin.py moves some modules one folder up
+        path = next((p for p in (root / place, root / place.replace("/modules/", "/")) if p.is_file()), None)
+        for name in names:
+            if path is None or name not in zipfile.ZipFile(path).namelist() or CHANGED not in zipfile.ZipFile(path).read(name):
+                problems.add(f"no notice of our change: {name} in {place}")
 
     problems |= other_sources(root, ide != root)
 

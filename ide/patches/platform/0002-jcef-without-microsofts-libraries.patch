@@ -2,10 +2,16 @@ JCEF for Windows has two proprietary libraries of Microsoft. Windows 10 and 11 h
 Chromium takes that one. dxil.dll is only for WebGPU. See LEGAL.md, decision 14.
 
 diff --git a/platform/build-scripts/src/org/jetbrains/intellij/build/CommunityRepositoryModules.kt b/platform/build-scripts/src/org/jetbrains/intellij/build/CommunityRepositoryModules.kt
-index cc376ac52320..a091a8588db2 100644
+index cc376ac523..3defa64397 100644
 --- a/platform/build-scripts/src/org/jetbrains/intellij/build/CommunityRepositoryModules.kt
 +++ b/platform/build-scripts/src/org/jetbrains/intellij/build/CommunityRepositoryModules.kt
-@@ -387,6 +387,9 @@ private fun jcefPlugin(os: OsFamily, arch: JvmArchitecture): PluginLayout {
+@@ -1,4 +1,5 @@
+ // Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
++// Changed for Ratchet IDE by jonnyzzz.com, 2026
+ @file:Suppress("LiftReturnOrAssignment", "ReplaceJavaStaticMethodWithKotlinAnalog")
+ 
+ package org.jetbrains.intellij.build
+@@ -387,6 +388,9 @@ private fun jcefPlugin(os: OsFamily, arch: JvmArchitecture): PluginLayout {
        // Unix ZIP does not have root `jcef` directory
        val jcefOutputDir = extracted.resolve("jcef").takeIf { Files.exists(it) } ?: extracted
        copyDir(sourceDir = jcefOutputDir, targetDir = targetDir.resolve("jcef"), overwrite = true)

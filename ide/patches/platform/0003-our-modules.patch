@@ -1,10 +1,16 @@
 Adds the modules of ide/product to the project, in the order that the platform's own tool keeps.
 
 diff --git a/.idea/modules.xml b/.idea/modules.xml
-index d471ab7b0eff..75405309d281 100644
+index d471ab7b0e..9ad0083922 100644
 --- a/.idea/modules.xml
 +++ b/.idea/modules.xml
-@@ -2468,6 +2468,8 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="UTF-8"?>
++<!-- Changed for Ratchet IDE by jonnyzzz.com, 2026 -->
+ <project version="4">
+   <component name="ProjectModuleManager">
+     <modules>
+@@ -2468,6 +2469,8 @@
        <module fileurl="file://$PROJECT_DIR$/plugins/kotlin/util/test-generator-all/kotlin.util.test-generator-all.iml" filepath="$PROJECT_DIR$/plugins/kotlin/util/test-generator-all/kotlin.util.test-generator-all.iml" />
        <module fileurl="file://$PROJECT_DIR$/plugins/kotlin/util/test-generator-api/kotlin.util.test-generator-api.iml" filepath="$PROJECT_DIR$/plugins/kotlin/util/test-generator-api/kotlin.util.test-generator-api.iml" />
        <module fileurl="file://$PROJECT_DIR$/plugins/kotlin/util/test-generator-fir/kotlin.util.test-generator-fir.iml" filepath="$PROJECT_DIR$/plugins/kotlin/util/test-generator-fir/kotlin.util.test-generator-fir.iml" />

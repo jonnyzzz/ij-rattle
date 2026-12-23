@@ -4,10 +4,15 @@ need more than it has are left out. They are for Java, Kotlin, Go, Python and ot
 See LEGAL.md, decision 3.
 
 diff --git a/.bazelrc b/.bazelrc
-index 6e4ddce6c64b..4d5cb6200839 100644
+index 6e4ddce6c..13d3342e9 100644
 --- a/.bazelrc
 +++ b/.bazelrc
-@@ -19,3 +19,6 @@ common --host_cxxopt=-std=c++20 --cxxopt=-std=c++20
+@@ -1,3 +1,4 @@
++# Changed for Ratchet IDE by jonnyzzz.com, 2026
+ try-import %workspace%/.ci.bazelrc
+ try-import %workspace%/.user.bazelrc
+ 
+@@ -19,3 +20,6 @@ common --host_cxxopt=-std=c++20 --cxxopt=-std=c++20
  common --host_macos_minimum_os=14 --macos_minimum_os=14
  
  common --symlink_prefix=out/bazel-
@@ -15,10 +20,15 @@ index 6e4ddce6c64b..4d5cb6200839 100644
 +# No SDK, IDE or plugin of JetBrains gets into this build: ide/LEGAL.md, decision 3
 +common --experimental_downloader_config=open_source_only.cfg
 diff --git a/BUILD b/BUILD
-index 507308576637..d048722fbc8d 100644
+index 507308576..57d9aedc2 100644
 --- a/BUILD
 +++ b/BUILD
-@@ -38,35 +38,10 @@ intellij_plugin_zip_and_debug_target(
+@@ -1,3 +1,4 @@
++# Changed for Ratchet IDE by jonnyzzz.com, 2026
+ load("@rules_kotlin//kotlin:core.bzl", "define_kt_toolchain", "kt_kotlinc_options")
+ load("//rules_intellij/intellij_platform_sdk:build_defs.bzl", "select_for_plugin_api")
+ load(
+@@ -38,35 +39,10 @@ intellij_plugin_zip_and_debug_target(
          "//intellij.bazel.resource",
          "//intellij.bazel.backend",
          "//intellij.bazel.bazelisk",
@@ -55,10 +65,15 @@ index 507308576637..d048722fbc8d 100644
          "//aspect-sdk:intellij.libraries.bazel.aspect.sdk",
      ],
 diff --git a/jvm.bzl b/jvm.bzl
-index 17e3e6a197a0..d6c1f9dd1fc2 100644
+index 17e3e6a19..4299581cc 100644
 --- a/jvm.bzl
 +++ b/jvm.bzl
-@@ -186,7 +186,7 @@ def api_version_txt(name, check_eap, application_info_json = None, **kwargs):
+@@ -1,3 +1,4 @@
++# Changed for Ratchet IDE by jonnyzzz.com, 2026
+ #
+ # This file is based on Bazel plugin for IntelliJ by The Bazel Authors, licensed under Apache-2.0;
+ # It was modified by JetBrains s.r.o. and contributors
+@@ -186,7 +187,7 @@ def api_version_txt(name, check_eap, application_info_json = None, **kwargs):
        **kwargs: Any additional arguments to pass to the final target.
      """
      if application_info_json == None:
@@ -67,7 +82,7 @@ index 17e3e6a197a0..d6c1f9dd1fc2 100644
      api_version_txt_tool = "//rules_intellij/build_defs:api_version_txt"
  
      args = [
-@@ -410,22 +410,7 @@ def jvm_library(
+@@ -410,22 +411,7 @@ def jvm_library(
          deps_to_bundle = [],
          visibility = None,
          plugin_zip_layout = "bazel-plugin/lib/modules",
