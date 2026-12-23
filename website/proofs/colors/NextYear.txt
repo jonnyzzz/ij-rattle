@@ -26,6 +26,10 @@ VARIABLE n
 - \s
 OPERATOR =
 - \s
-NAME lt-suc_self
+NAME le_refl
+- \s
+BRACKETS (
+NAME suc
 - \s
 VARIABLE n
+BRACKETS )

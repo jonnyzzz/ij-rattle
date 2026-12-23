@@ -11,7 +11,7 @@ OPERATOR :
 - \s
 TYPE ℕ
 BRACKETS )
-- \s
+- \n\s\s
 OPERATOR →
 - \s
 VARIABLE a

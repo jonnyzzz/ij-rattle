@@ -38,6 +38,10 @@
 .plain { border: 1px solid var(--rattle); border-radius: 8px; padding: .7rem 1.2rem; background: none; color: var(--rattle); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
 .plain:hover { text-decoration: underline; }
 .quiet { border: 0; padding: .7rem .2rem; background: none; color: var(--text); font: inherit; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.services { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .8rem; margin-top: 1rem; max-width: none; }
+.services span { display: contents; }
+.services :is(a, button) { padding: .5rem 0; font-weight: 600; }
+.services button { color: var(--rattle); }
 .said { min-height: 1.6em; margin-top: .8rem; font-weight: 600; }
 .gift .note { margin-top: .6rem; }
 .tip { margin-block: 1rem 1.6rem; padding: 1.3rem 1.5rem 1.4rem; background: var(--band); border-left: 4px solid #9876aa; }
@@ -47,8 +51,12 @@
 /* Code as in the IDE's dark theme, on the card too, whatever the card's color. The names of the colors are the plugin's: proofs/colors */
 .editor { margin-top: 1rem; border-radius: 8px; overflow: hidden; background: #1e1f22; color: #e6e8ec; text-align: left; }
 .editor .tab { display: flex; align-items: center; gap: .5rem; margin: 0; max-width: none; padding: .5rem 1rem; background: #2b2d30; color: #dfe1e5; font-size: .95rem; line-height: 1.4; }
-.editor .tab a { margin-left: auto; color: #a9d3f5; }
-.editor pre { margin: 0; padding: 1rem 1.1rem 1.1rem; overflow-x: auto; font-size: 1.1rem; line-height: 1.7; tab-size: 2; }
+.editor .tab a { margin-left: auto; color: #a9d3f5; white-space: nowrap; }
+.editor .tab span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (max-width: 20rem) { .card .editor .tab { gap: .4rem; padding-inline: .8rem; font-size: .88rem; } }
+.editor { container-type: inline-size; }
+/* gift.js says how many characters the widest line has. A line that is still too long goes on in the next one */
+.editor pre { margin: 0; padding: 1rem 1.1rem 1.1rem; font-size: clamp(.8rem, calc((100cqi - 2.3rem) / (var(--widest, 40) * .61)), 1.1rem); line-height: 1.7; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
 .editor pre code { font-size: 1em; }
 .keyword { color: #e8a37f; } .declaration { color: #7cc0ff; } .variable { color: #ffd479; } .type { color: #8fe3c0; } .number { color: #5fd3dd; } .operator { color: #f3b6e4; } .brackets { color: #c3c7cf; }
 
@@ -70,6 +78,8 @@
 .message:focus { outline: 0; }
 .opened .message { animation: appear .6s .4s both; }
 @keyframes appear { from { opacity: 0; } }
+.again { display: none; margin-top: 1.2rem; border-radius: 8px; padding: .8rem 1.3rem; background: var(--ink); font-weight: 600; text-align: center; text-decoration: none; }
+.card .again { color: var(--paper); }
 .open { display: none; align-self: flex-start; border: 0; border-radius: 8px; padding: .8rem 1.3rem; background: var(--ink); color: var(--paper); font: inherit; font-weight: 600; cursor: pointer; }
 
 /* A gift that isn't opened yet: the theorem alone */
@@ -87,6 +97,9 @@
   .received { grid-template: "card" auto "got" auto / minmax(0, 1fr); }
   .card { position: static; width: 100%; max-width: 30rem; }
   .face { min-height: 0; }
+  /* The card is all that a phone shows at first, so it has the way to the next one */
+  .opened .again { display: block; }
+  #after .actions .button { display: none; }
 }
 @media (max-width: 26rem) { .names { grid-template-columns: 1fr; } .choice .small { width: 4.4rem; } .choice label { column-gap: .7rem; } }
 
@@ -156,7 +169,7 @@
 
 /* The picture that messengers show with a link, 1200 by 630 */
 .picture { overflow: hidden; }
-.picture > :not(.gift), .picture .gift > :not(.card), .picture :is(.for, .by, .tab a) { display: none; }
+.picture > :not(.gift), .picture .gift > :not(.card), .picture :is(.for, .by, .again, .tab a) { display: none; }
 .picture .gift { display: block; width: auto; padding: 0; }
 .picture .card { position: fixed; inset: 0 auto auto 0; width: 1200px; height: 630px; max-width: none; border-radius: 0; }
 .picture .face { position: relative; flex: 1; min-height: 0; justify-content: center; gap: 1.4rem; padding: 3.5rem 0 0 5rem; }

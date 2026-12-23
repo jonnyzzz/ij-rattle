@@ -121,7 +121,7 @@ plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. O
 - **The page repeats what the README says** about features, limits, installing and supported IDEs. Change both together.
 - **It loads nothing from other sites** and stores nothing in the browser. Its only script, `analytics.js`, counts page views and new gift cards (`gift_card_created`, with the theorem and never the names) with PostHog, without cookies. PostHog's
   own script is a copy with a fixed checksum, from `website/build.sh`. The PostHog project needs "Cookieless tracking" on, or it drops these events. Before you send more, change `privacy.html`.
-- **The gift cards are `gift.html`**, and a page for each theorem, such as `gift-next-year.html#to=Ann&from=Bob`. `website/gifts.py` makes those from the files in
+- **The gift cards are `gift.html`**, and a page for each theorem, such as `gift-next-year.html`. The names are behind the `#`, in the code of `gift-link.js`, which `node --test website/gift-link.test.mjs` tests. The code isn't a secret and proves nothing. `website/gifts.py` makes those from the files in
   `website/proofs/src`, one for each theorem. [Their README](../website/proofs/README.md) says how to add one, and what to do after merging it.
 - **The pictures on the cards are drawn in `gift-scenes.js` and moved by `gift.css`.** After a change, draw the ones for messengers again: `website/build.sh`, then `python3 website/gifts.py --pictures`.
 - **The names on a card must not leave the browser.** They are only behind the `#`, and `analytics.js` takes that off the addresses that it sends. Keep that.

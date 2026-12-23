@@ -1,6 +1,7 @@
 // The cards of gift.html and of the page for each theorem. gifts.py puts the theorems into the pages, from proofs/src.
-// The names of a gift are only in its link: gift-next-year.html#to=Ann&from=Bob. Browsers don't send what is behind the #, and analytics.js takes it off
+// The names of a gift are only in its link, behind the #: see gift-link.js. Browsers don't send that part, and analytics.js takes it off
 
+import { pack, unpack } from './gift-link.js'
 import { scene } from './gift-scenes.js'
 
 // Where "Support the author" leads: a payment link of Stripe where the customer chooses the amount. Everything about it stays hidden while this is empty
@@ -38,6 +39,7 @@ const fileName = gift => gift.file.split('/').pop()
 function fill(gift, to, from) {
   showCode($('theorem'), gift.statement)
   card.style.setProperty('--length', [...gift.theorem].length)
+  page.style.setProperty('--widest', Math.max(...gift.proof.split('\n').map(line => [...line].length)))
   $('card-file').textContent = fileName(gift)
   $('card-proof').href = gift.file
   $('message').textContent = gift.says
@@ -48,9 +50,40 @@ function fill(gift, to, from) {
 const clean = name => (name ?? '').replace(/\s+/g, ' ').trim().slice(0, 40)
 
 function link() {
-  const parts = new URLSearchParams()
-  for (const id of ['to', 'from']) if (clean($(id).value)) parts.set(id, clean($(id).value))
-  return new URL(`gift-${chosen.slug}.html#${parts.size ? parts : 'gift'}`, location.href).href
+  const to = clean($('to').value), from = clean($('from').value)
+  return new URL(`gift-${chosen.slug}.html#${to || from ? pack(chosen.slug, to, from) : 'gift'}`, location.href).href
+}
+
+// Only links: nothing of these services is on the page, and they get the link when somebody follows one
+const SERVICES = {
+  WhatsApp: (url, text) => `https://wa.me/?${query({ text: `${text} ${url}` })}`,
+  Telegram: (url, text) => `https://t.me/share/url?${query({ url, text })}`,
+  Email: (url, text) => `mailto:?${query({ subject: text, body: url })}`,
+  X: (url, text) => `https://x.com/intent/post?${query({ url, text })}`,
+  LinkedIn: url => `https://www.linkedin.com/sharing/share-offsite/?${query({ url })}`,
+  Facebook: url => `https://www.facebook.com/sharer/sharer.php?${query({ u: url })}`,
+}
+const query = values => Object.entries(values).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&')
+
+function services(id, names, url, text, then) {
+  $(id).replaceChildren(...names.map(name => {
+    const a = document.createElement('a')
+    Object.assign(a, { href: SERVICES[name](url, text), textContent: name, target: '_blank', rel: 'noopener noreferrer' })
+    if (then) a.addEventListener('click', () => then(name.toLowerCase()))
+    return a
+  }))
+}
+
+// The phone's own list of apps, where there is one
+function shares(id, values, then) {
+  if (!navigator.share) return
+  $(id).hidden = false
+  $(id).addEventListener('click', async () => {
+    try {
+      await navigator.share(values())
+      then?.()
+    } catch { /* Closed without sharing */ }
+  })
 }
 
 // Tells analytics.js that a card was made: with which theorem and how, and never the names. The same card counts once
@@ -61,11 +94,21 @@ function count(how) {
   document.dispatchEvent(new CustomEvent('gift-card-created', { detail: { theorem: chosen.slug, how } }))
 }
 
+// The words that come with a link. No advertising: see "Decisions" in docs/development.md
+const TEXT = 'I have a proof for you.'
+const publicLink = gift => new URL(`gift-${gift.slug}.html`, location.href).href
+
+function sent(how) {
+  count(how)
+  $('tip').hidden = !SUPPORT
+}
+
 function preview() {
   fill(chosen, clean($('to').value) || '…', clean($('from').value))
-  $('look').href = link()
+  $('look').href = $('link').value = link()
+  services('send', ['WhatsApp', 'Telegram', 'Email'], link(), TEXT, sent)
   $('said').textContent = ''
-  $('link-row').hidden = $('tip').hidden = true
+  $('tip').hidden = true
 }
 
 function showMaker() {
@@ -83,8 +126,7 @@ function open(gift) {
 
 // Without anything behind the #, the page is about the theorem, and the card is open
 function showGift(gift) {
-  const parts = new URLSearchParams(location.hash.slice(1))
-  const to = clean(parts.get('to')), from = clean(parts.get('from'))
+  const [to, from] = (unpack(gift.slug, location.hash.slice(1)) ?? []).map(clean)
   page.classList.add('received')
   card.classList.remove('opened')
   card.classList.add('closed')
@@ -101,6 +143,8 @@ function showGift(gift) {
     $('author').replaceChildren('This theorem comes from ', name, '.')
     $('author').hidden = false
   }
+  // For everybody, so without the names
+  services('spread', ['WhatsApp', 'Telegram', 'X', 'LinkedIn', 'Facebook'], publicLink(gift), gift.says)
   fill(gift, to, from)
   draw(gift, false)
   if (!location.hash) open(gift)
@@ -139,24 +183,18 @@ $('copy').addEventListener('click', async () => {
     await navigator.clipboard.writeText(link())
     $('said').textContent = 'Copied. Now send it to your friend.'
   } catch {
-    $('link-row').hidden = false
-    $('link').value = link()
+    $('said').textContent = 'Copy the link below, and send it to your friend.'
     $('link').select()
   }
-  count('copy')
-  $('tip').hidden = !SUPPORT
+  sent('copy')
 })
+$('link').addEventListener('focus', () => $('link').select())
 
-if (navigator.share) {
-  $('share').hidden = false
-  $('share').addEventListener('click', async () => {
-    try {
-      await navigator.share({ text: 'I have a proof for you.', url: link() })
-      count('share')
-      $('tip').hidden = !SUPPORT
-    } catch { /* Closed without sharing */ }
-  })
-}
+shares('share', () => ({ text: TEXT, url: link() }), () => sent('share'))
+shares('show', () => {
+  const gift = gifts.find(gift => gift.slug === page.dataset.gift)
+  return { text: gift.says, url: publicLink(gift) }
+})
 
 $('no-tip').addEventListener('click', () => { $('tip').hidden = true })
 

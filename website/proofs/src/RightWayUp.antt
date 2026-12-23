@@ -13,9 +13,11 @@ pub last_comes_first : {A : Type 0} (xs : List A) (x : A) → reverse (xs ++ (x 
 last_comes_first [] x = refl
 last_comes_first (y ∷ ys) x = ap (λ zs. zs ++ (y ∷ [])) (last_comes_first ys x)
 
-pub right_way_up : {A : Type 0} (xs : List A)
+pub right_way_up : {A : Type 0}
+  (xs : List A)
   → reverse (reverse xs) ≡ xs
 right_way_up [] = refl
 right_way_up (x ∷ xs) =
   last_comes_first (reverse xs) x
-    ∙ ap (λ ys. x ∷ ys) (right_way_up xs)
+    ∙ ap (λ ys. x ∷ ys)
+        (right_way_up xs)

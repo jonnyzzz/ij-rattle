@@ -11,7 +11,7 @@ KEYWORD Type
 - \s
 NUMBER 0
 BRACKETS }
-- \s
+- \n\s\s
 BRACKETS (
 VARIABLE xs
 - \s
@@ -82,7 +82,7 @@ OPERATOR ∷
 - \s
 VARIABLE ys
 BRACKETS )
-- \s
+- \n\s\s\s\s\s\s\s\s
 BRACKETS (
 NAME right_way_up
 - \s

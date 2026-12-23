@@ -31,8 +31,10 @@ pub insert_perm : (x : ℕ) (ys : List ℕ) → Perm (insert x ys) (x ∷ ys)
 insert_perm x [] = Perm.refl (x ∷ [])
 insert_perm x (y ∷ ys) = place_perm x y ys (dec_le x y) (insert_perm x ys)
 
-pub nobody_is_lost : (xs : List ℕ) → Perm (sort xs) xs
+pub nobody_is_lost : (xs : List ℕ)
+  → Perm (sort xs) xs
 nobody_is_lost [] = Perm.refl []
 nobody_is_lost (x ∷ xs) =
-  Perm.trans (insert_perm x (sort xs))
+  Perm.trans
+    (insert_perm x (sort xs))
     (Perm.cons x (nobody_is_lost xs))
