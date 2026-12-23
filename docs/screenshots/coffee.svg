@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="204" height="36" viewBox="0 0 204 36" role="img" aria-label="Treat me to a coffee">
+  <rect x="1" y="1" width="202" height="34" rx="8" fill="#ffd54a" stroke="#000" stroke-width="2"/>
+  <path d="M14 15.500h13v5.500a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5zM27 17h1.500a2.700 2.700 0 0 1 0 5.400H27M18 9.500V12M23 9.500V12" fill="none" stroke="#000" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="39" y="23.200" textLength="151" lengthAdjust="spacingAndGlyphs" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#000">Treat me to a coffee</text>
+</svg>
