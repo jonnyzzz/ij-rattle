@@ -1,6 +1,6 @@
 # Rattle and AnTT
 
-**Website: [ratchet-ide.dev](https://ratchet-ide.dev)** · **Plugin: [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt)**
+**Website: [ratchet-ide.dev](https://ratchet-ide.dev)** · **Plugin: [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt)** · **☕ [Buy me coffee](https://buy.stripe.com/7sYbJ21sDddO25n1AZaZi0b)**
 
 [![Build](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml/badge.svg)](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml)
 

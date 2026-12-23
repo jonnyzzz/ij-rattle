@@ -136,6 +136,7 @@ plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. O
   the page must keep saying that both are unofficial.
 - **The prices are for Ratchet IDE, and never for the plugin.** JetBrains Marketplace's Developer Agreement, 4.4, forbids any fees for a
   free plugin. Keep prices, and links to them, out of the plugin, its description, its Marketplace page and the README.
+  The README's top has one link, "Buy me coffee", for the author's work: the author asked for it (2026-12-23). It buys nothing, and stays out of the other places.
 - **The terms and the privacy policy are pages of the website:** `terms.html` and `privacy.html`. The IDE links to them. If a change of the terms
   needs a new yes from users, raise `TERMS_VERSION` in `RatchetSettings.kt`. If the IDE sends anything new, change the privacy policy first.
 
