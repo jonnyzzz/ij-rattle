@@ -118,5 +118,7 @@ class UsageTest : BasePlatformTestCase() {
     val properties = event.getAsJsonObject("properties")
     assertEquals(setOf("plugin_version", "ide", "ide_product", "ide_version", "ide_build", "system", "processor", "\$geoip_disable"), properties.keySet())
     assertEquals(ApplicationInfo.getInstance().fullVersion, properties["ide_version"].asString)
+    // Like IU-262.10968.63
+    assertTrue(properties["ide_build"].asString, properties["ide_build"].asString.matches(Regex("[A-Z]+-\\d+(\\.\\d+)+")))
   }
 }
