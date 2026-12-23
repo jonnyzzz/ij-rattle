@@ -47,6 +47,8 @@ FORBIDDEN = {
 FORBIDDEN_TEXT = (b"JETBRAINS USER AGREEMENT", b"JETBRAINS OPEN-SOURCE BUILD TERMS", b"Toolbox Subscription Agreement")
 
 LICENSE_FILES = ("LICENSE.txt", "NOTICE.txt", "SOURCES.txt", "license-texts.txt", "component-notices.txt", "chromium-credits.html", "cef-license.txt", "jcef-license.txt", "third-party-libraries.html", "third-party-libraries.json")
+# Those of licenses.py, for files that have no license next to them
+NOTICES = ("JNA", "libffi", "Skiko", "Skia", "Ghostty's terminal library", "winpty", "Windows Terminal")
 LICENSES = {"Apache 2.0", "BSD 2-Clause", "BSD 3-Clause", "CDDL 1.1", "Creative Commons 2.5 Attribution", "EPL 1.0", "EPL 2.0",
             "Eclipse Distribution License 1.0", "GPL 2.0 + Classpath", "JDOM License", "LGPL 2.1", "MIT", "MPL 2.0", "OFL",
             "Public Domain (CC0)", "Unicode", "codehaus", "zlib/libpng"}
@@ -130,6 +132,9 @@ def main():
 
     for name in LICENSE_FILES:
         if not (root / "license" / name).is_file(): problems.add(f"no license/{name}")
+    notices = (root / "license/component-notices.txt").read_text()
+    for name in NOTICES:
+        if name not in notices: problems.add(f"no license of {name} in license/component-notices.txt")
     if (root / "license/third-party-libraries.json").is_file():
         for library in json.loads((root / "license/third-party-libraries.json").read_text()):
             if library.get("license") not in LICENSES: problems.add(f"a license that isn't approved: {library}")
