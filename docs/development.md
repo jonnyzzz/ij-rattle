@@ -102,6 +102,7 @@ The rest are mostly names that macros or Rattle's build generate, and methods th
   after the run.
 - **Don't push workflow changes to `main` while a release or a rehearsal runs.** GitHub then refuses to create the release.
   A new run uses the same version.
+- **`RELEASE_NOTES.md` has to start with the next version**, or the release stops at once. Update `change-notes` in `plugin.xml` with it.
 - **A published release can't be corrected**, since releases are immutable. A fix needs the next version.
 - A push to `main` cancels the checks of the commit before it.
 
@@ -221,13 +222,12 @@ the links to the payment links, and change section 4 of the terms.
 
 ## Current state
 
-As of 2026-12-22:
+As of 2026-12-23:
 
-- **1.142** is the newest release, and the next is 1.143. 1.141 has an older name and plugin ID, and isn't immutable.
-- **JetBrains is reviewing 1.142** as [plugin 37607](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt). It was
-  uploaded by hand, so don't run the Publish workflow for it. Once it is approved: clear "pre-release" on the GitHub release
-  and make it the latest, and make Marketplace the first way to install in the README
-  and on the website, which now say that the review is going on.
+- **1.142** is the newest release, and is on JetBrains Marketplace as [plugin 37607](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt).
+  1.141 has an older name and plugin ID, and isn't immutable.
+- **1.143 is prepared.** It is the first version with analytics, so the privacy policy asks for one thing before it is public, also inside a preview of the
+  IDE: PostHog's setting "Discard client IP data" has to be on.
 - **The website is live** at its new domain. Still open: `www` leads to a 404, the domain isn't verified in the GitHub account, and
   Enforce HTTPS is off, as [above](#website).
 - **The Publish workflow has never run.** It needs the secret `JETBRAINS_MARKETPLACE_TOKEN`.

@@ -264,9 +264,19 @@ jobs:
           cat > notes.md <<NOTES
           A preview of Ratchet IDE $VERSION, with the plugin Rattle and AnTT $VERSION. Unofficial: not affiliated with JetBrains or Anthropic.
 
-          The downloads aren't signed, so macOS and Windows warn before the first start.
-          The source archives here are those of the parts under the GPL and the LGPL: see SOURCES.txt.
+          **This preview is provided as is, without a warranty as far as the law allows.** It is early work and may lose data, so don't rely on it.
+          The [terms](https://ratchet-ide.dev/terms.html) and the [privacy policy](https://ratchet-ide.dev/privacy.html) apply.
+
+          - **Not signed:** macOS and Windows warn before the first start. On a Mac, allow it in **System Settings | Privacy & Security | Open Anyway**.
+          - **No updates by itself,** and no JetBrains Marketplace: install other plugins from a file.
+          - **Which file:** .dmg for a Mac with Apple silicon; .exe or .win.zip for Windows, and .tar.gz for Linux. Those with aarch64 are for ARM.
+          - **Sources:** the archives here are those of the parts under the GPL and the LGPL. See SOURCES.txt.
+
+          It is built on the open-source [IntelliJ Community](https://github.com/JetBrains/intellij-community) by JetBrains, for the open-source language [Rattle](https://github.com/anthropics/rattle) by Anthropic.
+
+          ## What is new in the plugin
           NOTES
+          tail -n +2 RELEASE_NOTES.md | sed '/^## Good to know/,$d; s/^## /### /' >> notes.md
           gh release create "ide-v$VERSION" release/* --target "$GITHUB_SHA" --title "Ratchet IDE $VERSION (preview)" --notes-file notes.md \
             --draft --prerelease --latest=false
           echo "The draft is ready. Read ide/README.md before you publish it." >> "$GITHUB_STEP_SUMMARY"

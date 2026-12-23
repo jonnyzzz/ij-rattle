@@ -1,6 +1,6 @@
 # Rattle and AnTT
 
-**Website: [ratchet-ide.dev](https://ratchet-ide.dev)**
+**Website: [ratchet-ide.dev](https://ratchet-ide.dev)** · **Plugin: [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt)**
 
 [![Build](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml/badge.svg)](https://github.com/jonnyzzz/ij-rattle/actions/workflows/build.yml)
 
@@ -19,9 +19,11 @@ or [work with me](https://jonnyzzz.com/services).
 
 ## Install
 
-Download `ij-rattle-<version>.zip` from the [latest release](https://github.com/jonnyzzz/ij-rattle/releases), and choose it
-in **Settings | Plugins | ⚙ | Install Plugin from Disk...**. The plugin needs an IDE of version 2026.2 or later.
-JetBrains Marketplace is still reviewing it.
+Install [**Rattle and AnTT** from JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt): in the IDE, open
+**Settings | Plugins | Marketplace**, and search for `Rattle and AnTT`. The plugin needs an IDE of version 2026.2 or later.
+
+Or download `ij-rattle-<version>.zip` from a [release on GitHub](https://github.com/jonnyzzz/ij-rattle/releases), and choose it
+in **Settings | Plugins | ⚙ | Install Plugin from Disk...**. [RELEASE_NOTES.md](RELEASE_NOTES.md) says what is new.
 
 ## Features
 
@@ -171,7 +173,8 @@ GitHub Actions has five workflows:
   to try another commit or branch, such as `main`.
 - **Release** is run by hand on `main`. It does the same as Build, and makes a GitHub pre-release with
   `ij-rattle-<version>.zip`, `EULA.md`, `LICENSE.md` and `NOTICE.md`. The ZIP has these three too. The version is
-  `1.<build counter>`: 1.141 for the first release, and then one more than the last release's. A run that fails uses up no
+  `1.<build counter>`: 1.141 for the first release, and then one more than the last release's. Its notes are `RELEASE_NOTES.md`, which has to start
+  with that version. The short ones for Marketplace are in `change-notes` in `plugin.xml`. A run that fails uses up no
   version. To rehearse a release, push to the branch `release-check`: that makes a draft, checks it, and deletes it.
   Releases are meant to be [immutable](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases),
   with **Settings | General | Releases | Enable release immutability**: their files and tags can't change once published.
