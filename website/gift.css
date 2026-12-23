@@ -191,4 +191,9 @@
 
 .gift .jump { position: fixed; z-index: 1; bottom: 1rem; left: 50%; transform: translateX(-50%); white-space: nowrap; box-shadow: 0 4px 18px #0006; }
 .gift .jump[hidden] { display: none; }
-#who { scroll-margin-top: 1rem; }
+/* Below the clock of an iPhone: Safari shows the page behind it */
+#who, #tip { scroll-margin-top: 4rem; }
+#picture { display: block; width: min(100%, 15rem); margin: .8rem 0; border-radius: 6px; }
+#picture[hidden] { display: none; }
+.making :is(.for, .by) { cursor: pointer; }
+.making :is(.for, .by):hover { text-decoration: underline; }

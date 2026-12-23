@@ -143,7 +143,9 @@ async function pictureOf(gift, to, from) {
   }
   paint.drawImage(picture, 0, strip)
   const blob = await new Promise(done => canvas.toBlob(done, 'image/png'))
-  return new File([blob], 'a-proof-for-you.png', { type: 'image/png' })
+  // iPhones show this name and no picture in their list of apps
+  const name = to?.replace(/[^\p{L}\p{N} -]/gu, '').trim()
+  return new File([blob], `A proof for ${name || 'you'}.png`, { type: 'image/png' })
 }
 
 // Drawn before anybody presses the button: browsers open the list of apps only right after a press
@@ -151,6 +153,12 @@ let ready = null, drawing = null
 function prepare(gift, to, from) {
   ready = null
   const mine = drawing = pictureOf(gift, to, from).catch(() => null) // Without a picture, the link goes alone
+  mine.then(file => {
+    if (drawing !== mine) return
+    URL.revokeObjectURL($('picture').src)
+    $('picture').hidden = !file
+    if (file) $('picture').src = URL.createObjectURL(file)
+  })
   mine.then(file => { if (drawing === mine && file && navigator.canShare?.({ files: [file] })) ready = file })
 }
 
@@ -228,16 +236,20 @@ function showMaker() {
   $('choices').querySelector('input').checked = true
   preview()
   draw(chosen, true)
+  // A name on the card leads to its field
+  card.classList.add('making')
+  for (const [name, field] of [['card-to', 'to'], ['card-from', 'from']]) $(name).addEventListener('click', () => fillIn(field))
   // The names are far below the cards. The button shows as long as they are out of sight below
   new IntersectionObserver(([who]) => {
     $('jump').hidden = who.isIntersecting || who.boundingClientRect.top < 0
   }, { rootMargin: '0px 0px -120px' }).observe($('who'))
 }
 
-$('jump').addEventListener('click', () => {
-  $('to').focus({ preventScroll: true })
+function fillIn(field) {
+  $(field).focus({ preventScroll: true })
   $('who').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' })
-})
+}
+$('jump').addEventListener('click', () => fillIn('to'))
 
 function open(gift) {
   card.classList.replace('closed', 'opened')
