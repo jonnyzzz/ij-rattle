@@ -63,7 +63,8 @@ jobs:
           unzip -p "plugin/ij-rattle/lib/ij-rattle-$VERSION.jar" META-INF/plugin.xml | grep -F "<version>$VERSION</version>"
           for file in EULA.md LICENSE.md NOTICE.md; do test -s "plugin/ij-rattle/$file"; done
       - name: Get the release notes
-        run: gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/RELEASE_NOTES.md?ref=$GITHUB_SHA" | tail -n +2 > notes.md
+        run: |
+          gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/RELEASE_NOTES.md?ref=$GITHUB_SHA" | tail -n +2 > notes.md
       # The repository's releases are immutable: once one is published, its files and its tag are final. So check a draft first
       - name: Create a draft of the release
         id: create
