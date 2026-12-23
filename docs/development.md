@@ -160,7 +160,7 @@ none and says that the domain isn't eligible for HTTPS. For GitHub's own certifi
 
 ### Subscriptions
 
-For Ratchet IDE, as payment links of Stripe. They are on since 2026-12-22, and sell its development in advance: there is no release yet.
+For Ratchet IDE, as payment links of Stripe. They are on since 2026-12-22, and sell its development in advance: there is only a preview.
 
 | Offer | Price | Payment link |
 |---|---|---|
@@ -189,7 +189,7 @@ refund it in Stripe within 14 days.
 (§ 356 (6) BGB). The payment links don't ask for it yet. Set `consent_collection.terms_of_service=required` and `custom_text.terms_of_service_acceptance`, and only
 once the license key really comes at once. Gifts too.
 
-**Nothing is on sale until the IDE has a release.** The website's buttons are off, with a tooltip that says so (2026-12-22). To turn them on, put back
+**Nothing is on sale until the IDE has a full release.** The website's buttons are off, with a tooltip that says so (2026-12-22). To turn them on, put back
 the links to the payment links, and change section 4 of the terms.
 
 ## Ratchet IDE
@@ -243,13 +243,16 @@ the links to the payment links, and change section 4 of the terms.
 
 As of 2026-12-23:
 
-- **1.142** is the newest release, and is on JetBrains Marketplace as [plugin 37607](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt).
+- **1.143** is the newest release, and is on JetBrains Marketplace as [plugin 37607](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt).
   1.141 has an older name and plugin ID, and isn't immutable.
-- **1.143 is prepared.** It is the first version with analytics. PostHog's setting "Discard client IP data" is on, and has to stay on, as the
+- **1.143 is the first version with analytics.** PostHog's setting "Discard client IP data" is on, and has to stay on, as the
   privacy policy says.
 - **The website is live** at its new domain. Still open: `www` leads to a 404, the domain isn't verified in the GitHub account, and
   Enforce HTTPS is off, as [above](#website).
-- **The Publish workflow has never run.** It needs the secret `JETBRAINS_MARKETPLACE_TOKEN`.
+- **"No AI features" is checked** in the older draft of 1.143, for Linux: no assistant, no model, and nothing registered for AI completion. The Terminal has unused code and icons for Claude Code, Codex and Junie, but the module that lists
+  them isn't in intellij-community, so nothing shows. Take them out in the next version, and look again after an update of the platform.
+- **Ratchet IDE [1.143](https://github.com/jonnyzzz/ij-rattle/releases/tag/ide-v1.143) is the first preview:** experimental, not signed, and with the released plugin 1.143 in it. The website and the README put the plugin first.
+- **The Publish workflow works.** It ran for the first time for 1.143. JetBrains approves each update before people see it.
 - **Untested:** the plugin next to [another one called Rattle](https://plugins.jetbrains.com/plugin/37583)
   (`ai.dev.tools.rattle.rattle`), which is for the same files.
 - **The screenshots and the [video](https://youtu.be/Q4tq-J0325A)** show 1.142 and Rattle's `exprc` example. The script that
