@@ -27,8 +27,8 @@ FFmpeg and Blink are inside CEF's library: "Chromium Embedded Framework.framewor
   3. Put the result in place of the folder "jcef" in the plugin "jcef-plugin". On macOS, sign the app again after that:
      codesign --force --deep --sign - "Ratchet IDE.app"
 
-The browser is the one that JetBrains has built. We haven't changed or rebuilt it, except that two files of Microsoft are left
-out on Windows. Nothing in the terms of Ratchet IDE forbids such changes, or reverse engineering to debug them.
+The browser is the one that JetBrains has built. We haven't changed or rebuilt it, except that one file of Microsoft is left
+out on Windows for ARM. Nothing in the terms of Ratchet IDE forbids such changes, or reverse engineering to debug them.
 
 These libraries are under the EPL, the MPL or the CDDL, unchanged. Their sources are at:
 
