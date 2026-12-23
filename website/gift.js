@@ -273,7 +273,8 @@ $('jump').addEventListener('click', () => fillIn('to'))
 
 function open(gift) {
   card.classList.replace('closed', 'opened')
-  $('before').hidden = true
+  $('before').hidden = $('open-foot').hidden = true
+  $('give-foot').hidden = false
   $('after').hidden = false
   move()
 }
@@ -285,10 +286,11 @@ function showGift(gift) {
   card.classList.remove('opened')
   card.classList.add('closed')
   $('got').hidden = false
-  $('before').hidden = false
+  $('before').hidden = $('open-foot').hidden = $('foot').hidden = false
+  $('give-foot').hidden = true
   $('after').hidden = true
   $('got-title').textContent = from ? `${from} gave you a proof` : 'Here is a proof for you'
-  $('plain').textContent = gift.plain
+  $('plain').textContent = $('meaning').textContent = gift.plain
   showCode($('proof'), gift.parts)
   $('file-name').textContent = fileName(gift)
   $('file').href = gift.file
@@ -369,9 +371,12 @@ const unwrap = () => {
   open(gifts.find(gift => gift.slug === page.dataset.gift))
   $('message').tabIndex = -1
   $('message').focus({ preventScroll: true })
+  // On a phone, what it means is below the picture, and behind the buttons at the foot
+  if ($('meaning').checkVisibility?.()) $('meaning').scrollIntoView({ block: 'nearest', behavior: 'smooth' })
 }
 $('open').addEventListener('click', unwrap)
 $('open-too').addEventListener('click', unwrap)
+$('open-foot').addEventListener('click', unwrap)
 
 // A tap on the picture opens the card, and later plays the picture again
 $('play').addEventListener('click', () => {
