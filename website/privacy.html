@@ -8,6 +8,7 @@
 <link rel="canonical" href="https://ratchet-ide.dev/privacy.html">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="analytics.js"></script>
 </head>
 <body>
 <header class="bar wrap">
@@ -16,7 +17,7 @@
 </header>
 <main class="wrap text">
 <h1>Privacy policy</h1>
-<p class="note">December 22, 2026</p>
+<p class="note">December 23, 2026</p>
 <p class="lead">Analytics and license checks never send your code, file names or name. The Rattle and AnTT plugin and Ratchet IDE send usage analytics only if you say yes, and you can change that at any time.</p>
 
 <h2>Who is responsible</h2>
@@ -69,7 +70,17 @@
 <p>If you report a bug from the Help menu, your browser opens GitHub with the text of the report in the address. Read it before you send it. Everybody can see it then.</p>
 
 <h2>This website</h2>
-<p>It has no cookies, scripts or analytics. GitHub hosts it and Cloudflare delivers it. Both receive your IP address and browser's name to do so, and to keep the site safe.</p>
+<p><strong>It has no cookies, and stores nothing in your browser.</strong> It counts visits with PostHog, to see which pages help and where visitors come from.</p>
+<ul>
+  <li><strong>What is sent when you open a page:</strong> its address and title, the page that led you here, the name of a campaign if the link has one, your browser and system with their versions, the kind of device, your time
+    zone, and the time. Not sent: how long you read, what you click or type, the size of your screen, or your language.</li>
+  <li><strong>Visitors are counted without an ID in your browser.</strong> PostHog makes a number from the day, your IP address, your browser's name and this website's address, with a secret that changes every day. So it can't recognize you on another
+    day, and it stores neither the IP address nor a place.</li>
+  <li><strong>Where it goes and for how long:</strong> to PostHog in the USA, for a year, as <a href="#analytics">above</a>. The script itself comes from this website.</li>
+  <li><strong>Legal basis:</strong> my interest in knowing if the website is useful, Article 6(1)(f) of the GDPR. <strong>To object,</strong> turn on Global Privacy Control or "Do Not Track" in your browser: then
+    nothing is sent. A blocker for trackers works too.</li>
+</ul>
+<p>GitHub hosts it and Cloudflare delivers it. Both receive your IP address and browser's name to do so, and to keep the site safe.</p>
 
 <h2>Your rights</h2>
 <p>You can ask for access, correction, deletion or restriction, and for a copy of your data to take elsewhere. You can take back a consent at any time, and complain to the data

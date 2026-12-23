@@ -5,7 +5,18 @@ cd "$(dirname "$0")/.."
 out=build/website
 rm -rf "$out"
 mkdir -p "$out/screenshots"
-cp website/*.html website/style.css "$out/"
+cp website/*.html website/style.css website/analytics.js "$out/"
+
+# PostHog's script, from npm and with a fixed checksum. The website has a copy of its own, so that no page runs code from elsewhere.
+# For a new version, change both lines and the import in analytics.js, and look at what it sends: privacy.html has to stay right
+posthog=1.467.8
+posthog_sum=42434441daeda64831ff8920d9ef105192cb9b8cabe576e29169aefd31b2030f
+package=build/posthog-js-$posthog.tgz
+[ -f "$package" ] || curl -fsSL --retry 5 --retry-all-errors -o "$package" "https://registry.npmjs.org/posthog-js/-/posthog-js-$posthog.tgz"
+echo "$posthog_sum  $package" | shasum -a 256 -c - > /dev/null || { rm -f "$package"; echo "posthog-js has another checksum" >&2; exit 1; }
+tar -xzOf "$package" package/dist/module.slim.no-external.js | sed '/^\/\/# sourceMappingURL=/d' > "$out/posthog-$posthog.js"
+tar -xzOf "$package" package/LICENSE > "$out/posthog-license.txt"
+grep -q "'./posthog-$posthog.js'" "$out/analytics.js" || { echo "analytics.js imports another version of PostHog's script" >&2; exit 1; }
 cp src/main/resources/META-INF/pluginIcon.svg "$out/icon.svg"
 cp src/main/resources/icons/antt.svg "$out/antt.svg"
 cp docs/screenshots/*.png "$out/screenshots/"
@@ -23,10 +34,12 @@ for page in "$out"/*.html; do
   done
 done
 
-# Cloudflare and browsers keep the styles for hours. A new address for changed styles gets them at once
+# Cloudflare and browsers keep the styles and the script for hours. A new address for a changed one gets it at once
 sum=$(cksum < "$out/style.css" | cut -d' ' -f1)
+script=$(cksum < "$out/analytics.js" | cut -d' ' -f1)
 for page in website/*.html; do
-  sed "s/href=\"style.css\"/href=\"style.css?$sum\"/" "$page" > "$out/${page#website/}"
+  sed "s/href=\"style.css\"/href=\"style.css?$sum\"/; s/src=\"analytics.js\"/src=\"analytics.js?$script\"/" "$page" > "$out/${page#website/}"
+  grep -q "analytics.js?$script" "$out/${page#website/}" || { echo "No link to analytics.js in $page" >&2; exit 1; }
   grep -q "style.css?$sum" "$out/${page#website/}" || { echo "No link to style.css in $page" >&2; exit 1; }
 done
 echo "The website is in $out"

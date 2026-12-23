@@ -118,7 +118,8 @@ plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. O
 - **Don't have a workflow commit the built site to a branch instead.** A push with `GITHUB_TOKEN` doesn't start a Pages build.
 - **The domain is set in Settings | Pages**, and not in a `CNAME` file, which GitHub ignores when a workflow deploys.
 - **The page repeats what the README says** about features, limits, installing and supported IDEs. Change both together.
-- **It loads nothing from other sites** and has no scripts, cookies or analytics.
+- **It loads nothing from other sites** and stores nothing in the browser. Its only script, `analytics.js`, counts page views with PostHog, without cookies. PostHog's
+  own script is a copy with a fixed checksum, from `website/build.sh`. The PostHog project needs "Cookieless tracking" on, or it drops these events. Before you send more, change `privacy.html`.
 - **The standalone IDE is called Ratchet IDE**, without "Rattle", which is Anthropic's. The plugin stays "Rattle and AnTT", and
   the page must keep saying that both are unofficial.
 - **The prices are for Ratchet IDE, and never for the plugin.** JetBrains Marketplace's Developer Agreement, 4.4, forbids any fees for a
