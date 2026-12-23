@@ -68,8 +68,12 @@ A later review the same day was about the terms, the privacy policy, analytics a
 - **The versions of some native files** in the platform can't be matched to an exact commit of their source.
 - **LGPL parts inside Chromium:** whether its sources and our description are enough to rebuild them hasn't been tried.
 - **Some word lists and generated data in libraries**, such as cglib's `words.txt`, have no origin written down.
-- **Microsoft's runtime files on Windows (14a):** the publisher has to accept the licenses of Visual Studio Community, which is free for one person's own
-  applications, and of the Windows SDK. Or JetBrains confirms in writing that we may pass the files on. Without one of the two, publish no Windows build.
+- **Microsoft's runtime files on Windows (14a):** settled for now. Eugene Petrenko, the publisher, accepted the licenses of Visual Studio Community and of the
+  Windows SDK on 2026-12-23. They allow [free and paid apps](https://visualstudio.microsoft.com/vs/community/). Check again when something of this changes:
+  - **Visual Studio Community** is for an individual, or for up to five users in an organization with at most 250 PCs and 1 million US dollars of revenue a year. Beyond
+    that, the publisher needs a paid edition, or JetBrains' written word that we may pass the files on.
+  - **The SDK's license** wants us to keep the files unchanged and on Windows only, to bind users to terms that protect them, to use none of Microsoft's marks in our name, and
+    to **answer for claims against Microsoft** that come from our program, with the lawyers' fees.
 - **Selling to consumers in the EU:** the website needs a delivery date for the IDE, a "withdraw from
   the contract" function online (required since 2026-06-19), and prices that say if VAT is included. Subscriptions aren't on sale until then. Canceling works in Stripe's
   customer portal, which asks subscribers to sign in: German law may want a way without that.
