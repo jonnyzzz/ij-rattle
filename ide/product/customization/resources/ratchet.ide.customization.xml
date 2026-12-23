@@ -18,7 +18,7 @@
   </applicationListeners>
 
   <actions>
-    <action id="RatchetIde.Subscription" class="com.jonnyzzz.ratchet.ide.SubscriptionAction" text="Ratchet IDE Subscription and Privacy…">
+    <action id="RatchetIde.Subscription" class="com.jonnyzzz.ratchet.ide.SubscriptionAction" text="Ratchet IDE Subscription…">
       <add-to-group group-id="HelpMenu" anchor="last"/>
     </action>
   </actions>

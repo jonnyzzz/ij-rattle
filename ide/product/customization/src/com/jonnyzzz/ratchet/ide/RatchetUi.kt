@@ -35,7 +35,6 @@ internal class RatchetStart : AppLifecycleListener {
         application.exit(true, true, false)
         return@invokeLater
       }
-      if (!Config.analyticsAvailable && settings.analytics) settings.analytics = false
       remind(settings.status)
       val calls = AppExecutorUtil.getAppScheduledExecutorService().scheduleWithFixedDelay({
         RatchetServices.renewLicense(settings)
@@ -58,7 +57,7 @@ internal class RatchetStart : AppLifecycleListener {
   }
 }
 
-/** Help | Ratchet IDE Subscription and Privacy. */
+/** Help | Ratchet IDE Subscription. */
 internal class SubscriptionAction : DumbAwareAction() {
   override fun actionPerformed(e: AnActionEvent) { SubscriptionDialog(RatchetSettings.getInstance()).show() }
 }
@@ -72,20 +71,12 @@ private const val BUY =
   "Buy a subscription: <a href='${Config.BUY}'>ratchet-ide.dev/#pricing</a><br>" +
   "Enterprise: <a href='mailto:${Config.CONTACT}'>contact us</a> at ${Config.CONTACT}"
 
-private const val ANALYTICS = "Send usage analytics to help improve Ratchet IDE"
-private const val ANALYTICS_COMMENT =
-  "While you use Rattle or AnTT files, at most every 12 hours: a random ID that stays the same for this installation, the versions of the plugin and the IDE, and the kind of system. Never your code, file names or name. " +
-  "It goes to PostHog in the USA. You can change this at any time in the Help menu, or set RATCHET_IDE_ANALYTICS=0. <a href='${Config.WEBSITE}/privacy.html'>Privacy policy</a>"
-
 private abstract class RatchetDialog(protected val settings: RatchetSettings) : DialogWrapper(null, false) {
   protected val personal = JBRadioButton("Personal use, unpaid learning, teaching or open source: free", settings.state.use == Use.PERSONAL)
   protected val work = JBRadioButton("Paid work or use in production: free for 30 days, then with a subscription", settings.state.use == Use.WORK)
-  // Never selected for the user: consent has to be an action of theirs
-  protected val analytics = JBCheckBox(ANALYTICS, settings.analytics)
 
   protected fun save() {
     settings.choose(if (work.isSelected) Use.WORK else Use.PERSONAL)
-    settings.analytics = Config.analyticsAvailable && analytics.isSelected
   }
 }
 
@@ -109,7 +100,6 @@ private class WelcomeDialog(settings: RatchetSettings) : RatchetDialog(settings)
       row { cell(work) }
       indent { row { text(BUY) } }
     }
-    if (Config.analyticsAvailable) row { cell(analytics).comment(ANALYTICS_COMMENT) }
     row { cell(terms).comment("<a href='${Config.WEBSITE}/terms.html'>Terms for the ready-made builds</a>. The source code stays under its open-source licenses.") }
   }
 
@@ -124,7 +114,7 @@ private class SubscriptionDialog(settings: RatchetSettings) : RatchetDialog(sett
   private val key = JBTextArea(settings.state.licenseKey, 4, 50).apply { lineWrap = true }
 
   init {
-    title = "Ratchet IDE Subscription and Privacy"
+    title = "Ratchet IDE Subscription"
     init()
   }
 
@@ -142,9 +132,6 @@ private class SubscriptionDialog(settings: RatchetSettings) : RatchetDialog(sett
       if (it.text.isNotBlank() && LicenseKey.read(it.text, Config.licensePublicKey) == null) error("This isn't a valid key for Ratchet IDE") else null
     } }.resizableRow()
     row { browserLink("Terms", "${Config.WEBSITE}/terms.html"); browserLink("Privacy policy", "${Config.WEBSITE}/privacy.html") }
-    if (Config.analyticsAvailable) row { cell(analytics).comment(ANALYTICS_COMMENT) }
-    // For a request to see or delete the data: PostHog has nothing else to find it by
-    settings.analyticsId?.let { id -> row("Analytics ID:") { textField().applyToComponent { text = id; isEditable = false }.align(Align.FILL) } }
     row { comment(CREDITS) }
   }
 

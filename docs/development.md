@@ -204,7 +204,7 @@ the links to the payment links, and change section 4 of the terms.
   The terms, and not the code, decide who needs a subscription.
 - **License keys are signed with Ed25519.** The IDE has only the public key. `ide/test/test.sh` checks that it and the service agree.
 - **Analytics need a yes** that nobody has selected for the user, and a random ID that is made only then. It is pseudonymous data, not anonymous.
-  The bundled plugin sends them. It keeps the answer in its own persisted state component, `Answer` in `Usage.kt`. The IDE only asks, and finds that class by its name: `smoke.py` checks it.
+  Only the plugin has code for them: it asks, keeps the answer in its persisted state component `Answer`, and sends. The IDE has none.
   `RATCHET_IDE_ANALYTICS=0` or `DO_NOT_TRACK=1` forbids them on a computer, whatever the settings say.
 - **Values in `ratchet-ide.properties` are public.** Empty ones turn their feature off, as all are now.
 
@@ -228,8 +228,8 @@ As of 2026-12-23:
 
 - **1.142** is the newest release, and is on JetBrains Marketplace as [plugin 37607](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt).
   1.141 has an older name and plugin ID, and isn't immutable.
-- **1.143 is prepared.** It is the first version with analytics, so the privacy policy asks for one thing before it is public, also inside a preview of the
-  IDE: PostHog's setting "Discard client IP data" has to be on.
+- **1.143 is prepared.** It is the first version with analytics. PostHog's setting "Discard client IP data" is on, and has to stay on, as the
+  privacy policy says.
 - **The website is live** at its new domain. Still open: `www` leads to a 404, the domain isn't verified in the GitHub account, and
   Enforce HTTPS is off, as [above](#website).
 - **The Publish workflow has never run.** It needs the secret `JETBRAINS_MARKETPLACE_TOKEN`.

@@ -11,7 +11,7 @@ import java.time.Instant
 
 /**
  * All that Ratchet IDE itself sends. It blocks, is done at most once a day, and may fail without a consequence.
- * The usage analytics are in the bundled Rattle and AnTT plugin, which reports the IDE's version too.
+ * The bundled Rattle and AnTT plugin asks about usage analytics and sends them, as in any other IDE.
  */
 internal object RatchetServices {
   private val DAY = Duration.ofDays(1).toSeconds()
