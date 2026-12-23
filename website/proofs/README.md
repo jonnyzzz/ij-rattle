@@ -47,5 +47,5 @@ The page has the plugin's colors, from [`colors`](colors). The same test writes 
 ## After merging a new one
 
 1. `./gradlew test --tests '*GiftsTest*' -PupdateGifts` writes `colors/<Name>.txt`.
-2. `website/build.sh`, then `python3 website/gifts.py --pictures`, which needs Chrome, draws `website/cards/<name>.png`. Messengers show it with a link to the card. Until then, the link has the picture of `gift.html`.
+2. `website/build.sh`, then `python3 website/gifts.py --pictures`, which needs Chrome, draws two pictures in `website/cards`. Messengers show `<name>-you.png` with a link to the card, and the page puts the names on `<name>-plain.png`. Until then, the link has the picture of `gift.html`.
 3. Commit both.

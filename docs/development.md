@@ -124,6 +124,7 @@ plugin's icon and `docs/screenshots`, and fails if a local link leads nowhere. O
 - **The gift cards are `gift.html`**, and a page for each theorem, such as `gift-next-year.html`. The names are behind the `#`, in the code of `gift-link.js`, which `node --test website/gift-link.test.mjs` tests. The code isn't a secret and proves nothing. `website/gifts.py` makes those from the files in
   `website/proofs/src`, one for each theorem. [Their README](../website/proofs/README.md) says how to add one, and what to do after merging it.
 - **The pictures on the cards are drawn in `gift-scenes.js` and moved by `gift.css`.** After a change, draw the ones for messengers again: `website/build.sh`, then `python3 website/gifts.py --pictures`.
+  A link's picture says "For you" and not the name: the messenger's server fetches it, and the name never gets to a server.
 - **The names on a card must not leave the browser.** They are only behind the `#`, and `analytics.js` takes that off the addresses that it sends. Keep that.
 - **"Share it" and "Instagram" share a picture of the card**, which `gift.js` draws in the browser from `website/cards`, with the names above it. The link is in the message and in the clipboard. Instagram has no address for sharing,
   so its button opens the phone's list of apps, or saves the picture on a computer. An iPhone shows an empty icon in that list for every picture from a website (seen on iOS 27.3), so the page shows the picture above it.
