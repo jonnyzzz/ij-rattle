@@ -230,7 +230,7 @@ the links to the payment links, and change section 4 of the terms.
   still has no LSP code. (2026-12-22)
 - **The plugin runs `bazel`, `antt` and `rattle_format` only from the `PATH`, and only when asked to**: by an icon in the gutter or Reformat
   Code. `antt fmt` gets the file itself, since it finds the project's operators by the path. (2026-12-22)
-- **GitHub Releases is where the IDE's downloads are**, in this repository, each with its sources next to it. (2026-12-22)
+- **GitHub Releases is where the IDE's downloads are**, since 2026-12-24 those of ratchet-ide, each with its sources next to it. (2026-12-22)
 - **The IDE has the plugin's version, and the platform's build number**, as Android Studio does. (2026-12-22)
 - **The IDE takes the plugin from its GitHub release** and doesn't build it, so both are the same file. The plugin comes out first, and the IDE after it. (2026-12-23)
 - **Learning Rattle in the IDE** is [an epic](https://github.com/jonnyzzz/ij-rattle/issues/5). Copy nothing from the course
@@ -243,7 +243,7 @@ the links to the payment links, and change section 4 of the terms.
 
 ## Current state
 
-As of 2026-12-23:
+As of 2026-12-24:
 
 - **1.143** is the newest release, and is on JetBrains Marketplace as [plugin 37607](https://plugins.jetbrains.com/plugin/37607-rattle-and-antt).
   1.141 has an older name and plugin ID, and isn't immutable.
@@ -253,7 +253,8 @@ As of 2026-12-23:
   Enforce HTTPS is off, as [above](#website).
 - **"No AI features" is checked** in the older draft of 1.143, for Linux: no assistant, no model, and nothing registered for AI completion. The Terminal has unused code and icons for Claude Code, Codex and Junie, but the module that lists
   them isn't in intellij-community, so nothing shows. Take them out in the next version, and look again after an update of the platform.
-- **Ratchet IDE [1.143](https://github.com/jonnyzzz/ij-rattle/releases/tag/ide-v1.143) is the first preview:** experimental, not signed, and with the released plugin 1.143 in it. The website and the README put the plugin first.
+- **Ratchet IDE is built and released in [ratchet-ide](https://github.com/jonnyzzz/ratchet-ide)** now. The website and the README here link to its newest preview, [263.9005.84.200](https://github.com/jonnyzzz/ratchet-ide/releases/tag/ide-v263.9005.84.200), and put the plugin first.
+  The first preview, [1.143](https://github.com/jonnyzzz/ij-rattle/releases/tag/ide-v1.143), stays here.
 - **The Publish workflow works.** It ran for the first time for 1.143. JetBrains approves each update before people see it.
 - **Untested:** the plugin next to [another one called Rattle](https://plugins.jetbrains.com/plugin/37583)
   (`ai.dev.tools.rattle.rattle`), which is for the same files.

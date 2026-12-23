@@ -26,7 +26,7 @@ Or download `ij-rattle-<version>.zip` from a [release on GitHub](https://github.
 in **Settings | Plugins | ⚙ | Install Plugin from Disk...**. [RELEASE_NOTES.md](RELEASE_NOTES.md) says what is new.
 
 **Experimental: Ratchet IDE** is an IDE of its own with this plugin and without AI features, built on the open-source
-[IntelliJ Community](https://github.com/JetBrains/intellij-community). There is [a preview](https://github.com/jonnyzzz/ij-rattle/releases/tag/ide-v1.143) to try, as is and not signed.
+[IntelliJ Community](https://github.com/JetBrains/intellij-community). There is [a preview](https://github.com/jonnyzzz/ratchet-ide/releases/tag/ide-v263.9005.84.200) to try, as is and not signed.
 For daily work, take the plugin.
 
 ## Features
