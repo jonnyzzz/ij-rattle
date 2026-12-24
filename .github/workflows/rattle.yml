@@ -3,8 +3,8 @@ name: Rattle sources
 # Reads all of Rattle's own code with the plugin's lexers, parsers and index, and resolves the names in its tests. The build itself has only some examples of it.
 on:
   push:
-    # The release workflow builds release-check, and website only has commits of main
-    branches: ["**", "!release-check", "!website"]
+    # The release workflow builds release-check
+    branches: ["**", "!release-check"]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -44,6 +44,13 @@ jobs:
             *.antt
             BUILD.bazel
             antt-project.json
+      # The theorems on the gift cards of ratchet-ide.dev, which the plugin has to show right
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jonnyzzz/ratchet-ide
+          path: ratchet-ide
+          persist-credentials: false
+          sparse-checkout: website/proofs
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -54,7 +61,7 @@ jobs:
           gradle-home-cache-excludes: caches/*/transforms
           # The cleanup removes descriptors that Gradle has read before, but needs again to check them
           cache-cleanup: never
-      - run: ./gradlew test --tests '*Sources*' --tests '*GiftsTest*' -PrattleSources=rattle
+      - run: ./gradlew test --tests '*Sources*' --tests '*GiftsTest*' -PrattleSources=rattle -PgiftProofs=ratchet-ide/website/proofs
       - name: Show what was read
         if: always()
         run: |

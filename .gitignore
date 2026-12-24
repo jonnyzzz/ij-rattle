@@ -6,7 +6,4 @@ out/
 .idea/
 *.iml
 .DS_Store
-!ide/product/**/*.iml
-ide/.work/
 __pycache__/
-website/proofs/src/Lib.antt

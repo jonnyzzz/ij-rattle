@@ -25,7 +25,7 @@ Install [**Rattle and AnTT** from JetBrains Marketplace](https://plugins.jetbrai
 Or download `ij-rattle-<version>.zip` from a [release on GitHub](https://github.com/jonnyzzz/ij-rattle/releases), and choose it
 in **Settings | Plugins | ⚙ | Install Plugin from Disk...**. [RELEASE_NOTES.md](RELEASE_NOTES.md) says what is new.
 
-**Experimental: Ratchet IDE** is an IDE of its own with this plugin and without AI features, built on the open-source
+**Experimental: [Ratchet IDE](https://github.com/jonnyzzz/ratchet-ide)** is an IDE of its own with this plugin and without AI features, built on the open-source
 [IntelliJ Community](https://github.com/JetBrains/intellij-community). There is [a preview](https://github.com/jonnyzzz/ratchet-ide/releases/tag/ide-v263.9005.84.200) to try, as is and not signed.
 For daily work, take the plugin.
 
@@ -169,7 +169,7 @@ This adds the JetBrains Runtime and Android Studio only for the current operatin
 
 ## Releasing
 
-GitHub Actions has five workflows:
+GitHub Actions has four workflows:
 
 - **Build** runs on each push and pull request. It compiles the plugin, runs the tests, and verifies it against the IDEs above.
 - **Rattle sources** runs on each push and pull request too. It reads all of Rattle's own `.rt` and `.antt` files with the
@@ -184,8 +184,6 @@ GitHub Actions has five workflows:
   with **Settings | General | Releases | Enable release immutability**: their files and tags can't change once published.
 - **Publish to JetBrains Marketplace** is run by hand with the version of a GitHub release. It uploads that release's ZIP as
   it is, and then marks the release as the latest.
-- **Website** builds [ratchet-ide.dev](https://ratchet-ide.dev) from the folder [website](website) on each push to `main` and
-  each pull request. To deploy what `main` has, push it to the branch `website`: `git push origin main:website`.
 
 Publishing needs a permanent token from [My Tokens](https://plugins.jetbrains.com/author/me/tokens) in the repository
 secret `JETBRAINS_MARKETPLACE_TOKEN`. JetBrains Marketplace takes a plugin's first version only by hand, at
