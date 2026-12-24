@@ -31,6 +31,8 @@ import com.intellij.ui.components.JBTextField
 import com.intellij.util.execution.ParametersListUtil
 import com.intellij.util.ui.FormBuilder
 import com.jonnyzzz.rattle.psi.SourceFile
+import com.jonnyzzz.rattle.tools.Tools
+import com.jonnyzzz.rattle.tools.ToolsSettings
 import javax.swing.JComponent
 
 class SourceRunConfigurationType : ConfigurationTypeBase("com.jonnyzzz.rattle.run", "Rattle and AnTT", "Runs a check, a test or a program", AllIcons.Actions.Execute) {
@@ -67,6 +69,8 @@ class SourceRunConfiguration(project: Project, factory: ConfigurationFactory) : 
     fun start(): ProcessHandler {
         val words = ParametersListUtil.parse(command)
         if (words.isEmpty()) throw ExecutionException("The command is empty")
+        // The command stays as it is typed, so that a shared configuration works for others too
+        if (words[0] == "antt") words[0] = Tools.find("antt")?.path ?: throw ExecutionException("There is no antt in your PATH. You can download it in ${ToolsSettings.PLACE}.")
         val line = GeneralCommandLine(words).withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.CONSOLE)
         folder.ifBlank { project.basePath }?.let(line::withWorkDirectory)
         return ColoredProcessHandler(line).also { ProcessTerminatedListener.attach(it) }

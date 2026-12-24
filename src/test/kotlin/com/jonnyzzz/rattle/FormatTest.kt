@@ -8,6 +8,7 @@ import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.testFramework.fixtures.CodeInsightFixtureTestCase
 import com.intellij.testFramework.builders.ModuleFixtureBuilder
 import com.jonnyzzz.rattle.features.SourceFormatter
+import com.jonnyzzz.rattle.tools.Tools
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.PrintStream
@@ -23,14 +24,14 @@ class FormatTest : CodeInsightFixtureTestCase<ModuleFixtureBuilder<*>>() {
 
     override fun setUp() {
         super.setUp()
-        SourceFormatter.find = { tools[it] }
+        Tools.find = { tools[it] }
         System.setErr(PrintStream(errors, true))
     }
 
     override fun tearDown() {
         try {
             System.setErr(realErrors)
-            SourceFormatter.find = SourceFormatter.Companion::inPath
+            Tools.find = Tools::search
         } catch (problem: Throwable) {
             addSuppressedException(problem)
         } finally {

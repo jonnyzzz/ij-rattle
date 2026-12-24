@@ -29,6 +29,7 @@ import com.intellij.ui.dsl.builder.panel
 import com.intellij.util.io.HttpRequests
 import com.jonnyzzz.rattle.RattleFileType
 import com.jonnyzzz.rattle.antt.AnttFileType
+import com.jonnyzzz.rattle.tools.ToolsSettings
 import java.io.IOException
 import java.time.Instant
 import java.util.UUID
@@ -238,5 +239,6 @@ internal class UsageSettings : BoundConfigurable("Rattle and AnTT") {
     if (forbidden) row { comment("The environment variable RATCHET_IDE_ANALYTICS or DO_NOT_TRACK forbids it on this computer.") }
     // For a request to see or delete the data: PostHog has nothing else to find it by
     answer.id?.let { id -> row("Random ID:") { textField().applyToComponent { text = id; isEditable = false }.align(Align.FILL) } }
+    ToolsSettings.addTo(this)
   }
 }

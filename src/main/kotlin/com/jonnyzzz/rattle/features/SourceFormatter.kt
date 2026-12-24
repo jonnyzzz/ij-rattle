@@ -4,7 +4,6 @@ package com.jonnyzzz.rattle.features
 
 import com.intellij.execution.ExecutionException
 import com.intellij.execution.configurations.GeneralCommandLine
-import com.intellij.execution.configurations.PathEnvironmentVariableUtil
 import com.intellij.execution.process.CapturingProcessHandler
 import com.intellij.formatting.service.AsyncDocumentFormattingService
 import com.intellij.formatting.service.AsyncFormattingRequest
@@ -15,6 +14,7 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 import com.jonnyzzz.rattle.RattleFile
 import com.jonnyzzz.rattle.psi.SourceFile
+import com.jonnyzzz.rattle.tools.Tools
 import java.io.File
 import java.io.IOException
 import java.time.Duration
@@ -77,20 +77,15 @@ class SourceFormatter : AsyncDocumentFormattingService() {
     }
 
     companion object {
-        /** Tests replace it. */
-        internal var find: (String) -> File? = ::inPath
-
-        internal fun inPath(name: String): File? = PathEnvironmentVariableUtil.findInPath(name)
-
         private fun command(source: VirtualFile, isRattle: Boolean): GeneralCommandLine? {
             if (!source.isInLocalFileSystem || source.name.endsWith(".core.antt")) return null
             val folder = source.parent ?: return null
-            if (!isRattle) return find("antt")?.let { line(it, folder, "fmt", "--stdout") }
-            find("rattle_format")?.let { return line(it, folder) }
+            if (!isRattle) return Tools.find("antt")?.let { line(it, folder, "fmt", "--stdout") }
+            Tools.find("rattle_format")?.let { return line(it, folder) }
             // Only Rattle's own repository has the source of the formatter
             val root = generateSequence(folder) { it.parent }.firstOrNull { it.findChild("MODULE.bazel") != null } ?: return null
             if (root.findFileByRelativePath("tools/format/cli/BUILD.bazel") == null) return null
-            return find("bazel")?.let { line(it, root, "run", "//tools/format/cli:rattle_format", "--") }
+            return Tools.find("bazel")?.let { line(it, root, "run", "//tools/format/cli:rattle_format", "--") }
         }
 
         private fun line(tool: File, folder: VirtualFile, vararg parameters: String): GeneralCommandLine =

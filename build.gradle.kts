@@ -42,6 +42,8 @@ tasks.test {
         inputs.dir(it).withPropertyName("giftProofs").withPathSensitivity(PathSensitivity.RELATIVE)
         systemProperty("gift.proofs", file(it).absolutePath)
     }
+    // The Rattle Foundation's archives and releases.json, to test the unpacking on: ./gradlew test --tests '*ToolsTest' -PrattlePackages=...
+    providers.gradleProperty("rattlePackages").orNull?.let { systemProperty("rattle.packages", file(it).absolutePath) }
     providers.gradleProperty("updateGifts").orNull?.let { systemProperty("update.gifts", "true") }
 }
 
