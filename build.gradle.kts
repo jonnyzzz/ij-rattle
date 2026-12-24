@@ -37,8 +37,11 @@ configurations.runtimeClasspath {
 tasks.test {
     // A checkout of Rattle, to test the lexers on: ./gradlew test -PrattleSources=../rattle
     providers.gradleProperty("rattleSources").orNull?.let { systemProperty("rattle.sources", file(it).absolutePath) }
-    // GiftsTest reads the theorems of the gift cards, and writes their colors with -PupdateGifts
-    inputs.dir("website/proofs").withPropertyName("giftProofs").withPathSensitivity(PathSensitivity.RELATIVE)
+    // The theorems of the gift cards, in a checkout of https://github.com/jonnyzzz/ratchet-ide: -PgiftProofs=../ratchet-ide/website/proofs. GiftsTest reads them, and writes their colors with -PupdateGifts
+    providers.gradleProperty("giftProofs").orNull?.let {
+        inputs.dir(it).withPropertyName("giftProofs").withPathSensitivity(PathSensitivity.RELATIVE)
+        systemProperty("gift.proofs", file(it).absolutePath)
+    }
     providers.gradleProperty("updateGifts").orNull?.let { systemProperty("update.gifts", "true") }
 }
 

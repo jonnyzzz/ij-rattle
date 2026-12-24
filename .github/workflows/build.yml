@@ -2,8 +2,8 @@ name: Build
 
 on:
   push:
-    # The release workflow builds release-check, and website only has commits of main
-    branches: ["**", "!release-check", "!website"]
+    # The release workflow builds release-check
+    branches: ["**", "!release-check"]
   pull_request:
   workflow_dispatch:
   # The release workflow runs the same checks on what it releases

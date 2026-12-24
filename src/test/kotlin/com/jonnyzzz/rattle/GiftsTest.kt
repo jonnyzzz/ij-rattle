@@ -16,13 +16,16 @@ import com.jonnyzzz.rattle.psi.ReferenceElement
 import java.io.File
 
 /**
- * The theorems on the gift cards of https://ratchet-ide.dev/gift.html, `website/proofs/src`. The cards say "Read this proof in your IDE", so the plugin has to show each
+ * The theorems on the gift cards of https://ratchet-ide.dev/gift.html, `website/proofs/src` in https://github.com/jonnyzzz/ratchet-ide. The cards say "Read this proof in your IDE", so the plugin has to show each
  * of them right: no errors, each name leads to where it is from, and the page has the plugin's own colors.
  *
+ * It runs only with `-PgiftProofs=../ratchet-ide/website/proofs`, as in the workflow "Rattle sources" here and "Gift proofs" there.
  * With `-PrattleSources=../rattle` the names lead to AnTT's real library, and without it to a stand-in for the few names that the theorems use.
  */
 class GiftsTest : BasePlatformTestCase() {
     private val library = System.getProperty("rattle.sources")?.let { File(it, "antt/lib") }?.takeIf { it.isDirectory }
+
+    override fun shouldRunTest(): Boolean = System.getProperty("gift.proofs") != null && super.shouldRunTest()
 
     override fun setUp() {
         super.setUp()
@@ -145,7 +148,7 @@ class GiftsTest : BasePlatformTestCase() {
     }
 
     /**
-     * The page colors a proof by `website/proofs/colors`, which this test writes: `./gradlew test --tests '*GiftsTest*' -PupdateGifts`. So the page can't show other colors than the plugin.
+     * The page colors a proof by `website/proofs/colors`, which this test writes: `./gradlew test --tests '*GiftsTest*' -PgiftProofs=../ratchet-ide/website/proofs -PupdateGifts`. So the page can't show other colors than the plugin.
      * A theorem without such a file has no colors on the page yet.
      */
     fun testThePageHasTheColorsOfThePlugin() {
@@ -160,7 +163,7 @@ class GiftsTest : BasePlatformTestCase() {
     }
 
     private companion object {
-        val PROOFS = File("website/proofs")
+        val PROOFS = File(System.getProperty("gift.proofs") ?: "no-proofs")
         val OURS = setOf("NextYear", "NobodyIsLost", "RightWayUp", "WhoWritesFirst", "YouAreYou")
 
         /** From AnTT's prelude, which has no source file, and the names of libraries. */
