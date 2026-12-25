@@ -1,6 +1,7 @@
 package com.jonnyzzz.rattle
 
 import com.intellij.formatting.service.FormattingServiceUtil
+import com.intellij.ide.trustedProjects.TrustedProjects
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.psi.codeStyle.CodeStyleManager
@@ -99,6 +100,24 @@ class FormatTest : CodeInsightFixtureTestCase<ModuleFixtureBuilder<*>>() {
         tool("antt", "echo changed")
         assertEquals("a : A\n", format("A.core.antt", "a : A\n"))
         assertEmpty(messages)
+    }
+
+    fun testNoBazelInSafeMode() {
+        tool("bazel", "exit 1")
+        myFixture.addFileToProject("rattle/MODULE.bazel", "")
+        myFixture.addFileToProject("rattle/tools/format/cli/BUILD.bazel", "")
+        // IntelliJ trusts all projects by default in headless tests.
+        val previous = System.setProperty("idea.trust.headless.disabled", "false")
+        try {
+            assertFalse(TrustedProjects.isProjectTrusted(project))
+            val text = "fn  main( ) { }\n"
+            assertEquals(text, format("rattle/src/main.rt", text))
+            assertEmpty(messages)
+            assertFalse(FormattingServiceUtil.findService(myFixture.file, true, true) is SourceFormatter)
+        } finally {
+            if (previous == null) System.clearProperty("idea.trust.headless.disabled")
+            else System.setProperty("idea.trust.headless.disabled", previous)
+        }
     }
 
     /** Rattle's own repository can build its formatter. */

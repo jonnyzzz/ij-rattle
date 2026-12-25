@@ -9,6 +9,8 @@ import com.intellij.execution.process.CapturingProcessHandler
 import com.intellij.formatting.service.AsyncDocumentFormattingService
 import com.intellij.formatting.service.AsyncFormattingRequest
 import com.intellij.formatting.service.FormattingService
+import com.intellij.ide.trustedProjects.TrustedProjects
+import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.openapi.vfs.VirtualFile
@@ -28,13 +30,14 @@ class SourceFormatter : AsyncDocumentFormattingService() {
     // Bazel may have to build the formatter first
     override fun getTimeout(): Duration = Duration.ofMinutes(10)
 
-    override fun canFormat(file: PsiFile): Boolean = file is SourceFile && file.virtualFile?.let { command(it, file is RattleFile) } != null
+    override fun canFormat(file: PsiFile): Boolean =
+        file is SourceFile && file.virtualFile?.let { command(file.project, it, file is RattleFile) } != null
 
     override fun createFormattingTask(request: AsyncFormattingRequest): FormattingTask? {
         val file = request.context.containingFile
         val source = request.context.virtualFile ?: return null
         val isRattle = file is RattleFile
-        val command = command(source, isRattle) ?: return null
+        val command = command(request.context.project, source, isRattle) ?: return null
         return object : FormattingTask {
             @Volatile private var process: CapturingProcessHandler? = null
             @Volatile private var isCancelled = false
@@ -82,12 +85,13 @@ class SourceFormatter : AsyncDocumentFormattingService() {
 
         internal fun inPath(name: String): File? = PathEnvironmentVariableUtil.findInPath(name)
 
-        private fun command(source: VirtualFile, isRattle: Boolean): GeneralCommandLine? {
+        private fun command(project: Project, source: VirtualFile, isRattle: Boolean): GeneralCommandLine? {
             if (!source.isInLocalFileSystem || source.name.endsWith(".core.antt")) return null
             val folder = source.parent ?: return null
             if (!isRattle) return find("antt")?.let { line(it, folder, "fmt", "--stdout") }
             find("rattle_format")?.let { return line(it, folder) }
-            // Only Rattle's own repository has the source of the formatter
+            // Bazel runs code from the project to build and run the formatter.
+            if (!TrustedProjects.isProjectTrusted(project)) return null
             val root = generateSequence(folder) { it.parent }.firstOrNull { it.findChild("MODULE.bazel") != null } ?: return null
             if (root.findFileByRelativePath("tools/format/cli/BUILD.bazel") == null) return null
             return find("bazel")?.let { line(it, root, "run", "//tools/format/cli:rattle_format", "--") }
